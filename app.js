@@ -29,7 +29,7 @@ document.title='Mapa da Obra'+(O.tituloCurto?' — '+O.tituloCurto:'');$('ttl').
 $('sub').innerHTML=(O.etiquetas||[O.subtitulo]).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
 
 // ---------- estado ----------
-let LIB={},CMS=[],NCS={},REC={},canWrite=false,ME='',localImg={};
+let LIB={},CMS=[],NCS={},REC={},canWrite=false,ME='',localImg={},VI=null;
 let view=VIEWS[0].id,sel=null,mode='geral',filt='',vb=null,tab='mapa',draft={t:'',v:'',i:''},cmOpen=false,pf='',pAll=false,LB=null,open=new Set(),ncTab='ab';
 const H=location.hash.slice(1);if(byId[H]){sel=H;view=byId[H].v}
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -79,7 +79,7 @@ function renderBar(){
   if(filt==='pend'&&mode==='geral')filt='';
   $('filt').innerHTML=fo.map(([k,n])=>`<option value="${k}" ${k===filt?'selected':''}>${esc(n)}</option>`).join('');
   $('vMapa').setAttribute('aria-pressed',tab==='mapa');$('vPainel').setAttribute('aria-pressed',tab==='painel');
-  $('bLote').hidden=!canWrite;
+  $('bLote').hidden=!canWrite;$('bVis').hidden=$('bVis2').hidden=!canWrite;if(!canWrite&&VI)closeVis();
   $('atName').textContent=O.tituloCurto||O.titulo;$('pl').innerHTML=VIEWS.map(v=>`<option value="${v.id}" ${v.id===view?'selected':''}>${esc(v.n)}</option>`).join('')}
 function renderLegend(){
   $('legend').innerHTML=(APP?'<button class="lgb" data-lg>Legenda ▾</button>':'')+'<div class="legend">'+(mode==='geral'?Object.values(SIT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join(''):
@@ -109,6 +109,22 @@ function renderLeft(){
   $('setcard').open=wasOpen}
 const camSvg='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>';
 function thumb(c,cls){return c?`<button class="th ${cls||''}" data-lb="${esc(c.id)}" aria-label="Abrir foto"><img src="${esc(photoUrl(c.f))}" alt="" loading="lazy"></button>`:''}
+// ---------- ditado por voz ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const micSvg='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>';
+const mic=()=>SR?`<button type="button" class="mic" data-mic aria-label="Ditar por voz" title="Ditar por voz">${micSvg}</button>`:'';
+let DIC=null;
+function dictate(btn){const inp=btn.parentNode.querySelector('input,textarea');if(!inp||inp.disabled)return;
+  if(DIC){const same=DIC.btn===btn;try{DIC.r.stop()}catch(e){}if(same)return}
+  const r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  const base=inp.value.trim();DIC={r,btn,inp};btn.classList.add('on');btn.setAttribute('aria-pressed','true');
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;t=t.trim();if(!t)return;if(!base)t=t[0].toUpperCase()+t.slice(1);
+    inp.value=(base?base+(/[.!?]$/.test(base)?' ':', '):'')+t;inp.dispatchEvent(new Event('input',{bubbles:true}))};
+  r.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error))banner('Para ditar, permita o uso do microfone para este site.');else if(e.error==='no-speech')banner('Não ouvi nada. Toque no microfone e fale perto do celular.');setTimeout(()=>{if(/microfone|Não ouvi/.test($('banner').textContent))banner('')},5000)};
+  r.onend=()=>{btn.classList.remove('on');btn.setAttribute('aria-pressed','false');if(DIC&&DIC.r===r)DIC=null;inp.dispatchEvent(new Event('change',{bubbles:true}))};
+  try{r.start();inp.focus({preventScroll:true})}catch(e){DIC=null;btn.classList.remove('on')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(!b)return;e.preventDefault();e.stopPropagation();dictate(b)},true);
+if(!SR)document.documentElement.classList.add('nosr');
 function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabled';
   const ph=photosOf(s.id).filter(c=>c.v===v.id&&c.i===it.id),nc=ncOpen(s.id,v.id,it.id);
   const resolved=ncList().filter(n=>n.setor===s.id&&n.servico===v.id&&n.item===it.id&&n.status==='Resolvida');
@@ -117,9 +133,9 @@ function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabl
    <div class="nm"><em>${ixOf(v)}.${k+1}</em>${esc(it.n)}<small>${esc(it.c)}</small><small><b>Como verificar:</b> ${esc(it.m)}</small></div>
    <div class="ctl">${canWrite?`<button class="cam" data-cam="${v.id}|${it.id}" aria-label="Tirar foto: ${esc(it.n)}" title="Tirar foto deste item">${camSvg}</button>`:''}
    <div class="seg" role="group" aria-label="Resultado ${esc(it.n)}">${['C','NC','NA'].map(x=>`<button data-st="${x}" ${r.st===x?`data-on="${x}"`:''} aria-pressed="${r.st===x}" ${dis}>${x}</button>`).join('')}</div></div></div>
-   <input type="text" data-obs placeholder="Observação${r.st==='NC'?' — descreva a não conformidade':''}" value="${esc(r.obs||'')}" ${dis} aria-label="Observação: ${esc(it.n)}">
+   <div class="dw"><input type="text" data-obs placeholder="Observação${r.st==='NC'?' — descreva a não conformidade':''}" value="${esc(r.obs||'')}" ${dis} aria-label="Observação: ${esc(it.n)}">${canWrite?mic():''}</div>
    ${nc?`<div class="ncbox"><div class="hd">${ncNum(nc)} · aberta há ${ncDays(nc)} dia(s)${ncLate(nc)?' · <span class="late">PRAZO VENCIDO</span>':''}</div>
-     <label>Ação exigida<input type="text" data-nc="acao" data-id="${nc.id}" value="${esc(nc.acao)}" placeholder="O que a empreiteira deve fazer" ${dis}></label>
+     <label>Ação exigida<span class="dw"><input type="text" data-nc="acao" data-id="${nc.id}" value="${esc(nc.acao)}" placeholder="O que a empreiteira deve fazer" ${dis}>${canWrite?mic():''}</span></label>
      <div class="two"><label>Responsável<input type="text" data-nc="responsavel" data-id="${nc.id}" value="${esc(nc.responsavel)}" ${dis}></label><label>Prazo<input type="date" data-nc="prazo" data-id="${nc.id}" value="${esc(nc.prazo||'')}" ${dis}></label></div></div>
      ${!ncHasPhoto(nc)&&canWrite?`<div class="warn">Falta a foto da NC. <button class="btn" data-cam="${v.id}|${it.id}|antes">Tirar foto</button></div>`:''}`:''}
    ${ant||dep?`<div class="ad"><figure><figcaption>Antes (NC)</figcaption>${ant?thumb(ant):'<div class="none">sem foto</div>'}</figure><figure><figcaption>Depois (correção)</figcaption>${dep?thumb(dep):`<div class="none">${canWrite&&!nc?`<button class="lnk" data-cam="${v.id}|${it.id}|depois">tirar foto</button>`:'aguardando'}</div>`}</figure></div>`:''}
@@ -158,12 +174,12 @@ function renderSide(){
    <h3>Serviços (na ordem de execução) — toque para ver os itens</h3><div class="svcs">${svcHtml}</div>
    <h3>Comentários</h3><div class="cm">
    <label class="meta" for="csvc">Sobre</label><select id="csvc"><option value="|">O ambiente todo</option>${opts}</select>
-   ${cmOpen||draft.t?`<textarea id="ctx" placeholder="Escreva um comentário…" aria-label="Comentário" ${dis}>${esc(draft.t)}</textarea>`:''}
+   ${cmOpen||draft.t?`<div class="dw"><textarea id="ctx" placeholder="Escreva ou dite um comentário…" aria-label="Comentário" ${dis}>${esc(draft.t)}</textarea>${canWrite?mic():''}</div>`:''}
    <div class="act">${canWrite?`${cmOpen||draft.t?'':'<button class="btn" id="cmopen">Escrever comentário</button>'}<button class="btn" id="addf">Adicionar fotos</button>`:''}<span class="sp"></span>${cmOpen||draft.t?`<button class="btn pri" id="send" ${dis}>Enviar</button>`:''}</div>
    <ul class="feed">${feed.map(c=>`<li><div class="t">${c.v?`<span class="tag">${esc(label(c.v,c.i))}</span>`:''}${c.fase?`<span class="tag">${c.fase==='antes'?'NC':'Correção'}</span>`:''}${esc(c.by||'')} · ${fmt(c.at)}</div>
      ${c.t?`<div>${esc(c.t)}</div>`:''}${c.f&&photoUrl(c.f)?thumb(c,'sm'):''}</li>`).join('')||'<li class="meta">Nenhum comentário ainda.</li>'}</ul>
    ${hist.length?`<details class="hist"><summary>Histórico de liberações (${hist.length})</summary><ul class="feed">${hist.map(c=>`<li><div class="t">${c.v?`<span class="tag">${esc(label(c.v,c.i))}</span>`:''}${esc(c.by||'')} · ${fmt(c.at)}</div><div>Marcou <b style="color:${COL[c.st]||'var(--mute)'}">${esc(c.st||'pendente')}</b>${c.t?' — '+esc(c.t):''}</div></li>`).join('')}</ul></details>`:''}</div>`}
-function renderAll(){renderKpis();renderBar();
+function renderAll(){renderKpis();renderBar();if(VI)renderVis();
   if(APP){renderMap();renderLeft();renderSide();renderLegend();renderPeek();if(AT==='painel')renderPainel();return}
   if(tab==='mapa'){renderMap();renderLeft();renderSide();renderLegend()}else renderPainel()}
 function renderPeek(){const p=$('peek');if(!APP||AT!=='mapa'||!sel){p.hidden=true;return}const s=byId[sel],I=info(s),[sn,sc]=SIT[I.sit];
@@ -397,6 +413,64 @@ function openRec(){const s=byId[sel];
     REC[s.id]=r;send({t:'upsert',tb:'recebimentos',rows:[r]});
     const cm={id:uuid(),setor:s.id,servico:null,item:null,tipo:'nota',texto:`Ambiente recebido em ${fmtD(r.data)} — fiscal ${fn}, empreiteira ${en}`,por:ME,em:r.em};CMS.push(cRow(cm));send({t:'upsert',tb:'comentarios',rows:[cm],ign:true});
     closeDlg();renderAll()}}
+// --- modo vistoria ---
+const VORD=Object.fromEntries(VIEWS.map((v,i)=>[v.id,i]));
+const pendOf=(s,v)=>v.itens.filter(it=>{const st=rec(s.id,v.id,it.id).st;return !st||st==='NC'}).length;
+function visList(vid,vv,onlyP){const v=svcById[vid];
+  return SECTORS.filter(s=>(vv==='*'||s.v===vv)&&svcsOf(s).includes(v)&&(!onlyP||pendOf(s,v)))
+    .sort((a,b)=>VORD[a.v]-VORD[b.v]||Math.round(a.y/110)-Math.round(b.y/110)||a.x-b.x).map(s=>s.id)}
+function openVisDlg(){if(!canWrite)return;
+  const curV=[...open][0]||(mode!=='geral'?mode:SVC[0].id);
+  openDlg('Modo vistoria',`<p class="meta" style="margin:0">Escolha um serviço. O app passa de ambiente em ambiente, na ordem da planta, com botões grandes para marcar C, NC ou NA, tirar foto e ditar a observação.</p>
+   <label>Serviço<select id="vS">${SVC.map(v=>`<option value="${v.id}" ${v.id===curV?'selected':''}>${ixOf(v)}. ${esc(v.n)}</option>`).join('')}</select></label>
+   <label>Planta<select id="vV"><option value="*">Todas as plantas</option>${VIEWS.map(v=>`<option value="${v.id}" ${v.id===view?'selected':''}>${esc(v.n)}</option>`).join('')}</select></label>
+   <label class="ck"><input type="checkbox" id="vP" checked> Só ambientes com itens pendentes ou em NC</label>
+   <div class="vinfo" id="vN"></div>`,`<button class="btn" id="vc">Cancelar</button><button class="btn pri" id="vok">Começar vistoria</button>`);
+  const upd=()=>{const L=visList($('vS').value,$('vV').value,$('vP').checked);$('vN').innerHTML=L.length?`<b>${L.length}</b> ambiente${L.length>1?'s':''} para vistoriar, começando por <b>${esc(byId[L[0]].n)}</b>.`:'Nenhum ambiente pendente neste serviço e planta.';$('vok').disabled=!L.length};
+  ['vS','vV','vP'].forEach(id=>$(id).onchange=upd);upd();$('vc').onclick=closeDlg;
+  $('vok').onclick=()=>{const vid=$('vS').value,L=visList(vid,$('vV').value,$('vP').checked);if(!L.length)return;closeDlg();startVis(vid,L)}}
+function startVis(vid,list){VI={v:vid,list,k:Math.max(0,list.indexOf(sel)),end:false,t0:Date.now()};
+  $('vis').hidden=false;document.body.classList.add('visopen');goVis(VI.k)}
+function goVis(k){if(!VI)return;VI.end=k>=VI.list.length;VI.k=Math.max(0,Math.min(k,VI.list.length-1));
+  if(VI.end){renderVis();$('vbody').scrollTop=0;return}
+  const id=VI.list[VI.k];if(sel!==id)select(id,false);else renderVis();$('vbody').scrollTop=0;
+  const s=byId[id],v=svcById[VI.v],first=v.itens.find(it=>{const st=rec(id,v.id,it.id).st;return !st||st==='NC'});
+  if(first&&v.itens.indexOf(first)>1)setTimeout(()=>{const el=$('vbody').querySelector(`.it[data-i="${first.id}"]`);el&&el.scrollIntoView({block:'center'})},60)}
+function closeVis(){VI=null;$('vis').hidden=true;document.body.classList.remove('visopen');renderAll()}
+function renderVis(){if(!VI)return;const v=svcById[VI.v],N=VI.list.length,box=$('vbody'),top=box.scrollTop;
+  const doneAmb=VI.list.filter(id=>!pendOf(byId[id],v)).length;
+  $('vtit').innerHTML=`<b>${ixOf(v)}. ${esc(v.n)}</b><small>${VI.end?'Vistoria concluída':`Ambiente ${VI.k+1} de ${N}`} · ${doneAmb} de ${N} concluído${doneAmb===1?'':'s'}</small>`;
+  $('vprog').innerHTML=`<i style="width:${(doneAmb/N*100).toFixed(1)}%"></i>`;
+  if(VI.end){let c=0,nc=0,na=0,p=0;VI.list.forEach(id=>{const x=svcStat(byId[id],v);c+=x.c;nc+=x.nc;na+=x.na;p+=x.p});
+    const ok=!(p+nc);box.innerHTML=`<div class="vend"><div class="vbig${ok?'':' warn'}">${ok?'✓':'!'}</div><h2>${ok?`${esc(v.n)}: tudo liberado`:'Fim da lista de ambientes'}</h2><p>${N} ambiente${N>1?'s':''} percorrido${N>1?'s':''}${ok?'.':' — ainda há itens pendentes ou em NC.'}</p>
+      <div class="vsum"><div><b>${c}</b>C</div><div class="n"><b>${nc}</b>NC</div><div><b>${na}</b>NA</div><div><b>${p}</b>pendentes</div></div>
+      ${p+nc?`<button class="btn" id="vRestart">Voltar aos ambientes com pendência</button>`:''}${nc?`<button class="btn" id="vRepNC">Ver relatório das NCs</button>`:''}</div>`;
+    $('vnav').innerHTML=`<button class="btn" id="vPrev">‹ Último ambiente</button><span></span><button class="btn pri" id="vExit3">Encerrar vistoria</button>`;return}
+  const s=byId[VI.list[VI.k]],x=svcStat(s,v),nul=v.itens.filter(it=>!rec(s.id,v.id,it.id).st).length,done=!pendOf(s,v);
+  const prox=VI.list[VI.k+1]?byId[VI.list[VI.k+1]]:null;
+  box.innerHTML=`<div class="vamb"><div><small>${esc(viewName(s.v))} · ${String(s.a).replace('.',',')} m²</small><h2>${esc(s.n)}</h2></div><span class="pill" style="background:${COL[x.st]}">${esc(STN[x.st])}</span></div>
+    <div class="vstat">${bar(x,'mini')}<span>${x.c} C · ${x.nc} NC · ${x.na} NA · ${x.p} pendente${x.p===1?'':'s'}</span></div>
+    ${done?`<div class="vok">✓ ${esc(v.n)} concluído neste ambiente.${prox?' Toque em <b>Próximo</b> para seguir.':''}</div>`:''}
+    ${v.itens.map((it,k)=>itemHtml(s,v,it,k)).join('').replace(/id="it-/g,'id="vit-')}
+    ${nul?`<div class="vqa"><button class="btn" id="vAllC">Marcar os ${nul} pendentes como C</button><button class="btn" id="vNA">Serviço não se aplica aqui</button></div>`:''}`;
+  box.scrollTop=top;
+  $('vnav').innerHTML=`<button class="btn" id="vPrev" ${VI.k?'':'disabled'}>‹ Anterior</button><span class="vnext-n">${prox?'Próximo: '+esc(prox.n):'Último ambiente'}</span><button class="btn ${done?'pri':''}" id="vNext">${prox?'Próximo ›':'Concluir ✓'}</button>`}
+function visAllC(){const s=byId[VI.list[VI.k]],v=svcById[VI.v],now=Date.now();
+  const its=v.itens.filter(it=>!rec(s.id,v.id,it.id).st);if(!its.length)return;
+  const rows=its.map(it=>{const k=key(s.id,v.id,it.id);LIB[k]={s:s.id,v:v.id,i:it.id,st:'C',obs:'',by:ME,at:now};return{id:k,setor:s.id,servico:v.id,item:it.id,st:'C',obs:'',por:ME,em:now}});
+  send({t:'upsert',tb:'liberacoes',rows});
+  const cm={id:uuid(),setor:s.id,servico:v.id,item:null,tipo:'status',st:'C',texto:`Vistoria: ${rows.length} item(ns) de ${v.n} marcados como C`,por:ME,em:now};CMS.push(cRow(cm));
+  send({t:'upsert',tb:'comentarios',rows:[cm],ign:true});renderAll()}
+$('vis').addEventListener('click',e=>{const id=e.target.id;if(!VI)return;
+  if(id==='vExit'||id==='vExit2'||id==='vExit3'){closeVis();return}
+  if(id==='vPrev'){goVis(VI.end?VI.list.length-1:VI.k-1);return}
+  if(id==='vNext'){goVis(VI.k+1);return}
+  if(id==='vRestart'){const L=VI.list.filter(x=>pendOf(byId[x],svcById[VI.v]));if(L.length){VI.list=L;goVis(0)}return}
+  if(id==='vRepNC'){repNC(VI.list.map(x=>byId[x]),{fotos:true,st:'Aberta'});return}
+  if(id==='vAllC'||id==='vNA'){const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.classList.add('arm');b.textContent=id==='vAllC'?'Toque de novo para confirmar':'Toque de novo: marcar tudo NA';return}
+    if(id==='vAllC')visAllC();else allNA(VI.list[VI.k],VI.v);$('vbody').scrollTop=0}});
+document.addEventListener('keydown',e=>{if(!VI||!$('dlg').hidden||!$('ed').hidden||!$('lb').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;
+  if(e.key==='ArrowRight')goVis(VI.k+1);else if(e.key==='ArrowLeft'&&VI.k)goVis(VI.k-1);else if(e.key==='Escape')closeVis()});
 // --- relatórios ---
 function openRelDlg(pre){
   const sc=[...(sel?[['amb','Ambiente selecionado: '+byId[sel].n]]:[]),['planta','Planta: '+viewName(view)],['obra','Obra toda']];
@@ -411,35 +485,89 @@ function openRelDlg(pre){
     const o={fotos:$('xF')?.checked,q:$('xQ')?.value,de:$('xDe')?.value,ate:$('xAte')?.value,st:$('xS')?.value};closeDlg();
     if(t==='fvs')repFVS(secs,o);else if(t==='fotos')repFotos(secs,o);else repNC(secs,o)}}
 function showRep(title,html,orient){$('rept').textContent=title;$('repbody').innerHTML=html;$('rep').hidden=false;
-  let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}st.textContent=`@page{size:A4 ${orient};margin:10mm}`;$('rep').scrollTop=0}
+  let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}
+  const q=t=>'"'+String(t).replace(/["\\]/g,'').replace(/\s+/g,' ')+'"';
+  st.textContent=`@page{size:A4 ${orient};margin:9mm 9mm 13mm;
+    @bottom-left{content:${q((O.tituloCurto||'Obra')+' · '+title)};font:7.5pt Arial,sans-serif;color:#667}
+    @bottom-right{content:"Página " counter(page) " de " counter(pages);font:7.5pt Arial,sans-serif;color:#667}}`;
+  $('rep').scrollTop=0}
 $('repclose').onclick=()=>{$('rep').hidden=true;$('repbody').innerHTML=''};$('repprint').onclick=()=>window.print();
-const repHead=(t,extra)=>`<h1>${esc(t)}</h1><div class="hdr"><div><b>Obra</b>${esc(O.titulo)}</div><div><b>Documento</b>${esc((O.etiquetas||[]).join(' · '))}</div><div><b>Emitido em</b>${fmt(Date.now())}</div><div><b>Emitido por</b>${esc(ME||'—')}</div>${extra||''}</div>`;
+const RLOGO='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M3 4h18v16H3zM3 11h8v9M11 4v4M15 11h6M15 11v9"/></svg>';
+const chip=st=>`<span class="rchip r${st||'P'}">${st||'—'}</span>`;
+const nf=n=>String(n).replace('.',',');
+// cabeçalho padrão: título, subtítulo, código do documento e campos
+function repHead(title,sub,code,fields){
+  return `<div class="rh"><div class="rb"><span class="rl">${RLOGO}</span><div><b>Fiscalização de obras</b><small>${esc((O.etiquetas||[]).slice(-1)[0]||'')}</small></div></div>
+   <div class="rt0"><h1>${esc(title)}</h1>${sub?`<div class="rs">${sub}</div>`:''}</div>
+   <div class="rc"><div><span>Documento</span><b>${esc(code)}</b></div><div><span>Emissão</span>${fmt(Date.now())}</div><div><span>Emitido por</span>${esc(ME||'—')}</div></div></div>
+   <div class="rbar"></div>
+   <div class="rinfo"><div class="w2"><span>Obra</span>${esc(O.titulo)}</div>${fields.map(([k,v,w])=>`<div${w?' class="w2"':''}><span>${k}</span>${v}</div>`).join('')}</div>`}
+const kpis=L=>`<div class="rk">${L.map(([n,v,c])=>`<div class="${c||''}"><b>${v}</b>${n}</div>`).join('')}</div>`;
+const stack=x=>{const t=x.t||1,w=n=>(n/t*100).toFixed(2)+'%';return `<div class="rsb"><i class="c" style="width:${w(x.c)}"></i><i class="na" style="width:${w(x.na)}"></i><i class="nc" style="width:${w(x.nc)}"></i></div>`};
+const sigBox=(img,role,name,date)=>`<div class="rsig"><div class="im">${img?`<img src="${img}" alt="">`:''}</div><div class="ln"></div><b>${esc(name||'Nome:')}</b><span>${role}${date?' · '+date:''}</span></div>`;
 const fvsNo=s=>'FVS-'+String(SECTORS.indexOf(s)+1).padStart(2,'0');
+const lastAt=s=>Math.max(0,...Object.values(LIB).filter(r=>r.s===s.id&&r.st).map(r=>r.at));
+
 function repFVS(secs,o){
-  const html=secs.map((s,si)=>{const I=info(s),R=REC[s.id],ph=photosOf(s.id);let c=0,nc=0,na=0,p=0;
-    const rows=svcsOf(s).map(v=>`<tr class="sv"><td colspan="7">SERVIÇO ${ixOf(v)} — ${esc(v.n.toUpperCase())} — ${esc(s.n.toUpperCase())}</td></tr>`+v.itens.map((it,k)=>{const r=rec(s.id,v.id,it.id),st=r.st||'';
-      if(st==='C')c++;else if(st==='NC')nc++;else if(st==='NA')na++;else p++;const nf=ph.filter(x=>x.v===v.id&&x.i===it.id).length;
-      return `<tr><td>${ixOf(v)}.${k+1}</td><td>${esc(it.et)}</td><td><b>${esc(it.n)}</b></td><td>${esc(it.c)}</td><td>${esc(it.m)}</td><td class="r${st||'P'}">${st||'—'}</td><td>${esc(r.obs||'')}${nf?` <i>[${nf} foto${nf>1?'s':''}: F-${fvsNo(s).slice(4)}-${ixOf(v)}.${k+1}]</i>`:''}</td></tr>`}).join('')).join('');
-    const opn=ncList().some(n=>n.setor===s.id&&n.status==='Aberta');const status=p?['EM AVALIAÇÃO','stE']:opn||nc?['BLOQUEADO','stB']:['LIBERADO','stL'];
-    const anexo=o.fotos&&ph.length?`<div class="pg"></div><h1>${fvsNo(s)} — ANEXO FOTOGRÁFICO — ${esc(s.n.toUpperCase())}</h1><div class="ph three" style="margin-top:6px">${ph.map(x=>`<figure><img src="${esc(photoUrl(x.f))}" alt=""><figcaption><b>${x.v?'F-'+fvsNo(s).slice(4)+'-'+code(x.v,x.i):'Geral'}</b> ${esc(label(x.v,x.i))}${x.fase?` · ${x.fase==='antes'?'NC':'correção'}`:''}<br>${esc(x.t||'')} ${fmt(x.at)} · ${esc(x.by||'')}</figcaption></figure>`).join('')}</div>`:'';
-    return `${si?'<div class="pg"></div>':''}${repHead(`${fvsNo(s)} — RECEBIMENTO DO ACABAMENTO FINAL — ${s.n.toUpperCase()}`,`<div><b>Local</b>${esc(s.n)} · ${esc(viewName(s.v))}</div><div><b>Área</b>${String(s.a).replace('.',',')} m²</div><div><b>Data da vistoria</b>${R?fmtD(R.data):'—'}</div><div><b>Situação</b>${SIT[I.sit][0]}</div>`)}
-     <table><thead><tr><th style="width:4%">Item</th><th style="width:8%">Etapa</th><th style="width:16%">O que verificar</th><th style="width:27%">Critério de aceitação</th><th style="width:20%">Como verificar</th><th style="width:6%">Resultado</th><th>Observação</th></tr></thead><tbody>${rows}</tbody></table>
-     <div class="foot"><div>Itens<b>${c+nc+na+p}</b></div><div>C<b>${c}</b></div><div>NC<b>${nc}</b></div><div>NA<b>${na}</b></div><div>Pendentes<b>${p}</b></div><div>Índice C/(C+NC)<b>${c+nc?Math.round(c/(c+nc)*100)+'%':'—'}</b></div><div class="${status[1]}">STATUS<b>${status[0]}</b></div></div>
-     <div class="note">Só receber o serviço com STATUS = LIBERADO. Itens marcados NC permanecem registrados; a correção é registrada na NC correspondente.</div>
-     <div class="sigs"><div>${R&&R.fiscal_assinatura?`<img src="${R.fiscal_assinatura}" alt="">`:''}Fiscal${R?': '+esc(R.fiscal_nome):''}</div><div>${R&&R.emp_assinatura?`<img src="${R.emp_assinatura}" alt="">`:''}Responsável da empreiteira${R?': '+esc(R.emp_nome):''}</div></div>${anexo}`}).join('');
+  const html=secs.map((s,si)=>{const I=info(s),R=REC[s.id],ph=photosOf(s.id).slice().sort((a,b)=>a.at-b.at),no=fvsNo(s);
+    const opn=ncList().filter(n=>n.setor===s.id&&n.status==='Aberta');
+    const status=I.p?['EM AVALIAÇÃO','stE']:opn.length||I.nc?['BLOQUEADO','stB']:['LIBERADO','stL'];
+    const rows=svcsOf(s).map(v=>{const x=svcStat(s,v);
+      return `<tr class="sv"><td colspan="6"><span>${ixOf(v)}. ${esc(v.n.toUpperCase())}</span><em>${x.c} C · ${x.nc} NC · ${x.na} NA · ${x.p} pendente${x.p===1?'':'s'}</em></td></tr>`+
+      v.itens.map((it,k)=>{const r=rec(s.id,v.id,it.id),cd=`${ixOf(v)}.${k+1}`,fs=ph.filter(c=>c.v===v.id&&c.i===it.id).length;
+        return `<tr class="${r.st==='NC'?'isnc':''}"><td class="cd">${cd}</td><td class="et">${esc(it.et)}</td><td><b>${esc(it.n)}</b><div class="cr">${esc(it.c)}</div></td><td class="cv">${esc(it.m)}</td><td class="ce">${chip(r.st)}</td>
+          <td>${esc(r.obs||'')}${fs?`<div class="rf">📷 ${fs} foto${fs>1?'s':''} · F-${no.slice(4)}-${cd}</div>`:''}${r.st&&r.at?`<div class="rw">${esc(r.by||'')} · ${fmt(r.at)}</div>`:''}</td></tr>`}).join('')}).join('');
+    const ncT=opn.length?`<div class="rsec">Não conformidades abertas neste ambiente</div><table class="rt"><thead><tr><th style="width:8%">Nº</th><th style="width:22%">Item</th><th>Descrição</th><th style="width:22%">Ação exigida</th><th style="width:13%">Responsável</th><th style="width:9%">Prazo</th></tr></thead><tbody>${opn.map(n=>`<tr><td><b>${ncNum(n)}</b></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao)}</td><td>${esc(n.acao)}</td><td>${esc(n.responsavel)}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td></tr>`).join('')}</tbody></table>`:'';
+    const anexo=o.fotos&&ph.length?`<div class="pg"></div>${repHead('Anexo fotográfico',`${no} · ${esc(s.n)}`,no+'-A',[['Local',esc(s.n)],['Fotos',ph.length]])}
+      <div class="rg g3">${ph.map(c=>`<figure><div class="ri"><img src="${esc(photoUrl(c.f))}" alt=""></div><figcaption><b>${c.v?'F-'+no.slice(4)+'-'+code(c.v,c.i):'Geral'}</b>${c.fase?` <span class="rchip ${c.fase==='antes'?'rNC':'rC'}">${c.fase==='antes'?'NC · antes':'Correção'}</span>`:''}<div>${esc(label(c.v,c.i))}</div>${c.t?`<div class="tx">${esc(c.t)}</div>`:''}<div class="rw">${fmt(c.at)} · ${esc(c.by||'')}</div></figcaption></figure>`).join('')}</div>`:'';
+    const la=lastAt(s);
+    return `${si?'<div class="pg"></div>':''}${repHead('Recebimento do acabamento final',`Ficha de verificação de serviço · <b>${esc(s.n)}</b>`,no,
+       [['Local',esc(s.n)],['Planta',esc(viewName(s.v))],['Área',nf(s.a)+' m²'],['Última verificação',la?fmt(la):'—'],['Recebimento',R?fmtD(R.data):'Não recebido'],['Situação',SIT[I.sit][0]]])}
+     <div class="rsum">${kpis([['Itens',I.c+I.nc+I.na+I.p],['Conforme',I.c,'kc'],['Não conforme',I.nc,'knc'],['Não se aplica',I.na,'kna'],['Pendentes',I.p,'kp'],['Índice C/(C+NC)',I.c+I.nc?Math.round(I.c/(I.c+I.nc)*100)+'%':'—']])}
+       <div class="rst ${status[1]}"><span>Status</span><b>${status[0]}</b></div></div>
+     ${stack(I)}
+     <table class="rt fvs"><thead><tr><th style="width:4.5%">Item</th><th style="width:8%">Etapa</th><th style="width:33%">O que verificar · critério de aceitação</th><th style="width:20%">Como verificar</th><th style="width:7%">Result.</th><th>Observação</th></tr></thead><tbody>${rows}</tbody></table>
+     ${ncT}
+     <div class="rnote">Só receber o serviço com STATUS = LIBERADO. Item marcado NC permanece registrado; a correção é registrada na NC correspondente. Critérios a validar com projetos, caderno de encargos e normas (NBR 9050, 13753/13755, 15575, Corpo de Bombeiros).</div>
+     <div class="rsigs">${sigBox(R&&R.fiscal_assinatura,'Fiscal',R?R.fiscal_nome:'',R?fmtD(R.data):'')}${sigBox(R&&R.emp_assinatura,'Responsável da empreiteira',R?R.emp_nome:'',R?fmtD(R.data):'')}</div>${anexo}`}).join('');
   showRep(secs.length>1?`FVS — ${secs.length} ambientes`:fvsNo(secs[0])+' — '+secs[0].n,`<div class="paper">${html}</div>`,'landscape')}
-function repFotos(secs,o){const de=o.de?new Date(o.de+'T00:00').getTime():0,ate=o.ate?new Date(o.ate+'T23:59:59').getTime():Infinity;
+
+function repFotos(secs,o){const de=o.de?new Date(o.de+'T00:00').getTime():0,ate=o.ate?new Date(o.ate+'T23:59:59').getTime():Infinity;let n=0,tot=0;
+  const fig=c=>{n++;return `<figure><div class="ri"><img src="${esc(photoUrl(c.f))}" alt=""></div><figcaption><b>Foto ${String(n).padStart(2,'0')}</b>${c.v?` · ${esc(code(c.v,c.i))}`:''}${c.fase?` <span class="rchip ${c.fase==='antes'?'rNC':'rC'}">${c.fase==='antes'?'NC · antes':'Correção · depois'}</span>`:''}
+    <div>${esc(label(c.v,c.i).replace(/^[\d.]+ /,''))}</div>${c.t?`<div class="tx">${esc(c.t)}</div>`:''}<div class="rw">${fmt(c.at)} · ${esc(c.by||'')}</div></figcaption></figure>`};
   const blocks=secs.map(s=>{let ph=photosOf(s.id).filter(x=>x.at>=de&&x.at<=ate).sort((a,b)=>a.at-b.at);if(o.q==='nc')ph=ph.filter(x=>x.fase);if(o.q==='it')ph=ph.filter(x=>x.v);
-    if(!ph.length)return'';return `<h1 style="margin-top:10px">${esc(s.n)} — ${esc(viewName(s.v))}</h1><div class="ph" style="margin-top:6px">${ph.map(x=>`<figure><img src="${esc(photoUrl(x.f))}" alt=""><figcaption><b>${esc(label(x.v,x.i))}</b>${x.fase?` · ${x.fase==='antes'?'NC (antes)':'correção (depois)'}`:''}<br>${esc(x.t||'')}<br>${fmt(x.at)} · ${esc(x.by||'')}</figcaption></figure>`).join('')}</div>`}).filter(Boolean);
-  showRep('Relatório fotográfico',`<div class="paper p">${repHead('RELATÓRIO FOTOGRÁFICO',`<div><b>Abrangência</b>${secs.length===1?esc(secs[0].n):secs.length+' ambientes'}</div><div><b>Período</b>${o.de?fmtD(o.de):'início'} a ${o.ate?fmtD(o.ate):'hoje'}</div><div><b>Filtro</b>${o.q==='nc'?'Só NC':o.q==='it'?'Só itens':'Todas'}</div><div><b>Ambientes com fotos</b>${blocks.length}</div>`)}${blocks.join('')||'<p>Nenhuma foto no período/filtro escolhido.</p>'}</div>`,'portrait')}
+    if(!ph.length)return'';tot+=ph.length;const used=new Set();let out='';
+    for(const c of ph){if(used.has(c))continue;used.add(c);
+      if(c.fase==='antes'){const d=ph.find(x=>!used.has(x)&&x.fase==='depois'&&x.v===c.v&&x.i===c.i&&x.at>=c.at);
+        if(d){used.add(d);out+=`<div class="rpair"><div class="rph">Antes e depois · ${esc(label(c.v,c.i))}</div><div class="rg g2">${fig(c)}${fig(d)}</div></div>`;continue}}
+      out+=`<div class="rg g2 one">${fig(c)}</div>`}
+    return `<div class="rsec">${esc(s.n)} <em>${esc(viewName(s.v))} · ${ph.length} foto${ph.length>1?'s':''}</em></div><div class="rflow">${out}</div>`}).filter(Boolean);
+  const per=`${o.de?fmtD(o.de):'início'} a ${o.ate?fmtD(o.ate):'hoje'}`;
+  showRep('Relatório fotográfico',`<div class="paper p">${repHead('Relatório fotográfico',secs.length===1?esc(secs[0].n):`${blocks.length} ambiente${blocks.length===1?'':'s'} com fotos`,'RF-'+today().replace(/-/g,''),
+     [['Abrangência',secs.length===1?esc(secs[0].n):secs.length+' ambientes'],['Período',per],['Filtro',o.q==='nc'?'Só NC (antes e depois)':o.q==='it'?'Só fotos de itens':'Todas as fotos'],['Total de fotos',tot]])}
+     ${blocks.join('')||'<p class="rempty">Nenhuma foto no período/filtro escolhido.</p>'}</div>`,'portrait')}
+
 function repNC(secs,o){const ids=new Set(secs.map(s=>s.id));
   let L=ncList().filter(n=>ids.has(n.setor)).sort((a,b)=>a.aberta_em-b.aberta_em);
   if(o.st==='late')L=L.filter(ncLate);else if(o.st)L=L.filter(n=>n.status===o.st);
-  const pic=n=>{const ph=photosOf(n.setor).filter(c=>c.v===n.servico&&c.i===n.item);const a=ph.find(c=>c.fase==='antes'&&c.at>=n.aberta_em-60000)||ph.find(c=>c.fase!=='depois'),d=ph.find(c=>c.fase==='depois');
-    return o.fotos?`<td style="width:90px">${a?`<img src="${esc(photoUrl(a.f))}" style="width:85px">`:'—'}</td><td style="width:90px">${d?`<img src="${esc(photoUrl(d.f))}" style="width:85px">`:'—'}</td>`:''};
-  const rows=L.map(n=>`<tr><td><b>${ncNum(n)}</b></td><td>${fmt(n.aberta_em)}</td><td>${esc(byId[n.setor].n)}<br><i>${esc(viewName(byId[n.setor].v))}</i></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao)}</td><td>${esc(n.acao)}</td><td>${esc(n.responsavel)}</td><td>${fmtD(n.prazo)}</td><td class="${n.status==='Resolvida'?'rC':'rNC'}">${n.status}${ncLate(n)?'<br>VENCIDA':''}</td><td>${fmtD(n.reverificacao)}</td><td style="text-align:center">${ncDays(n)}</td>${pic(n)}</tr>`).join('');
-  showRep('Relatório de não conformidades',`<div class="paper">${repHead('RELATÓRIO DE NÃO CONFORMIDADES',`<div><b>Abrangência</b>${secs.length===1?esc(secs[0].n):secs.length+' ambientes'}</div><div><b>Abertas</b>${L.filter(n=>n.status==='Aberta').length}</div><div><b>Vencidas</b>${L.filter(ncLate).length}</div><div><b>Resolvidas</b>${L.filter(n=>n.status==='Resolvida').length}</div>`)}
-   <table><thead><tr><th>Nº NC</th><th>Aberta em</th><th>Ambiente</th><th>Item</th><th>Descrição</th><th>Ação exigida</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Reverificação</th><th>Dias</th>${o.fotos?'<th>Antes</th><th>Depois</th>':''}</tr></thead><tbody>${rows||'<tr><td colspan="13">Nenhuma NC encontrada.</td></tr>'}</tbody></table></div>`,'landscape')}
+  const ab=L.filter(n=>n.status==='Aberta'),rs=L.filter(n=>n.status==='Resolvida'),lt=L.filter(ncLate);
+  const med=rs.length?Math.round(rs.reduce((a,n)=>a+ncDays(n),0)/rs.length):null;
+  const pics=n=>{const ph=photosOf(n.setor).filter(c=>c.v===n.servico&&c.i===n.item);
+    return[ph.find(c=>c.fase==='antes'&&c.at>=n.aberta_em-60000)||ph.find(c=>c.fase==='antes')||ph.find(c=>!c.fase),ph.find(c=>c.fase==='depois'&&(!n.resolvida_em||c.at>=n.aberta_em))]};
+  const stc=n=>n.status==='Resolvida'?'<span class="rchip rC">Resolvida</span>':ncLate(n)?'<span class="rchip rNC">Vencida</span>':'<span class="rchip rE">Aberta</span>';
+  const rows=L.map(n=>`<tr><td><b>${ncNum(n)}</b></td><td>${fmtD(new Date(n.aberta_em).toISOString())}</td><td><b>${esc(byId[n.setor].n)}</b><div class="rw">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao)}</td><td>${esc(n.acao)||'—'}</td><td>${esc(n.responsavel)||'—'}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td>${stc(n)}</td><td style="text-align:center">${ncDays(n)}</td></tr>`).join('');
+  const cards=o.fotos&&L.length?`<div class="pg"></div><div class="rsec">Fichas das não conformidades</div>`+L.map(n=>{const[a,d]=pics(n),s=byId[n.setor];
+    const ph=(c,t)=>`<figure><div class="ri">${c?`<img src="${esc(photoUrl(c.f))}" alt="">`:`<span class="nof">sem foto</span>`}</div><figcaption><b>${t}</b>${c?` · ${fmt(c.at)}`:''}</figcaption></figure>`;
+    return `<div class="rcard"><div class="rch"><b>${ncNum(n)}</b><span>${esc(s.n)} · ${esc(viewName(s.v))}</span>${stc(n)}</div>
+      <div class="rcb"><dl><dt>Item</dt><dd>${esc(label(n.servico,n.item))}</dd><dt>Descrição</dt><dd>${esc(n.descricao)||'—'}</dd><dt>Ação exigida</dt><dd>${esc(n.acao)||'—'}</dd>
+        <dt>Responsável</dt><dd>${esc(n.responsavel)||'—'}</dd><dt>Aberta em</dt><dd>${fmt(n.aberta_em)} · ${esc(n.por||'')}</dd><dt>Prazo</dt><dd class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</dd>
+        <dt>Resolvida em</dt><dd>${n.resolvida_em?fmt(n.resolvida_em):'—'}</dd><dt>Reverificação</dt><dd>${fmtD(n.reverificacao)||'—'}</dd><dt>Dias</dt><dd>${ncDays(n)}${n.status==='Aberta'?' em aberto':' para resolver'}</dd></dl>
+        <div class="rg g2">${ph(a,'Antes (NC)')}${ph(d,'Depois (correção)')}</div></div></div>`}).join(''):'';
+  showRep('Relatório de não conformidades',`<div class="paper">${repHead('Relatório de não conformidades',secs.length===1?esc(secs[0].n):secs.length+' ambientes','RNC-'+today().replace(/-/g,''),
+     [['Abrangência',secs.length===1?esc(secs[0].n):secs.length+' ambientes'],['Filtro',o.st==='late'?'Só vencidas':o.st?'Só '+o.st.toLowerCase()+'s':'Todas'],['Situação em',fmtD(today())]])}
+    <div class="rsum">${kpis([['NCs no relatório',L.length],['Abertas',ab.length,'kp'],['Vencidas',lt.length,'knc'],['Resolvidas',rs.length,'kc'],['Tempo médio p/ resolver',med==null?'—':med+' d']])}</div>
+    <table class="rt"><thead><tr><th style="width:6%">Nº</th><th style="width:7%">Aberta</th><th style="width:12%">Ambiente</th><th style="width:15%">Item</th><th>Descrição</th><th style="width:15%">Ação exigida</th><th style="width:10%">Responsável</th><th style="width:7%">Prazo</th><th style="width:7%">Status</th><th style="width:4%">Dias</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="10" class="rempty">Nenhuma NC encontrada.</td></tr>'}</tbody></table>${cards}</div>`,'landscape')}
 
 // =====================================================================
 //  Painel: evolução + quadro Serviço × Ambiente
@@ -473,7 +601,7 @@ $('pl').addEventListener('change',e=>{view=e.target.value;vb=null;renderAll()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;vb=null;renderAll()});
 $('mode').addEventListener('change',e=>{mode=e.target.value;renderAll()});
 $('filt').addEventListener('change',e=>{filt=e.target.value;renderAll()});
-$('bLote').onclick=openLote;$('bRel').onclick=()=>openRelDlg();
+$('bLote').onclick=openLote;$('bVis').onclick=$('bVis2').onclick=()=>openVisDlg();$('bRel').onclick=()=>openRelDlg();
 $('painel').addEventListener('click',e=>{const c=e.target.closest('[data-cell]');if(!c)return;const[s,v]=c.dataset.cell.split('|');if(!APP)setTab('mapa');select(s,false);open.add(v);if(APP)setAt('amb');renderSide()});
 $('left').addEventListener('click',e=>{
   const t=e.target.closest('[data-nct]');if(t){ncTab=t.dataset.nct;renderLeft();return}
@@ -485,7 +613,7 @@ function select(id,scroll){if(PN.r){PN.r=false;applyPN()}if(id!==sel){draft={t:'
   try{history.replaceState(null,'','#'+id)}catch(e){}
   if(APP){if(scroll)setAt('amb');return}
   if(scroll)(matchMedia('(max-width:900px)').matches?$('side'):document.body).scrollIntoView({behavior:'smooth'})}
-$('side').addEventListener('click',e=>{
+function itemClick(e){const root=e.currentTarget;
   if(e.target.closest('[data-back]')){setAt('mapa');return}
   const b=e.target.closest('.seg button');if(b){const it=b.closest('.it'),v=it.dataset.v,i=it.dataset.i;
     const before=rec(sel,v,i).st,hadNC=!!ncOpen(sel,v,i);
@@ -493,8 +621,8 @@ $('side').addEventListener('click',e=>{
     const willNC=b.dataset.st==='NC'&&before!=='NC'&&!hadNC,willFix=b.dataset.st==='C'&&hadNC;
     if(touch&&(willNC||willFix))capture({s:sel,v,i,fase:willNC?'antes':'depois'},true);
     setStatus(sel,v,i,b.dataset.st);
-    if(APP&&(b.dataset.st==='C'||b.dataset.st==='NA')&&rec(sel,v,i).st===b.dataset.st&&!willFix){const its=svcById[v].itens,k=its.findIndex(x=>x.id===i);
-      const nx=its.slice(k+1).find(x=>!rec(sel,v,x.id).st);if(nx)setTimeout(()=>{const el=$('it-'+v+'-'+nx.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash')}},120)}
+    if((APP||root.id==='vis')&&(b.dataset.st==='C'||b.dataset.st==='NA')&&rec(sel,v,i).st===b.dataset.st&&!willFix){const its=svcById[v].itens,k=its.findIndex(x=>x.id===i);
+      const nx=its.slice(k+1).find(x=>!rec(sel,v,x.id).st);if(nx)setTimeout(()=>{const el=root.querySelector(`.it[data-v="${v}"][data-i="${nx.id}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash')}},120)}
     return}
   const tg=e.target.closest('[data-tog]');if(tg){const v=tg.dataset.tog;open.has(v)?open.delete(v):open.add(v);renderSide();return}
   const na=e.target.closest('[data-allna]');if(na){allNA(sel,na.dataset.allna);return}
@@ -508,12 +636,13 @@ $('side').addEventListener('click',e=>{
   const pfb=e.target.closest('[data-pf]');if(pfb){pf=pfb.dataset.pf;pAll=false;renderSide();$('fotos').scrollIntoView({behavior:'smooth'});return}
   if(e.target.id==='pall'){pAll=true;renderSide();return}
   const th=e.target.closest('[data-lb]');if(th){const inGal=!!th.closest('.gal');const list=photosOf(sel).filter(c=>!inGal||pfMatch(c));
-    LB={list,i:Math.max(0,list.findIndex(c=>c.id===th.dataset.lb))};showLB()}});
-$('side').addEventListener('change',e=>{
+    LB={list,i:Math.max(0,list.findIndex(c=>c.id===th.dataset.lb))};showLB()}}
+function itemChange(e){
   if(e.target.matches('[data-obs]')){const it=e.target.closest('.it');setObs(sel,it.dataset.v,it.dataset.i,e.target.value.trim())}
   if(e.target.matches('input[data-nc]'))setNC(e.target.dataset.id,e.target.dataset.nc,e.target.value.trim());
   if(e.target.id==='pf'){pf=e.target.value;pAll=false;renderSide()}
-  if(e.target.id==='csvc'){[draft.v,draft.i]=e.target.value.split('|')}});
+  if(e.target.id==='csvc'){[draft.v,draft.i]=e.target.value.split('|')}}
+for(const r of ['side','vis']){$(r).addEventListener('click',itemClick);$(r).addEventListener('change',itemChange)}
 $('side').addEventListener('input',e=>{if(e.target.id==='ctx')draft.t=e.target.value});
 
 // ---------- mover / aproximar ----------
