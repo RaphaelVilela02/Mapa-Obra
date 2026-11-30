@@ -1,6 +1,6 @@
 // Mapa da Obra — funciona sem internet (arquivos do site e fotos já vistas ficam guardados)
-const V='mo-202611271306';
-const SHELL=['./','index.html','app.js?v=202611271306','dados.js?v=202611271306','config.js?v=202611271306','manifest.webmanifest','icone-192.png','casa01.webp','casa02t.webp','casa02p1.webp','casa03.webp',
+const V='mo-202611300841';
+const SHELL=['./','index.html','app.js?v=202611300841','dados.js?v=202611300841','config.js?v=202611300841','manifest.webmanifest','icone-192.png','casa01-dxf.webp','casa02t-dxf.webp','casa02p1-dxf.webp','casa03-dxf.webp',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

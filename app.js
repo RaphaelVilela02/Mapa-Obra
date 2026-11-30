@@ -520,16 +520,22 @@ $('side').addEventListener('input',e=>{if(e.target.id==='ctx')draft.t=e.target.v
 const svg=$('map');const ptrs=new Map();let moved=0,last=null,pinch=null;
 function toSvg(cx,cy){const r=svg.getBoundingClientRect();const sc=Math.max(vb[2]/r.width,vb[3]/r.height);
   const ox=(r.width*sc-vb[2])/2,oy=(r.height*sc-vb[3])/2;return[vb[0]-ox+(cx-r.left)*sc,vb[1]-oy+(cy-r.top)*sc,sc]}
+// mantém a planta na tela: o arraste para logo depois da borda da planta (margem de 8%)
+function clampVb(){const V=VIEWS.find(v=>v.id===view),r=svg.getBoundingClientRect();if(!vb||!r.width||!r.height)return;
+  const sc=Math.max(vb[2]/r.width,vb[3]/r.height),W=r.width*sc,H=r.height*sc,ox=(W-vb[2])/2,oy=(H-vb[3])/2,m=Math.max(V.b[2],V.b[3])*0.08;
+  const x0=V.b[0]-m,x1=V.b[0]+V.b[2]+m,y0=V.b[1]-m,y1=V.b[1]+V.b[3]+m;
+  const fx=x=>W>=x1-x0?(x0+x1-W)/2:Math.min(Math.max(x,x0),x1-W),fy=y=>H>=y1-y0?(y0+y1-H)/2:Math.min(Math.max(y,y0),y1-H);
+  vb[0]=fx(vb[0]-ox)+ox;vb[1]=fy(vb[1]-oy)+oy}
 function zoomAt(cx,cy,f){const[x,y]=toSvg(cx,cy);const V=VIEWS.find(v=>v.id===view);
   const nw=Math.min(Math.max(vb[2]*f,V.b[2]/30),V.b[2]*1.6);f=nw/vb[2];
-  vb=[x-(x-vb[0])*f,y-(y-vb[1])*f,vb[2]*f,vb[3]*f];svg.setAttribute('viewBox',vb.join(' '))}
+  vb=[x-(x-vb[0])*f,y-(y-vb[1])*f,vb[2]*f,vb[3]*f];clampVb();svg.setAttribute('viewBox',vb.join(' '))}
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.15:1/1.15)},{passive:false});
 svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);svg.setPointerCapture(e.pointerId);moved=0;last=[e.clientX,e.clientY];
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}svg.classList.add('drag')});
 svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,pinch/d);moved+=10}pinch=d;return}
   const[,,sc]=toSvg(0,0);const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY];
-  vb[0]-=dx*sc;vb[1]-=dy*sc;svg.setAttribute('viewBox',vb.join(' '))});
+  vb[0]-=dx*sc;vb[1]-=dy*sc;clampVb();svg.setAttribute('viewBox',vb.join(' '))});
 function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)svg.classList.remove('drag');
   if(e.type==='pointerup'&&moved<6&&!ptrs.size){const t=document.elementFromPoint(e.clientX,e.clientY);const id=t&&t.dataset&&t.dataset.id;if(id)select(id,false)}}
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
