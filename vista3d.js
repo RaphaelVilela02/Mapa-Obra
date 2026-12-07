@@ -113,7 +113,7 @@ function init(){
     fly(P,Q,1100,()=>{const dir=Q.clone().sub(P).setLength(0.05);controls.target.copy(P.clone().add(dir))});
     renderStrip(f.s);hint();need=true}
   function renderStrip(s){const r=$('r3d');if(!s.renders||!s.renders.length){r.hidden=true;return}
-    r.innerHTML=`<span class="rl">Como vai ficar</span>`+s.renders.map((f,i)=>`<button data-r3="${i}" aria-label="Abrir imagem ${i+1} do projeto"><img src="renders/${M.esc(f)}" alt=""></button>`).join('');r.hidden=false}
+    r.innerHTML=`<span class="rl">Como vai ficar</span>`+s.renders.map((f,i)=>`<button data-r3="${i}" aria-label="Abrir imagem ${i+1} do projeto"><img src="${M.esc(f)}" alt=""></button>`).join('');r.hidden=false}
   function hint(){const s=M.sel&&M.byId[M.sel];
     $('h3d').innerHTML=mode==='in'?`<b>${M.esc(s?s.n:'')}</b> · arraste para olhar em volta · toque em outro piso para mudar de ambiente`
       :s?`<b>${M.esc(s.n)}</b> selecionado · toque em <b>Entrar no ambiente</b> ou dê dois cliques no piso`:'Toque em um ambiente para ver a ficha · arraste para girar · pinça/roda para aproximar';

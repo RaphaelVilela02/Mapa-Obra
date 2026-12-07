@@ -170,7 +170,7 @@ function renderSide(){
    ${R?`<div class="recb"><b>Recebido em ${fmtD(R.data)}</b><br>Fiscal: ${esc(R.fiscal_nome)} · Empreiteira: ${esc(R.emp_nome)}${R.obs?`<br>${esc(R.obs)}`:''}<br><button class="lnk" data-rep="fvs1">Ver termo / FVS</button>${canWrite?` · <button class="lnk" id="recdel">Desfazer recebimento</button>`:''}</div>`
      :I.sit==='lib'&&canWrite?`<div class="recb">Todos os itens liberados. <button class="btn pri" id="recnew">Registrar recebimento</button></div>`:''}
    <div style="margin-top:8px"><button class="lnk" data-rep="fvs1">Gerar FVS deste ambiente (PDF)</button></div></div>
-   ${s.renders&&s.renders.length?`<h3>Projeto · como vai ficar (${s.renders.length})</h3><div class="pics"><div class="gal rgal">${s.renders.map((f,i)=>`<button class="th" data-rd="${i}" aria-label="Abrir imagem do projeto ${i+1}"><img src="renders/${esc(f)}" alt="" loading="lazy"></button>`).join('')}</div><p class="meta" style="margin:6px 0 0">Imagens ilustrativas do conceito aprovado (Keeping Arquitetura).${O.modelo3d?` <button class="lnk" data-go3d>Entrar no ambiente em 3D</button>`:''}</p></div>`:O.modelo3d?`<div style="margin:10px 14px 0"><button class="lnk" data-go3d>Entrar no ambiente em 3D</button></div>`:''}
+   ${s.renders&&s.renders.length?`<h3>Projeto · como vai ficar (${s.renders.length})</h3><div class="pics"><div class="gal rgal">${s.renders.map((f,i)=>`<button class="th" data-rd="${i}" aria-label="Abrir imagem do projeto ${i+1}"><img src="${esc(f)}" alt="" loading="lazy"></button>`).join('')}</div><p class="meta" style="margin:6px 0 0">Imagens ilustrativas do conceito aprovado (Keeping Arquitetura).${O.modelo3d?` <button class="lnk" data-go3d>Entrar no ambiente em 3D</button>`:''}</p></div>`:O.modelo3d?`<div style="margin:10px 14px 0"><button class="lnk" data-go3d>Entrar no ambiente em 3D</button></div>`:''}
    <h3 id="fotos">Fotos (${photos.length})</h3><div class="pics">${gal}</div>
    <h3>Serviços (na ordem de execução) — toque para ver os itens</h3><div class="svcs">${svcHtml}</div>
    <h3>Comentários</h3><div class="cm">
@@ -353,7 +353,7 @@ $('edall').onclick=async()=>{await edFinish(true);ED.k++;while(ED.k<ED.files.len
 //  Visualizador de foto
 // =====================================================================
 function openRenders(id,i){const s=byId[id];if(!s||!s.renders||!s.renders.length)return;
-  LB={list:s.renders.map((f,k)=>({url:'renders/'+f,cap:`${s.n} — imagem ${k+1} de ${s.renders.length} do conceito aprovado (ilustrativa)`})),i:i||0};showLB()}
+  LB={list:s.renders.map((f,k)=>({url:f,cap:`${s.n} — imagem ${k+1} de ${s.renders.length} do conceito aprovado (ilustrativa)`})),i:i||0};showLB()}
 function showLB(){const c=LB.list[LB.i];if(!c){closeLB();return}$('lb').hidden=false;
   if(c.url){$('lbimg').src=c.url;$('lbcap').textContent=c.cap;$('lbn').textContent=(LB.i+1)+' de '+LB.list.length;$('lbprev').disabled=LB.i<=0;$('lbnext').disabled=LB.i>=LB.list.length-1;$('lbopen').href=c.url;$('lbdel').hidden=true;$('lbclose').focus();return}
   $('lbimg').src=photoUrl(c.f);
