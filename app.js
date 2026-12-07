@@ -2,7 +2,7 @@
 // =====================================================================
 //  Mapa da Obra — app (site externo, banco Supabase)
 // =====================================================================
-const O=window.OBRA;
+const O=window.OBRA,OID=O.id||'gbm',OBRAS=window.OBRAS||[];
 const SECTORS=O.setores, VIEWS=O.plantas, SVC=O.servicos;
 const WET=new RegExp(O.areasMolhadas||'^$','i');
 const COL={C:'var(--c)',NC:'var(--nc)',NA:'var(--na)',P:'var(--pend)','':'var(--ini)'};
@@ -57,7 +57,7 @@ const ncList=()=>Object.values(NCS).filter(n=>byId[n.setor]&&itemOf(n.servico,n.
 const ncOpen=(s,v,i)=>ncList().find(n=>n.setor===s&&n.servico===v&&n.item===i&&n.status==='Aberta');
 const ncLate=n=>n.status==='Aberta'&&n.prazo&&n.prazo<today();
 const ncDays=n=>Math.max(0,Math.floor(((n.resolvida_em||Date.now())-n.aberta_em)/864e5));
-function ncNum(n){const all=Object.values(NCS).sort((a,b)=>a.aberta_em-b.aberta_em||String(a.id).localeCompare(b.id));return 'NC-'+String(all.indexOf(n)+1).padStart(3,'0')}
+function ncNum(n){const all=ncList().sort((a,b)=>a.aberta_em-b.aberta_em||String(a.id).localeCompare(b.id));return 'NC-'+String(all.indexOf(n)+1).padStart(3,'0')}
 const photosOf=s=>CMS.filter(c=>c.s===s&&c.f&&photoUrl(c.f)).sort((a,b)=>b.at-a.at);
 const ncHasPhoto=n=>CMS.some(c=>c.s===n.setor&&c.v===n.servico&&c.i===n.item&&c.f&&c.at>=n.aberta_em-60000&&c.fase!=='depois');
 function passFilter(s){if(!filt)return true;const I=info(s);
@@ -170,6 +170,7 @@ function renderSide(){
    ${R?`<div class="recb"><b>Recebido em ${fmtD(R.data)}</b><br>Fiscal: ${esc(R.fiscal_nome)} · Empreiteira: ${esc(R.emp_nome)}${R.obs?`<br>${esc(R.obs)}`:''}<br><button class="lnk" data-rep="fvs1">Ver termo / FVS</button>${canWrite?` · <button class="lnk" id="recdel">Desfazer recebimento</button>`:''}</div>`
      :I.sit==='lib'&&canWrite?`<div class="recb">Todos os itens liberados. <button class="btn pri" id="recnew">Registrar recebimento</button></div>`:''}
    <div style="margin-top:8px"><button class="lnk" data-rep="fvs1">Gerar FVS deste ambiente (PDF)</button></div></div>
+   ${s.renders&&s.renders.length?`<h3>Projeto · como vai ficar (${s.renders.length})</h3><div class="pics"><div class="gal rgal">${s.renders.map((f,i)=>`<button class="th" data-rd="${i}" aria-label="Abrir imagem do projeto ${i+1}"><img src="renders/${esc(f)}" alt="" loading="lazy"></button>`).join('')}</div><p class="meta" style="margin:6px 0 0">Imagens ilustrativas do conceito aprovado (Keeping Arquitetura).${O.modelo3d?` <button class="lnk" data-go3d>Entrar no ambiente em 3D</button>`:''}</p></div>`:O.modelo3d?`<div style="margin:10px 14px 0"><button class="lnk" data-go3d>Entrar no ambiente em 3D</button></div>`:''}
    <h3 id="fotos">Fotos (${photos.length})</h3><div class="pics">${gal}</div>
    <h3>Serviços (na ordem de execução) — toque para ver os itens</h3><div class="svcs">${svcHtml}</div>
    <h3>Comentários</h3><div class="cm">
@@ -179,7 +180,7 @@ function renderSide(){
    <ul class="feed">${feed.map(c=>`<li><div class="t">${c.v?`<span class="tag">${esc(label(c.v,c.i))}</span>`:''}${c.fase?`<span class="tag">${c.fase==='antes'?'NC':'Correção'}</span>`:''}${esc(c.by||'')} · ${fmt(c.at)}</div>
      ${c.t?`<div>${esc(c.t)}</div>`:''}${c.f&&photoUrl(c.f)?thumb(c,'sm'):''}</li>`).join('')||'<li class="meta">Nenhum comentário ainda.</li>'}</ul>
    ${hist.length?`<details class="hist"><summary>Histórico de liberações (${hist.length})</summary><ul class="feed">${hist.map(c=>`<li><div class="t">${c.v?`<span class="tag">${esc(label(c.v,c.i))}</span>`:''}${esc(c.by||'')} · ${fmt(c.at)}</div><div>Marcou <b style="color:${COL[c.st]||'var(--mute)'}">${esc(c.st||'pendente')}</b>${c.t?' — '+esc(c.t):''}</div></li>`).join('')}</ul></details>`:''}</div>`}
-function renderAll(){renderKpis();renderBar();if(VI)renderVis();
+function renderAll(){renderKpis();renderBar();if(VI)renderVis();if(window.V3D&&V3D.on)V3D.update();
   if(APP){renderMap();renderLeft();renderSide();renderLegend();renderPeek();if(AT==='painel')renderPainel();return}
   if(tab==='mapa'){renderMap();renderLeft();renderSide();renderLegend()}else renderPainel()}
 function renderPeek(){const p=$('peek');if(!APP||AT!=='mapa'||!sel){p.hidden=true;return}const s=byId[sel],I=info(s),[sn,sc]=SIT[I.sit];
@@ -192,10 +193,10 @@ $('appnav').addEventListener('click',e=>{const b=e.target.closest('[data-at]');i
 // move elementos entre o layout do site e o do app
 const HOME={};['obx','auth','kpis','gMode','gFilt','gAct'].forEach(id=>{const n=$(id);HOME[id]=[n.parentNode,n.nextSibling]});
 function buildMais(){if($('mAuth'))return;$('mais').innerHTML=`<div class="mcard"><h2>Conta</h2><div id="mAuth"></div></div>
-  <div class="mcard"><h2>Obra</h2><b>${esc(O.titulo)}</b><div class="chips">${(O.etiquetas||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>
+  <div class="mcard"><h2>Obra</h2><b>${esc(O.titulo)}</b><div class="chips">${(O.etiquetas||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>${OBRAS.length>1?'<button class="btn" id="mObra" style="margin-top:10px">Trocar de obra</button>':''}</div>
   <div class="mcard"><h2>Mapa</h2><div id="mExib" style="display:grid;gap:10px"></div></div>
   <div class="mcard"><h2>Ações</h2><div id="mAct"></div>${isStandalone()?'':'<button class="btn" id="mInst">Instalar app</button>'}</div>`;
-  const mi=$('mInst');if(mi)mi.onclick=()=>$('inst').click()}
+  const mi=$('mInst');if(mi)mi.onclick=()=>$('inst').click();const mo=$('mObra');if(mo)mo.onclick=()=>openObras()}
 function applyLayout(){const app=mqApp.matches||(isStandalone()&&matchMedia('(max-width:1100px)').matches);if(app===APP)return;APP=app;document.body.classList.toggle('app',app);
   if(app){buildMais();$('atSync').appendChild($('obx'));$('mAuth').appendChild($('auth'));$('pKpis').appendChild($('kpis'));$('mExib').append($('gMode'),$('gFilt'));$('mAct').appendChild($('gAct'));
     $('main').hidden=false;$('painel').hidden=false;setAt(AT);renderAll()}
@@ -248,9 +249,9 @@ async function load(){
     const o={};for(const r of a.data)if(byId[r.setor])o[r.id]=fromRow(r);LIB=o;
     const local=CMS.filter(x=>localImg[x.f]);CMS=b.data.map(cRow).concat(local.filter(x=>!b.data.some(r=>r.id===x.id)));
     NCS=Object.fromEntries(c.data.map(r=>[r.id,nRow(r)]));REC=Object.fromEntries(d.data.map(r=>[r.setor,r]));
-    loaded=true;renderAll();kvSet('snap',{LIB,CMS:CMS.filter(x=>!localImg[x.f]),NCS,REC:Object.fromEntries(Object.entries(REC).map(([k,v])=>[k,{...v,fiscal_assinatura:null,emp_assinatura:null}])),at:Date.now()});
+    loaded=true;renderAll();kvSet('snap-'+OID,{LIB,CMS:CMS.filter(x=>!localImg[x.f]),NCS,REC:Object.fromEntries(Object.entries(REC).map(([k,v])=>[k,{...v,fiscal_assinatura:null,emp_assinatura:null}])),at:Date.now()});
     if(/Sem internet: mostrando/.test($('banner').textContent))banner('')}
-  catch(e){console.error(e);const s=await kvGet('snap');
+  catch(e){console.error(e);const s=await kvGet('snap-'+OID);
     if(s&&!Object.keys(LIB).length){LIB=s.LIB||{};CMS=s.CMS||[];NCS=s.NCS||{};REC=s.REC||{};renderAll()}
     banner(s?`Sem internet: mostrando os dados salvos em ${fmt(s.at)}. O que você marcar será enviado quando a conexão voltar.`:'Não foi possível carregar os dados da obra.')}}
 function realtime(){
@@ -351,13 +352,17 @@ $('edall').onclick=async()=>{await edFinish(true);ED.k++;while(ED.k<ED.files.len
 // =====================================================================
 //  Visualizador de foto
 // =====================================================================
-function showLB(){const c=LB.list[LB.i];if(!c){closeLB();return}$('lb').hidden=false;$('lbimg').src=photoUrl(c.f);
+function openRenders(id,i){const s=byId[id];if(!s||!s.renders||!s.renders.length)return;
+  LB={list:s.renders.map((f,k)=>({url:'renders/'+f,cap:`${s.n} — imagem ${k+1} de ${s.renders.length} do conceito aprovado (ilustrativa)`})),i:i||0};showLB()}
+function showLB(){const c=LB.list[LB.i];if(!c){closeLB();return}$('lb').hidden=false;
+  if(c.url){$('lbimg').src=c.url;$('lbcap').textContent=c.cap;$('lbn').textContent=(LB.i+1)+' de '+LB.list.length;$('lbprev').disabled=LB.i<=0;$('lbnext').disabled=LB.i>=LB.list.length-1;$('lbopen').href=c.url;$('lbdel').hidden=true;$('lbclose').focus();return}
+  $('lbimg').src=photoUrl(c.f);
   $('lbcap').textContent=[label(c.v,c.i),c.fase?(c.fase==='antes'?'NC (antes)':'Correção (depois)'):'',c.t,c.by||'',fmt(c.at)].filter(Boolean).join(' · ');
   $('lbn').textContent=(LB.i+1)+' de '+LB.list.length;$('lbprev').disabled=LB.i<=0;$('lbnext').disabled=LB.i>=LB.list.length-1;$('lbopen').href=photoUrl(c.f);
   const d=$('lbdel');d.hidden=!canWrite;d.classList.remove('arm');d.textContent='Excluir foto';d.disabled=false;$('lbclose').focus()}
 function closeLB(){$('lb').hidden=true;$('lbimg').src='';LB=null}
 $('lbclose').onclick=closeLB;$('lbprev').onclick=()=>{LB.i--;showLB()};$('lbnext').onclick=()=>{LB.i++;showLB()};
-$('lbdel').onclick=()=>{if(!canWrite)return;const d=$('lbdel');if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Confirmar exclusão';return}
+$('lbdel').onclick=()=>{if(!canWrite||!LB||LB.list[LB.i].url)return;const d=$('lbdel');if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Confirmar exclusão';return}
   const c=LB.list[LB.i];delPhoto(c);LB.list.splice(LB.i,1);if(LB.i>=LB.list.length)LB.i--;renderSide();LB.list.length?showLB():closeLB()};
 $('lb').addEventListener('click',e=>{if(e.target.id==='lb')closeLB()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(LB)closeLB();else if(!$('dlg').hidden)closeDlg()}
@@ -635,6 +640,8 @@ function itemClick(e){const root=e.currentTarget;
   if(e.target.id==='addf'){capture({s:sel,v:draft.v||null,i:draft.i||null,fase:null},false);return}
   const pfb=e.target.closest('[data-pf]');if(pfb){pf=pfb.dataset.pf;pAll=false;renderSide();$('fotos').scrollIntoView({behavior:'smooth'});return}
   if(e.target.id==='pall'){pAll=true;renderSide();return}
+  const rd=e.target.closest('[data-rd]');if(rd){openRenders(sel,+rd.dataset.rd);return}
+  if(e.target.closest('[data-go3d]')){window.V3D&&V3D.enter(sel);return}
   const th=e.target.closest('[data-lb]');if(th){const inGal=!!th.closest('.gal');const list=photosOf(sel).filter(c=>!inGal||pfMatch(c));
     LB={list,i:Math.max(0,list.findIndex(c=>c.id===th.dataset.lb))};showLB()}}
 function itemChange(e){
@@ -731,6 +738,13 @@ $('inst').onclick=async()=>{
   const c=$('cpy');if(c)c.onclick=()=>{navigator.clipboard.writeText(url).then(()=>c.textContent='copiado!',()=>{})}};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+// ---------- várias obras ----------
+function openObras(){openDlg('Escolher obra',`<div class="obl">${OBRAS.map(o=>`<a class="obi${o.id===OID?' cur':''}" href="?obra=${o.id}" data-obra="${o.id}"><b>${esc(o.n)}</b><span>${esc(o.d||'')}</span>${o.id===OID?'<em>aberta</em>':''}</a>`).join('')}</div>`,`<button class="btn" id="obx">Fechar</button>`);
+  $('obx').onclick=closeDlg;$('dbox').querySelectorAll('[data-obra]').forEach(a=>a.onclick=()=>{try{localStorage.setItem('obra',a.dataset.obra)}catch(e){}})}
+$('obrasw').hidden=OBRAS.length<2;$('obrasw').onclick=openObras;
+// ponte para a vista 3D (vista3d.js)
+window.MAPA={O,SECTORS,byId,colorOf,info,SIT,COL,passFilter,esc,get sel(){return sel},get app(){return APP},
+  select:id=>{select(id,false)},openAmb:()=>{if(APP)setAt('amb');else if(PN.r){PN.r=false;applyPN()}},openRenders};
 applyLayout();mqApp.addEventListener('change',applyLayout);
 if(!APP)renderAll();
 }

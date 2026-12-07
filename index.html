@@ -313,6 +313,23 @@ h3{font-size:13px;color:var(--mute);margin:16px 18px 8px;font-weight:600}
 .vinfo{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
 label.ck{display:flex!important;gap:8px;align-items:center;color:var(--ink)}
 body.visopen #inst{display:none}
+.obrasw{margin-left:auto;align-self:flex-start;border:1px solid var(--line);background:#fff;color:#1F3864;border-radius:99px;padding:8px 14px;font:600 14px Archivo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.obl{display:grid;gap:8px}.obi{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);position:relative}.obi:hover{border-color:#1F3864}.obi b{font-size:16px;color:#1F3864}.obi span{font-size:13px;color:var(--mute)}.obi.cur{background:#eef3fb;border-color:#1F3864}.obi em{position:absolute;right:12px;top:12px;font-style:normal;font-size:12px;color:#1F3864;font-weight:600}
+.v23{position:absolute;left:12px;top:12px;z-index:4;display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0001}
+.v23 button{border:0;background:#fff;color:var(--mute);font:600 14px Archivo,system-ui,sans-serif;padding:9px 16px;cursor:pointer;min-height:40px}.v23 button[aria-pressed=true]{background:#1F3864;color:#fff}
+#m3d{position:absolute;inset:0;z-index:2;background:linear-gradient(#f4f6f9,#e4e8ee)}#m3d[hidden]{display:none}#m3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.t3d{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}.t3d .btn{box-shadow:0 2px 8px #0001}
+.h3d{position:absolute;left:12px;bottom:12px;z-index:3;background:#ffffffe6;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;color:var(--mute);max-width:calc(100% - 24px)}.h3d b{color:var(--ink)}
+.r3d{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:linear-gradient(transparent,#0007)}.r3d[hidden]{display:none}
+.r3d button{flex:none;border:2px solid #fff;border-radius:8px;padding:0;overflow:hidden;width:120px;height:72px;cursor:pointer;background:#ddd}.r3d img{width:100%;height:100%;object-fit:cover;display:block}
+.r3d .rl{flex:none;align-self:center;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #0008}
+.rgal .th img{object-fit:cover}
+body.in3d .zoom,body.in3d #legend{display:none}
+body.app .v23{top:10px;left:10px}body.app .t3d{top:10px;right:10px}body.app .t3d .btn{min-height:38px;padding:6px 10px;font-size:13px}
+body.app .r3d{bottom:0}
+body.app.in3droom #peek{display:none!important}
+#m3d:has(.r3d:not([hidden])) .h3d{bottom:100px}
+body.app .obrasw{display:none}
 .instfab{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;gap:8px;align-items:center;background:#1F3864;color:#fff;border:0;border-radius:99px;padding:12px 18px;font:600 15px Archivo,sans-serif;box-shadow:0 6px 18px #0b1a3355;cursor:pointer;min-height:48px}
 .instfab[hidden]{display:none}.instfab:focus-visible{outline:3px solid #5b8def;outline-offset:2px}
 .steps{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink);font-size:15px}
@@ -391,7 +408,7 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <body>
 <header>
   <div class="top"><div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" d="M3 4h18v16H3zM3 11h8v9M11 4v4M15 11h6M15 11v9"/><circle cx="18" cy="16" r="1.6" fill="#ff6b6b"/></svg></div>
-  <div><h1 id="ttl"></h1><div class="chips" id="sub"></div></div></div>
+  <div><h1 id="ttl"></h1><div class="chips" id="sub"></div></div></div><button class="obrasw" id="obrasw" hidden title="Trocar de obra">Trocar obra ▾</button>
   <div id="auth" class="auth" hidden><span class="obx" id="obx" hidden></span><span id="authtxt">Somente leitura</span><button class="btn" id="login">Entrar</button><button class="btn" id="defsenha" hidden>Definir senha</button><button class="btn" id="logout" hidden>Sair</button>
   <form id="loginbox" hidden><label for="email">E-mail</label><input type="email" id="email" autocomplete="email" required>
   <label for="senha">Senha</label><input type="password" id="senha" autocomplete="current-password">
@@ -432,6 +449,8 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
     <button class="tog" id="togL" aria-label="Ocultar painel de não conformidades" title="Ocultar/mostrar painel"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
     <button class="tog" id="togR" aria-label="Ocultar ficha do ambiente" title="Ocultar/mostrar painel"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
     <svg id="map" aria-label="Planta baixa interativa"></svg>
+    <div id="m3d" hidden><div class="t3d"><button class="btn" id="g3over">Visão geral</button><button class="btn pri" id="g3in" disabled>Entrar no ambiente</button><button class="btn" id="g3wall">Paredes altas</button></div><div class="h3d" id="h3d"></div><div class="r3d" id="r3d" hidden></div></div>
+    <div class="v23" id="v23" hidden role="group" aria-label="Tipo de vista"><button data-v23="2d" aria-pressed="true">Planta</button><button data-v23="3d" aria-pressed="false">3D</button></div>
     <div class="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zfit" aria-label="Enquadrar">⤢</button></div>
     <div class="hint" id="legend"></div>
   </div>
@@ -450,9 +469,11 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202611301101"></script>
+<script src="config.js?v=202612071049"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="dados.js?v=202611301101"></script>
-<script src="app.js?v=202611301101"></script>
+<script src="obras.js?v=202612071049"></script>
+<script src="app.js?v=202612071049"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="vista3d.js?v=202612071049"></script>
 </body>
 </html>

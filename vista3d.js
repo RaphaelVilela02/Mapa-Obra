@@ -1,0 +1,141 @@
+// Vista 3D da obra (three.js). Lê a geometria de window.OBRA.modelo3d (paredes, vidros, pilares e ambientes
+// extraídos do projeto) e conversa com o app pelo objeto window.MAPA.
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const M=window.MAPA,O=M&&M.O,D=O&&O.modelo3d;
+const $=id=>document.getElementById(id);
+if(D)init();
+
+function init(){
+  const box=$('m3d'),tog=$('v23'),KEY='vista3d-'+(O.id||'');
+  tog.hidden=false;
+  const ppm=D.ppm,H=D.altura||2.55,LOW=1.05;
+  // centro do prédio (coordenadas da prancha -> metros, y da prancha vira z)
+  let xs=[],ys=[];D.outline.forEach(([x,y])=>{xs.push(x);ys.push(y)});
+  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const W=(x,y)=>[(x-cx)/ppm,(y-cy)/ppm];
+  const spanX=(Math.max(...xs)-Math.min(...xs))/ppm,spanZ=(Math.max(...ys)-Math.min(...ys))/ppm;
+
+  let lamp,renderer,scene,camera,controls,ray=new THREE.Raycaster(),built=false,need=true,anim=null,mode='over',walls=[],tall=false,inside=null;
+  const floors={},labels=[],ceilings=[];
+  const cssCol=v=>{if(!v||v==='transparent')return null;const m=/^var\((--[\w-]+)\)/.exec(v);
+    return m?getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()||'#a3b1c2':v};
+  const shapeOf=(pts,holes)=>{const s=new THREE.Shape(pts.map(([x,y])=>{const[a,b]=W(x,y);return new THREE.Vector2(a,-b)}));
+    (holes||[]).forEach(h=>s.holes.push(new THREE.Path(h.map(([x,y])=>{const[a,b]=W(x,y);return new THREE.Vector2(a,-b)}))));return s};
+  const extr=(shape,depth,mat,y0)=>{const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:2});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.y=y0||0;return m};
+  const parsePts=p=>p.trim().split(/\s+/).map(q=>q.split(',').map(Number));
+
+  function build(){
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+    box.prepend(renderer.domElement);
+    scene=new THREE.Scene();
+    camera=new THREE.PerspectiveCamera(45,1,0.05,400);
+    scene.add(new THREE.HemisphereLight(0xffffff,0xb9b2a6,1.15));scene.add(new THREE.AmbientLight(0xffffff,.55));
+    const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.position.set(-12,25,-18);scene.add(sun);
+    const fill=new THREE.DirectionalLight(0xffffff,.35);fill.position.set(15,10,20);scene.add(fill);
+    // laje / contorno
+    const slab=extr(shapeOf(D.outline),0.12,new THREE.MeshStandardMaterial({color:0xd7d0c4,roughness:.95}),-0.12);scene.add(slab);
+    // áreas sem ambiente
+    (D.anon||[]).forEach(p=>scene.add(extr(shapeOf(p),0.015,new THREE.MeshStandardMaterial({color:0xe9e4da}),0.001)));
+    // pisos dos ambientes (clicáveis)
+    M.SECTORS.forEach(s=>{if(!s.p)return;
+      const mat=new THREE.MeshStandardMaterial({color:0xcccccc,roughness:.8,transparent:true,opacity:.92});
+      const m=extr(shapeOf(parsePts(s.p)),0.03,mat,0.002);m.userData.id=s.id;scene.add(m);
+      const edge=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),new THREE.LineBasicMaterial({color:0x1F3864}));edge.position.y=m.position.y+0.002;edge.visible=false;scene.add(edge);
+      const ceil=extr(shapeOf(parsePts(s.p)),0.02,new THREE.MeshBasicMaterial({color:0xf3f0ea,side:THREE.DoubleSide}),(s.pd||H));ceil.visible=false;scene.add(ceil);ceilings.push(ceil);
+      floors[s.id]={m,edge,mat,s};
+      const lb=label(s.n);const[a,b]=W(s.x,s.y);lb.position.set(a,0.55,b);lb.userData.id=s.id;scene.add(lb);labels.push(lb)});
+    // paredes
+    const wmat=new THREE.MeshStandardMaterial({color:0xf1ece4,roughness:.9});
+    const emat=new THREE.MeshStandardMaterial({color:0xd9d3c9,roughness:.9});
+    [[D.walls,wmat],[D.ext,emat]].forEach(([L,mat])=>(L||[]).forEach(w=>{const m=extr(shapeOf(w.o,w.h),H,mat,0);scene.add(m);walls.push(m)}));
+    // vidro da fachada
+    const gmat=new THREE.MeshPhysicalMaterial({color:0x9fc4de,transparent:true,opacity:.28,roughness:.05,metalness:0,side:THREE.DoubleSide,depthWrite:false});
+    const fmat=new THREE.MeshStandardMaterial({color:0x2b2b2b});
+    (D.glass||[]).forEach(([x1,y1,x2,y2])=>{const[a,b]=W(x1,y1),[c,d]=W(x2,y2),L=Math.hypot(c-a,d-b);
+      const g=new THREE.Mesh(new THREE.BoxGeometry(L,H,0.02),gmat);g.position.set((a+c)/2,H/2,(b+d)/2);g.rotation.y=-Math.atan2(d-b,c-a);scene.add(g);walls.push(g);
+      const f=new THREE.Mesh(new THREE.BoxGeometry(L,0.05,0.06),fmat);f.position.set((a+c)/2,0.025,(b+d)/2);f.rotation.y=g.rotation.y;scene.add(f)});
+    // pilares
+    const cmat=new THREE.MeshStandardMaterial({color:0xcfc9bf,roughness:.85});
+    (D.cols||[]).forEach(([x,y,r])=>{const[a,b]=W(x,y);const c=new THREE.Mesh(new THREE.CylinderGeometry(r/ppm,r/ppm,H,28),cmat);c.position.set(a,H/2,b);scene.add(c);walls.push(c)});
+    controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;
+    controls.addEventListener('change',()=>need=true);
+    new ResizeObserver(size).observe(box);size();setWalls(false);overview(false);
+    // clique em ambiente
+    let down=null;
+    renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+    renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
+      const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
+      const hit=ray.intersectObjects([...Object.values(floors).map(f=>f.m),...labels],false)[0];
+      if(hit){const id=hit.object.userData.id;if(mode==='in'&&id===M.sel)return;M.select(id);if(mode==='in')enter(id)}});
+    lamp=new THREE.PointLight(0xfff4e6,0,9,1.6);camera.add(lamp);scene.add(camera);
+    renderer.domElement.addEventListener('dblclick',()=>{if(M.sel)enter(M.sel)});
+    built=true;loop()}
+
+  function label(t){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=44;g.font=`600 ${fs}px Archivo,system-ui,sans-serif`;
+    const w=Math.ceil(g.measureText(t).width)+36;c.width=w;c.height=fs+28;g.font=`600 ${fs}px Archivo,system-ui,sans-serif`;
+    g.fillStyle='rgba(255,255,255,.92)';const r=16;g.beginPath();g.roundRect(0,0,w,c.height,r);g.fill();g.strokeStyle='rgba(31,56,100,.25)';g.lineWidth=2;g.stroke();
+    g.fillStyle='#1F3864';g.textBaseline='middle';g.fillText(t,18,c.height/2+2);
+    const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));sp.renderOrder=10;const k=0.0082;sp.scale.set(w*k,c.height*k,1);return sp}
+
+  function size(){if(!renderer)return;const r=box.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();need=true}
+  function loop(){requestAnimationFrame(loop);if(box.hidden)return;
+    if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms),k=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      camera.position.lerpVectors(anim.p0,anim.p1,k);controls.target.lerpVectors(anim.q0,anim.q1,k);if(t>=1){const f=anim.done;anim=null;f&&f()}need=true}
+    if(controls.update())need=true;
+    if(need){renderer.render(scene,camera);need=false}}
+  function fly(p,q,ms,done){anim={p0:camera.position.clone(),p1:p,q0:controls.target.clone(),q1:q,t0:performance.now(),ms:ms||900,done}}
+
+  function setWalls(t){tall=t;walls.forEach(w=>{w.scale.y=t?1:LOW/H;if(w.geometry.type==='BoxGeometry'||w.geometry.type==='CylinderGeometry')w.position.y=(t?H:LOW)/2});
+    $('g3wall').textContent=t?'Paredes baixas':'Paredes altas';need=true}
+  function overview(animate=true){mode='over';document.body.classList.remove('in3droom');if(lamp)lamp.intensity=0;inside=null;ceilings.forEach(c=>c.visible=false);labels.forEach(l=>l.visible=true);setWalls(false);
+    controls.enablePan=true;controls.enableZoom=true;controls.rotateSpeed=.8;controls.minDistance=4;controls.maxDistance=90;controls.maxPolarAngle=Math.PI*0.47;
+    const vf=THREE.MathUtils.degToRad(45),hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
+    const port=camera.aspect<0.9,sw=port?spanZ:spanX,sd=port?spanX:spanZ,el=THREE.MathUtils.degToRad(port?62:58);
+    const d=Math.max((sw/2)/Math.tan(hf/2),(sd*0.62)/Math.tan(vf/2))*1.16;
+    // no celular em pé, gira a vista para o lado comprido do prédio ficar na vertical
+    const p=port?new THREE.Vector3(d*Math.cos(el),d*Math.sin(el),0):new THREE.Vector3(0,d*Math.sin(el),d*Math.cos(el)),q=new THREE.Vector3(0,0,0);
+    if(animate)fly(p,q,900);else{camera.position.copy(p);controls.target.copy(q)}
+    camera.fov=45;camera.updateProjectionMatrix();$('r3d').hidden=true;update();need=true}
+  function enter(id){const f=floors[id];if(!f)return;M.select(id);mode='in';inside=id;document.body.classList.add('in3droom');lamp.intensity=10;
+    ceilings.forEach(c=>c.visible=true);labels.forEach(l=>l.visible=false);setWalls(true);
+    const pts=parsePts(f.s.p).map(([x,y])=>W(x,y));const[ax,az]=W(f.s.x,f.s.y);
+    // olhar para o ponto mais distante do ambiente (dá a melhor visão do espaço)
+    let far=pts[0],dm=0;pts.forEach(p=>{const d=Math.hypot(p[0]-ax,p[1]-az);if(d>dm){dm=d;far=p}});
+    // recua a câmera para o lado oposto, sem sair do ambiente
+    const dx=far[0]-ax,dz=far[1]-az,L=Math.hypot(dx,dz)||1;const back=Math.min(dm*0.35,1.2);
+    const P=new THREE.Vector3(ax-dx/L*back,1.55,az-dz/L*back),Q=new THREE.Vector3(ax+dx/L*0.6,1.35,az+dz/L*0.6);
+    controls.enablePan=false;controls.enableZoom=false;controls.minDistance=0.01;controls.maxDistance=50;controls.maxPolarAngle=Math.PI*0.85;controls.rotateSpeed=-0.45;
+    camera.fov=72;camera.updateProjectionMatrix();update();
+    fly(P,Q,1100,()=>{const dir=Q.clone().sub(P).setLength(0.05);controls.target.copy(P.clone().add(dir))});
+    renderStrip(f.s);hint();need=true}
+  function renderStrip(s){const r=$('r3d');if(!s.renders||!s.renders.length){r.hidden=true;return}
+    r.innerHTML=`<span class="rl">Como vai ficar</span>`+s.renders.map((f,i)=>`<button data-r3="${i}" aria-label="Abrir imagem ${i+1} do projeto"><img src="renders/${M.esc(f)}" alt=""></button>`).join('');r.hidden=false}
+  function hint(){const s=M.sel&&M.byId[M.sel];
+    $('h3d').innerHTML=mode==='in'?`<b>${M.esc(s?s.n:'')}</b> · arraste para olhar em volta · toque em outro piso para mudar de ambiente`
+      :s?`<b>${M.esc(s.n)}</b> selecionado · toque em <b>Entrar no ambiente</b> ou dê dois cliques no piso`:'Toque em um ambiente para ver a ficha · arraste para girar · pinça/roda para aproximar';
+    $('g3in').disabled=!s;$('g3in').textContent=mode==='in'?'Ficha do ambiente':'Entrar no ambiente'}
+
+  function update(){if(!built)return;const sel=M.sel;
+    Object.values(floors).forEach(({mat,edge,m,s})=>{const c=cssCol(M.colorOf(s)),ok=M.passFilter(s);
+      if(mode==='in'){mat.color.set(s.id===inside?'#e9e3d8':'#dcd5c9');mat.opacity=1;edge.visible=false;m.position.y=0.002;return}
+      mat.color.set(c||'#dcdfe4');mat.opacity=!ok?0.25:(c?0.95:0.6);edge.visible=s.id===sel;m.position.y=s.id===sel?0.03:0.002;edge.position.y=m.position.y+0.033});
+    hint();need=true}
+
+  function show(on){V3D.on=on;if(!on)document.body.classList.remove('in3droom');box.hidden=!on;document.body.classList.toggle('in3d',on);
+    tog.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v23==='3d')===on)));
+    try{localStorage.setItem(KEY,on?'3d':'2d')}catch(e){}
+    if(on){if(!built)build();size();update()}}
+
+  tog.addEventListener('click',e=>{const b=e.target.closest('[data-v23]');if(b)show(b.dataset.v23==='3d')});
+  $('g3over').onclick=()=>overview(true);
+  $('g3wall').onclick=()=>setWalls(!tall);
+  $('g3in').onclick=()=>{if(mode==='in'){M.openAmb();return}if(M.sel)enter(M.sel)};
+  $('r3d').addEventListener('click',e=>{const b=e.target.closest('[data-r3]');if(b&&inside)M.openRenders(inside,+b.dataset.r3)});
+  const V3D=window.V3D={on:false,update,show,enter:id=>{show(true);if(M.app)document.querySelector('#appnav [data-at=mapa]')?.click();setTimeout(()=>enter(id),built?0:60)}};
+  let pref='2d';try{pref=localStorage.getItem(KEY)||'2d'}catch(e){}
+  if(pref==='3d')show(true);
+}
