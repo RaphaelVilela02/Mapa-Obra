@@ -449,7 +449,7 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
     <button class="tog" id="togL" aria-label="Ocultar painel de não conformidades" title="Ocultar/mostrar painel"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
     <button class="tog" id="togR" aria-label="Ocultar ficha do ambiente" title="Ocultar/mostrar painel"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
     <svg id="map" aria-label="Planta baixa interativa"></svg>
-    <div id="m3d" hidden><div class="t3d"><button class="btn" id="g3over">Visão geral</button><button class="btn pri" id="g3in" disabled>Entrar no ambiente</button><button class="btn" id="g3wall">Paredes altas</button></div><div class="h3d" id="h3d"></div><div class="r3d" id="r3d" hidden></div></div>
+    <div id="m3d" hidden><div class="t3d"><button class="btn" id="g3over">Visão geral</button><button class="btn pri" id="g3in" disabled>Entrar no ambiente</button><button class="btn" id="g3fin" aria-pressed="false">Acabamentos</button><button class="btn" id="g3wall">Paredes altas</button></div><div class="h3d" id="h3d"></div><div class="r3d" id="r3d" hidden></div></div>
     <div class="v23" id="v23" hidden role="group" aria-label="Tipo de vista"><button data-v23="2d" aria-pressed="true">Planta</button><button data-v23="3d" aria-pressed="false">3D</button></div>
     <div class="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zfit" aria-label="Enquadrar">⤢</button></div>
     <div class="hint" id="legend"></div>
@@ -469,11 +469,11 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612071103"></script>
+<script src="config.js?v=202612071114"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612071103"></script>
-<script src="app.js?v=202612071103"></script>
+<script src="obras.js?v=202612071114"></script>
+<script src="app.js?v=202612071114"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612071103"></script>
+<script type="module" src="vista3d.js?v=202612071114"></script>
 </body>
 </html>
