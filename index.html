@@ -61,7 +61,6 @@ aside{grid-area:side;background:var(--panel);min-height:calc(100vh - 57px)}
 @media(max-width:1250px){main,main.hl{grid-template-columns:minmax(0,1fr) 410px;grid-template-areas:"map side" "left left"}main.hr,main.hl.hr{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "left"}#togL{display:none}main.hl #left{display:grid}#left{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}}
 @media(max-width:900px){main,main.hl,main.hr,main.hl.hr{grid-template-columns:1fr;grid-template-areas:"map" "side" "left"}.tog{display:none}main.hr aside{display:block}.zoom{right:12px}.mapwrap{position:relative;top:0;height:60vh;border-inline:0;border-bottom:1px solid var(--line)}aside{min-height:0}.bar{position:static}}
 #map{width:100%;height:100%;touch-action:none;cursor:grab;display:block}#map.drag{cursor:grabbing}
-.rlab text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:600;fill:#1c2530;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:.3em;stroke-linejoin:round;pointer-events:none}.rlab text.dim{fill-opacity:.35;stroke-opacity:.5}
 .sec{cursor:pointer;stroke-width:1.2;fill-opacity:.42;transition:fill-opacity .15s}.sec:hover{fill-opacity:.62}
 .sec.sel{stroke:var(--ink);stroke-width:3;fill-opacity:.62}.pin{stroke:#fff;stroke-width:2.5}
 .tog{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:28px;height:64px;border:1px solid var(--line);background:#fff;color:#1F3864;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 4px #0002}
@@ -416,6 +415,7 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 .mcard #gAct{display:grid;grid-template-columns:1fr;gap:8px}.mcard #gAct .btn{min-height:46px;font-size:15px}
 #pKpis .kpis{margin:0 0 12px}
 @media(prefers-reduced-motion:reduce){.sec,.sh .chev,.card>summary::after{transition:none}.it.flash{animation:none}}
+#map,#map *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -483,11 +483,11 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612090919"></script>
+<script src="config.js?v=202612090940"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612090919"></script>
-<script src="app.js?v=202612090919"></script>
+<script src="obras.js?v=202612090940"></script>
+<script src="app.js?v=202612090940"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612090919"></script>
+<script type="module" src="vista3d.js?v=202612090940"></script>
 </body>
 </html>

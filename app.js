@@ -95,18 +95,6 @@ function openSimbolos(){const box=(n,side)=>`<span class="sbox ${side}">${n}</sp
    <tr><td><svg viewBox="0 0 70 10" width="70"><line x1="2" y1="5" x2="68" y2="5" stroke="#222" stroke-dasharray="6 4"/></svg></td><td><b>Linha tracejada:</b> projeção de algo acima do plano de corte (cobertura, forro, marquise, pergolado) ou eixo.</td></tr>
    <tr><td><svg viewBox="0 0 70 14" width="70"><line x1="2" y1="7" x2="68" y2="7" stroke="#222"/><path d="M8 3l-4 8M64 3l-4 8" stroke="#222"/><text x="35" y="5" font-size="7" text-anchor="middle">2,75</text></svg></td><td><b>Cota:</b> medida em metros entre as marcas.</td></tr>
   </tbody></table><p class="meta" style="margin:0">A legenda completa (quadro de acabamentos, esquadrias, louças) fica nas outras pranchas do projeto; as 3 pranchas recebidas (01, 02 e 04) não trazem essas tabelas.</p>`,`<button class="btn pri" id="symx">Fechar</button>`);$('symx').onclick=closeDlg}
-function roomLabel(s){
-  const nm=s.n.replace(/\s*\([\d.,]+\s*m²\)/,'');
-  let x=s.lx,y=s.ly,w=s.lw;if(x==null){x=s.x;y=s.y+20;w=70}
-  let L=[nm];if(nm.length>14){const ws=nm.split(' ');let best=null;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' '),m=Math.max(a.length,b.length);if(!best||m<best[0])best=[m,a,b]}if(best)L=[best[1],best[2]]}
-  const ch=Math.max(...L.map(t=>t.length)),fit=Math.min(22,(w*.9)/(ch*.58));
-  return `<text x="${x}" y="${y}" data-fit="${fit.toFixed(2)}" class="${passFilter(s)?'':'dim'}">${L.map((t,i)=>`<tspan x="${x}" dy="${i?'1.1em':L.length>1?'-0.55em':0}">${esc(t)}</tspan>`).join('')}</text>`}
-// rótulos: tamanho fixo na tela (~11 px); somem quando não cabem no ambiente
-function fitLabels(){const svg=$('map'),r=svg.getBoundingClientRect();if(!r.width||!vb)return;
-  const sc=Math.min(r.width/vb[2],r.height/vb[3]);
-  const T=[...svg.querySelectorAll('.rlab text')].sort((a,b)=>b.dataset.fit-a.dataset.fit),on=[];
-  T.forEach(t=>{const f=Math.min(+t.dataset.fit,12/sc);if(f*sc<7){t.style.display='none';return}t.style.display='';t.setAttribute('font-size',f.toFixed(2));
-    const b=t.getBBox(),g=3/sc;if(on.some(o=>b.x-g<o.x+o.width&&o.x<b.x+b.width+g&&b.y-g<o.y+o.height&&o.y<b.y+b.height+g))t.style.display='none';else on.push(b)})}
 function renderMap(){
   const V=VIEWS.find(v=>v.id===view);if(!vb)vb=[...V.b];
   $('map').setAttribute('viewBox',vb.join(' '));
@@ -114,8 +102,7 @@ function renderMap(){
    SECTORS.filter(s=>s.v===view).map(s=>{const c=colorOf(s),cls='sec'+(s.id===sel?' sel':'')+(passFilter(s)?'':' dim');const tt=`<title>${esc(s.n)} — ${SIT[info(s).sit][0]}</title>`;
     return s.p?`<polygon class="${cls}" data-id="${s.id}" points="${s.p}" fill="${c}" stroke="${c==='transparent'?'#999':c}">${tt}</polygon>`:
     `<circle class="${cls} pin" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="11" fill="${c==='transparent'?'#bbb':c}" style="fill-opacity:.9">${tt}</circle>`}).join('')+
-   '<g class="rlab" aria-hidden="true">'+SECTORS.filter(s=>s.v===view).map(roomLabel).join('')+'</g>'+
-   ncList().filter(n=>n.status==='Aberta'&&n.px!=null&&byId[n.setor].v===view).map(n=>`<g class="ncpin${ncLate(n)?' late':''}" data-ncpin="${n.setor}|${n.servico}|${n.item}" transform="translate(${n.px} ${n.py})"><title>${ncNum(n)} — ${esc(byId[n.setor].n)}: ${esc(label(n.servico,n.item))}</title><path d="M0 0c-7-9-11-14-11-20a11 11 0 0 1 22 0c0 6-4 11-11 20z"/><text y="-16">!</text></g>`).join('');fitLabels()}
+   ncList().filter(n=>n.status==='Aberta'&&n.px!=null&&byId[n.setor].v===view).map(n=>`<g class="ncpin${ncLate(n)?' late':''}" data-ncpin="${n.setor}|${n.servico}|${n.item}" transform="translate(${n.px} ${n.py})"><title>${ncNum(n)} — ${esc(byId[n.setor].n)}: ${esc(label(n.servico,n.item))}</title><path d="M0 0c-7-9-11-14-11-20a11 11 0 0 1 22 0c0 6-4 11-11 20z"/><text y="-16">!</text></g>`).join('')}
 function renderLeft(){
   const all=ncList(),ab=all.filter(n=>n.status==='Aberta'),late=ab.filter(ncLate),res=all.filter(n=>n.status==='Resolvida');
   const L={ab,late,res}[ncTab].sort((a,b)=>ncTab==='res'?b.resolvida_em-a.resolvida_em:(a.prazo||'9')<(b.prazo||'9')?-1:(a.prazo||'9')>(b.prazo||'9')?1:b.aberta_em-a.aberta_em);
@@ -346,7 +333,7 @@ async function edLoad(){const f=ED.files[ED.k];ED.shapes=[];ED.img=null;$('edok'
   try{ED.img=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){const u=URL.createObjectURL(f);ED.img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u})}
   const k=Math.min(1,1920/Math.max(ED.img.width,ED.img.height));const cv=$('edcv');cv.width=Math.round(ED.img.width*k);cv.height=Math.round(ED.img.height*k);edFit();edDraw();$('edok').disabled=false}
 function edFit(){if(!ED||!ED.img)return;const c=$('edc').getBoundingClientRect(),cv=$('edcv');const k=Math.min(c.width/cv.width,c.height/cv.height);cv.style.width=Math.floor(cv.width*k)+'px';cv.style.height=Math.floor(cv.height*k)+'px'}
-addEventListener('resize',edFit);addEventListener('resize',fitLabels);
+addEventListener('resize',edFit);
 function drawShapes(g,shapes,W){g.lineCap='round';g.lineJoin='round';
   for(const sh of shapes){g.strokeStyle='#ff1744';g.lineWidth=Math.max(4,W*.006);g.beginPath();
     if(sh.t==='circ'){const cx=(sh.a[0]+sh.b[0])/2,cy=(sh.a[1]+sh.b[1])/2,rx=Math.abs(sh.b[0]-sh.a[0])/2,ry=Math.abs(sh.b[1]-sh.a[1])/2;g.ellipse(cx,cy,Math.max(rx,2),Math.max(ry,2),0,0,Math.PI*2);g.stroke()}
@@ -730,7 +717,7 @@ function clampVb(){const V=VIEWS.find(v=>v.id===view),r=svg.getBoundingClientRec
   vb[0]=fx(vb[0]-ox)+ox;vb[1]=fy(vb[1]-oy)+oy}
 function zoomAt(cx,cy,f){const[x,y]=toSvg(cx,cy);const V=VIEWS.find(v=>v.id===view);
   const nw=Math.min(Math.max(vb[2]*f,V.b[2]/30),V.b[2]*1.6);f=nw/vb[2];
-  vb=[x-(x-vb[0])*f,y-(y-vb[1])*f,vb[2]*f,vb[3]*f];clampVb();svg.setAttribute('viewBox',vb.join(' '));fitLabels()}
+  vb=[x-(x-vb[0])*f,y-(y-vb[1])*f,vb[2]*f,vb[3]*f];clampVb();svg.setAttribute('viewBox',vb.join(' '))}
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.15:1/1.15)},{passive:false});
 svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);svg.setPointerCapture(e.pointerId);moved=0;last=[e.clientX,e.clientY];
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}svg.classList.add('drag')});
@@ -755,6 +742,7 @@ $('pickx').onclick=pickEnd;
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 $('zin').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.4)};
 $('zout').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.4)};
+$('map').addEventListener('selectstart',e=>e.preventDefault());
 $('zfit').onclick=()=>{vb=null;renderMap()};
 // ---------- ocultar/mostrar painéis ----------
 const MN=$('main');let PN={};try{PN=JSON.parse(localStorage.getItem('paineis')||'{}')||{}}catch(e){}
