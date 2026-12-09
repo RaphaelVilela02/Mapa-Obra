@@ -55,7 +55,7 @@ header p{margin:3px 0 0}
 /* grade principal */
 main{display:grid;grid-template-columns:300px minmax(0,1fr) 430px;grid-template-areas:"left map side";align-items:start}
 #left{grid-area:left;padding:12px;display:grid;gap:12px;align-content:start}
-.mapwrap{grid-area:map;position:sticky;top:57px;height:calc(100vh - 57px);min-height:420px;background:light-dark(#fff,#0c0e10);border-inline:1px solid var(--line)}
+.mapwrap{grid-area:map;position:sticky;top:57px;height:calc(100vh - 57px);min-height:420px;background:#fff;border-inline:1px solid var(--line)}
 aside{grid-area:side;background:var(--panel);min-height:calc(100vh - 57px)}
 @media(min-width:1251px){#left{position:sticky;top:57px;max-height:calc(100vh - 57px);overflow:auto}}
 @media(max-width:1250px){main,main.hl{grid-template-columns:minmax(0,1fr) 410px;grid-template-areas:"map side" "left left"}main.hr,main.hl.hr{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "left"}#togL{display:none}main.hl #left{display:grid}#left{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}}
@@ -63,7 +63,7 @@ aside{grid-area:side;background:var(--panel);min-height:calc(100vh - 57px)}
 #map{width:100%;height:100%;touch-action:none;cursor:grab;display:block}#map.drag{cursor:grabbing}
 .blk{cursor:pointer}.blk polygon{fill:#1F3864;fill-opacity:.07;stroke:#1F3864;stroke-width:3;stroke-dasharray:14 8;transition:fill-opacity .15s}.blk:hover polygon{fill-opacity:.16}
 .blk text{fill:#1F3864;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.blk text.blks{font-weight:600;fill:#3c4d6b}
-.sec{cursor:pointer;stroke-width:1.2;fill-opacity:.42;transition:fill-opacity .15s}.sec:hover{fill-opacity:.62}
+.sec{cursor:pointer;stroke-width:1.2;fill-opacity:.34;transition:fill-opacity .15s}.sec:hover{fill-opacity:.55}.sec.ini{fill-opacity:.14;stroke-opacity:.5}.sec.ini:hover{fill-opacity:.3}
 .sec.sel{stroke:var(--ink);stroke-width:3;fill-opacity:.62}.pin{stroke:#fff;stroke-width:2.5}
 .tog{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:28px;height:64px;border:1px solid var(--line);background:#fff;color:#1F3864;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 4px #0002}
 .tog svg{transition:transform .15s}#togL{left:0;border-left:0;border-radius:0 10px 10px 0}#togR{right:0;border-right:0;border-radius:10px 0 0 10px}
@@ -551,11 +551,11 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612091624"></script>
+<script src="config.js?v=202612091700"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612091624"></script>
-<script src="app.js?v=202612091624"></script>
+<script src="obras.js?v=202612091700"></script>
+<script src="app.js?v=202612091700"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612091624"></script>
+<script type="module" src="vista3d.js?v=202612091700"></script>
 </body>
 </html>
