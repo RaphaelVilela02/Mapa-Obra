@@ -76,7 +76,7 @@ function renderKpis(){
     .map(([b,s,c])=>`<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join('');
   const bd=$('ncBdg');bd.hidden=!ab.length;bd.textContent=ab.length}
 function renderBar(){
-  $('tabs').innerHTML=VIEWS.map(v=>`<button data-v="${v.id}" aria-pressed="${v.id===view}">${esc(v.n)}</button>`).join('');
+  $('tabs').innerHTML=areasHtml();
   $('mode').innerHTML=`<option value="geral">Situação geral</option>`+SVC.map(v=>`<option value="${v.id}">${ixOf(v)}. ${esc(v.n)}</option>`).join('');$('mode').value=mode;
   const fo=[['','Todos os ambientes'],['nc','Com NC aberta'],['ncv','Com NC vencida'],...(mode!=='geral'?[['pend','Pendentes em '+svcName(mode)]]:[]),['ini','Não iniciados'],['and','Em andamento'],['lib','Liberados (sem recebimento)'],['rec','Recebidos']];
   if(filt==='pend'&&mode==='geral')filt='';
@@ -84,6 +84,15 @@ function renderBar(){
   $('vMapa').setAttribute('aria-pressed',tab==='mapa');$('vPainel').setAttribute('aria-pressed',tab==='painel');
   $('bLote').hidden=!canWrite;$('bDoc').hidden=!ROLE;$('bVis').hidden=$('bVis2').hidden=!canWrite;if(!canWrite&&VI)closeVis();
   $('atName').textContent=O.tituloCurto||O.titulo;$('pl').innerHTML=VIEWS.map(v=>`<option value="${v.id}" ${v.id===view?'selected':''}>${esc(v.n)}</option>`).join('')}
+// seletor de áreas (plantas agrupadas por edificação)
+function areaGroups(){const G=[];VIEWS.forEach(v=>{const [g,sub]=v.n.includes(' — ')?v.n.split(' — '):[v.n,''];let x=G.find(y=>y.g===g);if(!x)G.push(x={g,vs:[]});x.vs.push({v,sub})});return G}
+function viewStat(vid){const S=SECTORS.filter(s=>s.v===vid);let lib=0,t=0,ok=0;S.forEach(s=>{const I=info(s);if(I.sit==='lib'||I.sit==='rec')lib++;t+=I.t;ok+=I.c+I.na});
+  const nc=ncList().filter(n=>ncIsOpen(n)&&byId[n.setor]&&byId[n.setor].v===vid).length;return{n:S.length,lib,pct:t?Math.round(ok/t*100):0,nc}}
+let AROPEN=false;
+function areasHtml(){const cur=VIEWS.find(v=>v.id===view);
+  return `<div class="areas"><button class="arb" id="arB" aria-haspopup="true" aria-expanded="${AROPEN}"><span class="ari">📍</span><span><small>Área</small><b>${esc(cur?cur.n:'')}</b></span><span class="arc" aria-hidden="true">▾</span></button>
+   ${AROPEN?`<div class="arpop" role="menu">${areaGroups().map(G=>`<div class="arg"><div class="argh">${esc(G.g)}</div>${G.vs.map(({v,sub})=>{const st=viewStat(v.id);
+     return `<button role="menuitemradio" aria-checked="${v.id===view}" data-v="${v.id}" class="ari2${v.id===view?' on':''}"><span class="arn">${esc(sub||v.n)}</span><span class="ars">${st.lib}/${st.n} ambientes · ${st.pct}%${st.nc?` · <b>${st.nc} NC</b>`:''}</span><span class="arbar"><i style="width:${st.pct}%"></i></span></button>`}).join('')}</div>`).join('')}</div>`:''}</div>`}
 function renderLegend(){
   $('legend').innerHTML=(APP?'<button class="lgb" data-lg>Legenda ▾</button>':'')+'<div class="legend">'+(mode==='geral'?Object.values(SIT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join(''):
    ['C','NC','NA','P',''].map(k=>`<span><i style="background:${COL[k]}"></i>${STN[k]}</span>`).join(''))+`<button class="symbtn" data-sym><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg>Como ler a planta: símbolos e códigos</button></div>`}
@@ -111,6 +120,8 @@ function renderMap(){
    SECTORS.filter(s=>s.v===view).map(s=>{const c=colorOf(s),cls='sec'+(s.id===sel?' sel':'')+(passFilter(s)?'':' dim');const tt=`<title>${esc(s.n)} — ${SIT[info(s).sit][0]}</title>`;
     return s.p?`<polygon class="${cls}" data-id="${s.id}" points="${s.p}" fill="${c}" stroke="${c==='transparent'?'#999':c}">${tt}</polygon>`:
     `<circle class="${cls} pin" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="11" fill="${c==='transparent'?'#bbb':c}" style="fill-opacity:.9">${tt}</circle>`}).join('')+
+   (V.links||[]).map(L=>{const st=viewStat(L.to),fs=Math.max(V.b[2]/48,20);return `<g class="blk" data-lk="${L.to}"><title>Abrir a planta da ${esc(L.n)}</title><polygon points="${L.p}"/>
+    <text x="${L.c[0]}" y="${L.c[1]}" font-size="${fs}" text-anchor="middle">${esc(L.n)} ›</text><text class="blks" x="${L.c[0]}" y="${L.c[1]+fs*1.15}" font-size="${fs*.62}" text-anchor="middle">${st.pct}% liberado${st.nc?` · ${st.nc} NC`:''}</text></g>`}).join('')+
    ncList().filter(n=>ncIsOpen(n)&&n.px!=null&&byId[n.setor].v===view).map(n=>`<g class="ncpin${ncLate(n)?' late':''}" data-ncpin="${n.setor}|${n.servico}|${n.item}" transform="translate(${n.px} ${n.py}) scale(.7)"><title>${ncNum(n)} — ${esc(byId[n.setor].n)}: ${esc(label(n.servico,n.item))}</title>${pushpin(n.status==='Corrigida'?'fix':ncLate(n))}</g>`).join('')}
 function renderLeft(){
   const all=ncList(),ab=all.filter(n=>ncIsOpen(n)),late=ab.filter(ncLate),res=all.filter(n=>n.status==='Resolvida'),cor=all.filter(n=>n.status==='Corrigida');if(ncTab==='cor'&&!cor.length)ncTab='ab';
@@ -708,7 +719,14 @@ function setTab(t){tab=t;$('main').hidden=t!=='mapa';$('painel').hidden=t!=='pai
 // =====================================================================
 $('vMapa').onclick=()=>setTab('mapa');$('vPainel').onclick=()=>setTab('painel');
 $('pl').addEventListener('change',e=>{view=e.target.value;vb=null;renderAll()});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;vb=null;renderAll()});
+$('tabs').addEventListener('click',e=>{if(e.target.closest('#arB')){e.stopPropagation();AROPEN=!AROPEN;renderBar();if(AROPEN){const c=document.querySelector('.ari2.on');c&&c.focus()}return}const b=e.target.closest('[data-v]');if(!b)return;AROPEN=false;if(b.dataset.v!==view){view=b.dataset.v;vb=null;if(tab!=='mapa'&&!APP)setTab('mapa')}renderAll()});
+document.addEventListener('click',e=>{if(AROPEN&&!e.target.closest('#tabs')){AROPEN=false;renderBar()}});
+const MORE=()=>$('bMore').parentNode;function moreSet(o){MORE().classList.toggle('on',o);$('bMore').setAttribute('aria-expanded',o)}
+$('bMore').addEventListener('click',e=>{e.stopPropagation();moreSet(!MORE().classList.contains('on'))});
+$('morePop').addEventListener('click',()=>moreSet(false));
+document.addEventListener('click',e=>{if(!e.target.closest('.more'))moreSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MORE().classList.contains('on')){moreSet(false);$('bMore').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&AROPEN){AROPEN=false;renderBar();$('arB')&&$('arB').focus()}});
 $('mode').addEventListener('change',e=>{mode=e.target.value;renderAll()});
 $('filt').addEventListener('change',e=>{filt=e.target.value;renderAll()});
 $('bLote').onclick=openLote;$('bDoc').onclick=()=>openDocs();$('bRes').onclick=()=>openResumo();$('bVis').onclick=$('bVis2').onclick=()=>openVisDlg();$('bRel').onclick=()=>openRelDlg();
@@ -800,6 +818,7 @@ function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)
   if(e.type==='pointerup'&&moved<6&&!ptrs.size){
     if(PICK){const[x,y]=toSvg(e.clientX,e.clientY);pickDone(x,y);return}
     const t=document.elementFromPoint(e.clientX,e.clientY),pin=t&&t.closest&&t.closest('[data-ncpin]');if(pin){const[a,b,c]=pin.dataset.ncpin.split('|');goItem(a,b,c);return}
+    const lk=t&&t.closest&&t.closest('[data-lk]');if(lk){view=lk.dataset.lk;vb=null;renderAll();return}
     const id=t&&t.dataset&&t.dataset.id;if(id)select(id,false)}}
 let PICK=null;
 function pickStart(id){const n=NCS[id];if(!n||!canWrite)return;PICK={id};const s=byId[n.setor];if(s.v!==view){view=s.v;vb=null}
