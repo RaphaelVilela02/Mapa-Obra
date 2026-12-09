@@ -72,7 +72,7 @@ function passFilter(s){if(!filt)return true;const I=info(s);
 function renderKpis(){
   let lib=0,rc=0,t=0,ok=0;for(const s of SECTORS){const i=info(s);if(i.sit==='lib'||i.sit==='rec')lib++;if(i.sit==='rec')rc++;t+=i.t;ok+=i.c+i.na}
   const ab=ncList().filter(n=>ncIsOpen(n)),late=ab.filter(ncLate).length;
-  $('kpis').innerHTML=[[`${lib} de ${SECTORS.length}`,`ambientes liberados${rc?` · ${rc} recebidos`:''}`,'ok'],[Math.round(ok/t*100)+'%','dos itens liberados (C + NA)',''],[ab.length,`NCs abertas${late?` · ${late} vencidas`:''}${ab.filter(n=>n.status==='Corrigida').length?` · ${ab.filter(n=>n.status==='Corrigida').length} a conferir`:''}`,ab.length?'bad':''],[t-ok,'itens pendentes ou em NC','pd']]
+  $('kpis').innerHTML=[[`${lib} de ${SECTORS.length}`,`ambientes liberados${rc?` · ${rc} recebidos`:''}`,'ok'],[Math.round(ok/t*100)+'%','dos itens liberados (C + NA)',''],[ab.length,`NCs abertas${late?` · ${late} vencidas`:''}${window.LICIT&&ab.length?` · ${brl(retTotal(ab))} retidos`:''}${ab.filter(n=>n.status==='Corrigida').length?` · ${ab.filter(n=>n.status==='Corrigida').length} a conferir`:''}`,ab.length?'bad':''],[t-ok,'itens pendentes ou em NC','pd']]
     .map(([b,s,c])=>`<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join('');
   const bd=$('ncBdg');bd.hidden=!ab.length;bd.textContent=ab.length}
 function renderBar(){
@@ -120,7 +120,7 @@ function renderLeft(){
    (L.length?`<ul class="ncl">${L.map(n=>{const s=byId[n.setor];
      return `<li><button data-nc="${esc(n.setor)}|${esc(n.servico)}|${esc(n.item)}" style="${n.status==='Resolvida'?'border-left-color:var(--c)':''}"><span class="nn">${ncNum(n)}</span>${n.status==='Corrigida'?'<span class="tagf">corrigida · conferir</span>':''}${ncIsOpen(n)&&!ncHasPhoto(n)?'<span class="tagw">sem foto</span>':''}<b>${esc(s.n)}</b>
       <span class="q">${esc(label(n.servico,n.item))}</span>${n.descricao?`<div class="o">${esc(n.descricao)}</div>`:''}
-      <div class="meta">${n.responsavel?esc(n.responsavel)+' · ':''}${n.prazo?`prazo <span class="${ncLate(n)?'late':''}">${fmtD(n.prazo)}</span> · `:''}${n.status==='Resolvida'?'resolvida em '+fmt(n.resolvida_em):ncDays(n)+' dia(s) em aberto'}</div></button></li>`}).join('')}</ul>`
+      <div class="meta">${ncIsOpen(n)?retTxt(n)+' ':''}${n.responsavel?esc(n.responsavel)+' · ':''}${n.prazo?`prazo <span class="${ncLate(n)?'late':''}">${fmtD(n.prazo)}</span> · `:''}${n.status==='Resolvida'?'resolvida em '+fmt(n.resolvida_em):ncDays(n)+' dia(s) em aberto'}</div></button></li>`}).join('')}</ul>`
      :`<div class="empty-s">${ncTab==='ab'?'Nenhuma NC aberta. Quando um item for marcado NC ele aparece aqui até ser corrigido.':ncTab==='late'?'Nenhuma NC com prazo vencido.':'Nenhuma NC resolvida ainda.'}</div>`);
   const rows=SECTORS.filter(s=>s.v===view);const nlib=rows.filter(s=>['lib','rec'].includes(info(s).sit)).length;
   const wasOpen=$('setcard').open;
@@ -178,7 +178,7 @@ function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabl
    <div class="ctl">${canWrite?`<button class="cam" data-cam="${v.id}|${it.id}" aria-label="Tirar foto: ${esc(it.n)}" title="Tirar foto deste item">${camSvg}</button>`:''}
    <div class="seg" role="group" aria-label="Resultado ${esc(it.n)}">${['C','NC','NA'].map(x=>`<button data-st="${x}" ${r.st===x?`data-on="${x}"`:''} aria-pressed="${r.st===x}" ${dis}>${x}</button>`).join('')}</div></div></div>
    <div class="dw"><input type="text" data-obs placeholder="Observação${r.st==='NC'?' — descreva a não conformidade':''}" value="${esc(r.obs||'')}" ${dis} aria-label="Observação: ${esc(it.n)}">${canWrite?mic():''}</div>
-   ${nc?`<div class="ncbox"><div class="hd">${ncNum(nc)} · aberta há ${ncDays(nc)} dia(s)${ncLate(nc)?' · <span class="late">PRAZO VENCIDO</span>':''}</div>
+   ${nc?`<div class="ncbox"><div class="hd">${ncNum(nc)} · aberta há ${ncDays(nc)} dia(s)${ncLate(nc)?' · <span class="late">PRAZO VENCIDO</span>':''} ${retTxt(nc)}</div>
      <label>Ação exigida<span class="dw"><input type="text" data-nc="acao" data-id="${nc.id}" value="${esc(nc.acao)}" placeholder="O que a empreiteira deve fazer" ${dis}>${canWrite?mic():''}</span></label>
      <div class="two"><label>Responsável<input type="text" data-nc="responsavel" data-id="${nc.id}" value="${esc(nc.responsavel)}" ${dis}></label><label>Prazo<input type="date" data-nc="prazo" data-id="${nc.id}" value="${esc(nc.prazo||'')}" ${dis}></label></div>
      ${ncFixHtml(nc,v,it)}
@@ -190,13 +190,13 @@ function pfMatch(c){if(!pf)return true;if(pf==='geral')return !c.v;if(pf==='nc')
 // itens da planilha de licitação ligados ao serviço, no local (casa) do ambiente
 const VLOC={casa01:'casa01',casa02t:'casa02',casa02p1:'casa02',casa03:'casa03',externa:'areaexterna'};
 function licitHtml(s,v){if(!window.LICIT){if(!licitHtml.p)licitHtml.p=needLicit().then(ok=>{if(ok)renderSide()});return '<div class="licit meta">Carregando itens da planilha de licitação…</div>'}
-  const loc=VLOC[s.v],L=LICIT.itens.filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));
+  const loc=VLOC[s.v],L=itensAtuais().filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));
   const locN={casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa'}[loc]||'';
   if(!L.length)return `<div class="licit meta">Nenhum item da planilha de licitação ligado a ${esc(v.n)} na ${esc(locN)}.</div>`;
   const tot=L.reduce((a,x)=>a+x[7],0);
   return `<details class="licit"><summary>Itens da planilha de licitação — ${L.some(x=>x[8]==='geral')?'obra toda':esc(locN)} (${L.length} · ${brl(tot)})</summary>
    <div class="lw"><table><thead><tr><th>Item</th><th>Descrição</th><th>Un</th><th>Quant.</th><th>Preço c/ BDI</th><th>Total</th></tr></thead><tbody>
-   ${L.map(([it,cod,b,d,u,q,pu,t])=>`<tr><td><b>${it}</b><small>${esc(b)} ${esc(cod)}</small></td><td>${esc(d)}</td><td>${esc(u)}</td><td class="n">${nfm(q)}</td><td class="n">${brl(pu)}</td><td class="n">${brl(t)}</td></tr>`).join('')}</tbody></table></div>
+   ${L.map(([it,cod,b,d,u,q,pu,t])=>`<tr><td><b>${it}</b>${abcOf(it)?`<span class="abc ${abcOf(it)}" title="Curva ABC: classe ${abcOf(it)}">${abcOf(it)}</span>`:''}<small>${esc(b)} ${esc(cod)}</small></td><td>${esc(d)}</td><td>${esc(u)}</td><td class="n">${nfm(q)}</td><td class="n">${brl(pu)}</td><td class="n">${brl(t)}</td></tr>`).join('')}</tbody></table></div>
    <p class="meta">Quantidades e valores ${x8(L)}, conforme a proposta nº 28 (Revisão Nunes 1) — não só deste ambiente.</p></details>`}
 const x8=L=>L.some(x=>x[8]==='geral')?'da obra toda (limpeza é item único)':'do local inteiro';
 function renderSide(){
@@ -664,7 +664,7 @@ function repNC(secs,o){const ids=new Set(secs.map(s=>s.id));
   const pics=n=>{const ph=photosOf(n.setor).filter(c=>c.v===n.servico&&c.i===n.item);
     return[ph.find(c=>c.fase==='antes'&&c.at>=n.aberta_em-60000)||ph.find(c=>c.fase==='antes')||ph.find(c=>!c.fase),ph.find(c=>c.fase==='depois'&&(!n.resolvida_em||c.at>=n.aberta_em))]};
   const stc=n=>n.status==='Resolvida'?'<span class="rchip rC">Resolvida</span>':n.status==='Corrigida'?'<span class="rchip rE">Aguardando reverificação</span>':ncLate(n)?'<span class="rchip rNC">Vencida</span>':'<span class="rchip rE">Aberta</span>';
-  const rows=L.map(n=>`<tr><td><b>${ncNum(n)}</b></td><td>${fmtD(new Date(n.aberta_em).toISOString())}</td><td><b>${esc(byId[n.setor].n)}</b><div class="rw">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao)}</td><td>${esc(n.acao)||'—'}</td><td>${esc(n.responsavel)||'—'}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td>${stc(n)}</td><td style="text-align:center">${ncDays(n)}</td></tr>`).join('');
+  const rows=L.map(n=>`<tr><td><b>${ncNum(n)}</b></td><td>${fmtD(new Date(n.aberta_em).toISOString())}</td><td><b>${esc(byId[n.setor].n)}</b><div class="rw">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao)}</td><td>${esc(n.acao)||'—'}</td><td>${esc(n.responsavel)||'—'}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td>${stc(n)}</td><td style="text-align:center">${ncDays(n)}</td><td style="text-align:right">${ncIsOpen(n)&&ncValor(n)?brl(ncValor(n)):'—'}</td></tr>`).join('');
   const cards=o.fotos&&L.length?`<div class="pg"></div><div class="rsec">Fichas das não conformidades</div>`+L.map(n=>{const[a,d]=pics(n),s=byId[n.setor];
     const ph=(c,t)=>`<figure><div class="ri">${c?`<img src="${esc(photoUrl(c.f))}" alt="">`:`<span class="nof">sem foto</span>`}</div><figcaption><b>${t}</b>${c?` · ${fmt(c.at)}`:''}</figcaption></figure>`;
     const V=VIEWS.find(v=>v.id===s.v),mini=n.px!=null?`<div class="rmini"><svg viewBox="${n.px-140} ${n.py-90} 280 180" preserveAspectRatio="xMidYMid slice"><image href="${V.img}" x="${V.b[0]}" y="${V.b[1]}" width="${V.b[2]}" height="${V.b[3]}" preserveAspectRatio="none"/>${s.p?`<polygon points="${s.p}" fill="rgba(198,40,40,.08)" stroke="#c62828" stroke-width="1.6"/>`:''}<g transform="translate(${n.px} ${n.py}) scale(.8)">${pushpin(false)}</g></svg><span>Local na planta</span></div>`:'';
@@ -675,22 +675,22 @@ function repNC(secs,o){const ids=new Set(secs.map(s=>s.id));
         <div class="rg ${mini?'g3':'g2'}">${mini}${ph(a,'Antes (NC)')}${ph(d,'Depois (correção)')}</div></div></div>`}).join(''):'';
   showRep('Relatório de não conformidades',`<div class="paper">${repHead('Relatório de não conformidades',secs.length===1?esc(secs[0].n):secs.length+' ambientes','RNC-'+today().replace(/-/g,''),
      [['Abrangência',secs.length===1?esc(secs[0].n):secs.length+' ambientes'],['Filtro',o.st==='late'?'Só vencidas':o.st?'Só '+o.st.toLowerCase()+'s':'Todas'],['Situação em',fmtD(today())]])}
-    <div class="rsum">${kpis([['NCs no relatório',L.length],['Abertas',ab.length,'kp'],['Vencidas',lt.length,'knc'],['Resolvidas',rs.length,'kc'],['Tempo médio p/ resolver',med==null?'—':med+' d']])}</div>
-    <table class="rt"><thead><tr><th style="width:6%">Nº</th><th style="width:7%">Aberta</th><th style="width:12%">Ambiente</th><th style="width:15%">Item</th><th>Descrição</th><th style="width:15%">Ação exigida</th><th style="width:10%">Responsável</th><th style="width:7%">Prazo</th><th style="width:7%">Status</th><th style="width:4%">Dias</th></tr></thead>
-    <tbody>${rows||'<tr><td colspan="10" class="rempty">Nenhuma NC encontrada.</td></tr>'}</tbody></table>${cards}</div>`,'landscape')}
+    <div class="rsum">${kpis([['NCs no relatório',L.length],['Abertas',ab.length,'kp'],['Vencidas',lt.length,'knc'],['Resolvidas',rs.length,'kc'],['Tempo médio p/ resolver',med==null?'—':med+' d'],...(window.LICIT?[['Valor retido',brl(retTotal(ab)),'knc']]:[])])}</div>
+    <table class="rt"><thead><tr><th style="width:6%">Nº</th><th style="width:7%">Aberta</th><th style="width:12%">Ambiente</th><th style="width:15%">Item</th><th>Descrição</th><th style="width:15%">Ação exigida</th><th style="width:10%">Responsável</th><th style="width:7%">Prazo</th><th style="width:7%">Status</th><th style="width:4%">Dias</th><th style="width:8%">Retido</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="11" class="rempty">Nenhuma NC encontrada.</td></tr>'}</tbody></table>${cards}</div>`,'landscape')}
 
 // =====================================================================
 //  Painel: evolução + quadro Serviço × Ambiente
 // =====================================================================
 function renderPainel(){
   const rows=SECTORS.filter(s=>s.v===view);
-  $('pBody').innerHTML=`${window.LICIT||O.orcamento?`<div class="pcard" style="margin-bottom:14px"><h2>Cronograma da licitação × realizado</h2><div id="cronBox"><p class="meta">Carregando…</p></div></div>`:''}<div class="pcard" style="margin-bottom:14px"><h2>Evolução da obra</h2><p class="meta">Itens liberados (C + NA) acumulados, pela data da última marcação de cada item.</p><div class="fig" id="evo"><svg></svg></div></div>
+  $('pBody').innerHTML=`${window.LICIT||O.orcamento?`<div class="pcard" style="margin-bottom:14px"><h2>Cronograma da licitação × realizado</h2><div id="cronBox"><p class="meta">Carregando…</p></div></div><div id="finBox"></div>`:''}<div class="pcard" style="margin-bottom:14px"><h2>Evolução da obra</h2><p class="meta">Itens liberados (C + NA) acumulados, pela data da última marcação de cada item.</p><div class="fig" id="evo"><svg></svg></div></div>
    <div class="pcard"><h2>Serviço × Ambiente — ${esc(viewName(view))}</h2><p class="meta">Percentual de itens liberados de cada serviço. Toque numa célula para abrir o ambiente no serviço. "—" = serviço não existe no ambiente.</p>
    <div class="mx"><table><thead><tr><th>Ambiente</th>${SVC.map(v=>`<th title="${esc(v.n)}">${ixOf(v)}<br>${esc(v.n.split(/[ (]/)[0])}</th>`).join('')}<th>Total</th></tr></thead><tbody>
    ${rows.map(s=>{const I=info(s);return `<tr><td><b>${esc(s.n)}</b>${REC[s.id]?' <span class="tag">recebido</span>':''}</td>${SVC.map(v=>{if(!svcsOf(s).includes(v))return '<td class="meta">—</td>';const x=svcStat(s,v);
      return `<td><button class="cell${x.st===''?' e':''}" data-cell="${s.id}|${v.id}" style="${x.st?`background:${COL[x.st]}`:''}" title="${esc(v.n)}: ${STN[x.st]}">${x.nc?x.nc+' NC':x.pct+'%'}</button></td>`}).join('')}<td><b>${I.pct}%</b></td></tr>`}).join('')}
    </tbody></table></div></div>`;
-  drawEvo();if($('cronBox'))renderCron()}
+  drawEvo();if($('cronBox'))renderCron();if($('finBox'))renderFin()}
 function drawEvo(){const box=$('evo');if(!box)return;const s=box.querySelector('svg');
   const tot=SECTORS.reduce((a,x)=>a+info(x).t,0);const pts=Object.values(LIB).filter(r=>r.st==='C'||r.st==='NA').map(r=>r.at).sort((a,b)=>a-b);
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=14,pt=12,pb=26;
@@ -833,13 +833,13 @@ async function setUser(session){
     if(data){ROLE=data.papel||'fiscal';EMPRESA=data.empresa||'';canWrite=ROLE==='fiscal';ME=data.nome||email;if(/não está cadastrado/.test($('banner').textContent))banner('')}else{ME=email;banner('Seu e-mail ('+email+') ainda não está cadastrado na equipe. Peça acesso ao responsável.')}}
   $('authtxt').textContent=email?ME+(isEmp()?' · empreiteira':''):'Somente leitura';document.body.classList.toggle('emp',isEmp());document.body.classList.toggle('memb',!!ROLE);
   $('login').hidden=!!email;$('logout').hidden=!email;$('defsenha').hidden=!email;$('loginbox').hidden=true;
-  if(loaded&&was!==canWrite)load();renderAll()}
+  if(loaded&&was!==canWrite)load();if(loaded)loadAdt();renderAll()}
 (async()=>{
   const fromLink=/type=(magiclink|recovery|signup|invite)/.test(location.hash);$('auth').hidden=false;
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='PASSWORD_RECOVERY')setUser(s);if(ev==='PASSWORD_RECOVERY')$('senhabox').hidden=false});
   const {data:{session}}=await sb.auth.getSession();await setUser(session);
   if(session&&fromLink){$('senhabox').hidden=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
-  await load();loadCfg();realtime();obCount();flush();
+  await load();loadCfg();realtime();needLicit().then(ok=>{if(ok){ABCC=null;renderAll()}});loadAdt();obCount();flush();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();flush()}});
   $('login').onclick=()=>{$('loginbox').hidden=!$('loginbox').hidden;$('email').focus()};
   $('logout').onclick=()=>{$('senhabox').hidden=true;sb.auth.signOut()};
@@ -905,9 +905,10 @@ function openDocs(){
    ${card('dRdo','📒','Diário de obra (RDO)','Clima, efetivo, atividades e ocorrências do dia, com as liberações e fotos do mapa.')}
    ${card('dMed','📐','Boletim de medição','Quantidade do orçamento apta a medir: só o que tem FVS liberada.')}
    ${card('dTer','📝','Termo de recebimento','Provisório ou definitivo, por casa ou obra toda, com as pendências.')}
+   ${card('dAdt','⚖️','Aditivos e alterações','Simule acréscimos, supressões e itens novos, com os limites do art. 125 e o desconto do art. 128.')}
    ${card('dXls','📊','Planilha FVS (Excel)','Exporta as FVS no modelo GBMAR, já preenchidas com os resultados do mapa.')}
   </div>${canWrite?'':'<p class="meta" style="margin:0">Só o fiscal cria e altera estes documentos. Você pode consultar e imprimir.</p>'}`,`<button class="btn" id="dClose">Fechar</button>`);
-  $('dClose').onclick=closeDlg;$('dRdo').onclick=()=>openRdo();$('dMed').onclick=()=>openMed();$('dTer').onclick=()=>openTermo();$('dXls').onclick=()=>{closeDlg();exportFVS()}}
+  $('dClose').onclick=closeDlg;$('dRdo').onclick=()=>openRdo();$('dMed').onclick=()=>openMed();$('dTer').onclick=()=>openTermo();$('dAdt').onclick=()=>openAdt();$('dXls').onclick=()=>{closeDlg();exportFVS()}}
 
 // ---------- RDO ----------
 const CLIMA=['Bom','Nublado','Chuvoso','Impraticável'];
@@ -971,7 +972,7 @@ function pctOf(loc,app,cache){const k=loc+'|'+app;if(k in cache)return cache[k];
   for(const s of secs){const st=svcStat(s,v);if(st.st==='NA')continue;A+=w(s);if(st.st==='C'&&!ncList().some(n=>n.setor===s.id&&n.servico===v.id&&ncIsOpen(n)))ok+=w(s)}
   return cache[k]=A?ok/A:null}
 function medRows(prev){const ant={},cache={};(prev||[]).forEach(m=>(m.linhas||[]).forEach(l=>{if(/^\d+(\.\d+)+$/.test(l.k))ant[l.k]=(ant[l.k]||0)+(+l.med||0)}));
-  return LICIT.itens.map(([it,cod,b,d,u,q,pu,tot,loc,app])=>{const pct=app?pctOf(loc,app,cache):null,apto=pct==null?null:q*pct,a=r2(ant[it]||0);
+  return itensAtuais().map(([it,cod,b,d,u,q,pu,tot,loc,app])=>{const pct=app?pctOf(loc,app,cache):null,apto=pct==null?null:q*pct,a=r2(ant[it]||0);
     let sug=pct==null?0:Math.max(0,apto-a);sug=/^un/i.test(u)?Math.floor(sug+1e-9):r2(sug);return{it,cod,d,u,q,pu,tot,loc,app,pct,apto:apto==null?null:r2(apto),ant:a,med:sug}})}
 const macroOf=it=>it.split('.')[0],subOf=it=>it.split('.').slice(0,2).join('.');
 async function openMed(){if(!await needLicit())return;const prev=await dbList('medicoes','numero');if(!prev)return;
@@ -982,8 +983,8 @@ async function openMed(){if(!await needLicit())return;const prev=await dbList('m
       html+=`<tr class="${x.app?'':'nofvs'}"><td>${x.it}</td><td title="${esc(x.d)}">${esc(x.d.length>80?x.d.slice(0,78)+'…':x.d)}</td><td>${esc(x.u)}</td><td class="n">${nfm(x.q)}</td><td class="n">${brl(x.pu)}</td><td class="n">${x.pct==null?'<span class="meta">sem FVS</span>':pctF(x.pct)}</td><td class="n">${nfm(x.ant)}</td>
         <td><input type="number" step="0.01" min="0" data-mk="${x.it}" value="${x.med||''}" ${dis} aria-label="Medir agora: item ${x.it}"></td><td class="n" data-mv="${x.it}">${brl(x.med*x.pu)}</td></tr>`}
     return html||'<tr><td colspan="9" class="meta">Nenhum item neste filtro.</td></tr>'};
-  const totals=()=>{let ant=0,bm=0;R.forEach(x=>{ant+=x.ant*x.pu;bm+=(+x.med||0)*x.pu});const T=LICIT.total;
-    $('mTot').innerHTML=[['Contrato',brl(T)],['Medido antes',brl(ant)],['Este boletim',brl(bm),'b'],['Acumulado',brl(ant+bm)],['Saldo',brl(T-ant-bm)],['Executado',(T?((ant+bm)/T*100).toFixed(1).replace('.',','):'0')+'%']].map(([a,b,c])=>`<div class="${c||''}"><span>${a}</span><b>${b}</b></div>`).join('')};
+  const totals=()=>{let ant=0,bm=0;R.forEach(x=>{ant+=x.ant*x.pu;bm+=(+x.med||0)*x.pu});const T=R.reduce((t,x)=>t+x.tot,0);
+    $('mTot').innerHTML=[['Contrato',brl(T)],['Medido antes',brl(ant)],['Este boletim',brl(bm),'b'],['Acumulado',brl(ant+bm)],['Saldo',brl(T-ant-bm)],['Executado',(T?((ant+bm)/T*100).toFixed(1).replace('.',','):'0')+'%'],['Retido por NC',brl(retTotal()),'r']].map(([a,b,c])=>`<div class="${c||''}"><span>${a}</span><b>${b}</b></div>`).join('')};
   openDlg(`Boletim de medição nº ${String(num).padStart(2,'0')}`,`<p class="meta" style="margin:0">Itens da planilha de licitação (${esc(LICIT.fonte)}, BDI ${esc(LICIT.bdi)}). <b>Liberado</b> = parte da área dos ambientes em que o serviço está liberado no mapa (todos os itens C/NA e sem NC aberta); <b>Medir agora</b> já vem com o liberado menos o medido antes. Itens <span class="meta">sem FVS</span> (administração, estrutura, instalações embutidas, área externa…) ficam zerados para você preencher.</p>
    <div class="mtot" id="mTot"></div>
    <div class="ad" style="margin:0"><label>Período — de<input type="date" id="mI" value="${last?.fim||CFG.inicio||''}" ${dis}></label><label>até<input type="date" id="mF" value="${today()}" ${dis}></label><label>Mostrar<select id="mFl"><option value="fvs">Itens com FVS no mapa (${R.filter(x=>x.app).length})</option><option value="med">Itens com medição</option><option value="all">Todos os itens (${R.length})</option></select></label></div>
@@ -1001,22 +1002,180 @@ async function openMed(){if(!await needLicit())return;const prev=await dbList('m
   if($('mS'))$('mS').onclick=()=>{const d=doc();if(!d.linhas.length){$('mM').textContent='Nenhum item com quantidade neste boletim.';return}
     const over=R.filter(x=>x.med>0&&x.ant+x.med>x.q+0.005);if(over.length&&!$('mS').dataset.arm){$('mS').dataset.arm=1;$('mS').textContent='Confirmar mesmo assim';$('mM').textContent=`${over.length} item(ns) passam da quantidade do contrato.`;return}
     send({t:'upsert',tb:'medicoes',rows:[d]});renderCron.c=null;closeDlg();repMed(d,prev)}}
-function repMed(m,prev,draft){const no='BM-'+String(m.numero).padStart(2,'0'),ant={},I=Object.fromEntries(LICIT.itens.map(x=>[x[0],x]));
+function repMed(m,prev,draft){const no='BM-'+String(m.numero).padStart(2,'0'),ant={},IT=itensAtuais(),I=Object.fromEntries(IT.map(x=>[x[0],x]));
   (prev||[]).filter(p=>p.numero<m.numero||draft).forEach(p=>(p.linhas||[]).forEach(l=>{if(I[l.k])ant[l.k]=(ant[l.k]||0)+(+l.med||0)}));
   const cur=Object.fromEntries((m.linhas||[]).filter(l=>I[l.k]).map(l=>[l.k,l]));
-  const mac={};LICIT.itens.forEach(([it,,,,,q,pu,tot])=>{const k=macroOf(it),a=(ant[it]||0)*pu,b=(cur[it]?.med||0)*pu;mac[k]=mac[k]||{tot:0,ant:0,bm:0};mac[k].tot+=tot;mac[k].ant+=a;mac[k].bm+=b});
-  const T=LICIT.total,SA=Object.values(mac).reduce((s,x)=>s+x.ant,0),SB=Object.values(mac).reduce((s,x)=>s+x.bm,0);
-  const resumo=Object.keys(mac).sort((a,b)=>a-b).map(k=>{const x=mac[k],ac=x.ant+x.bm;return `<tr><td>${k}</td><td>${esc(LICIT.grupos[k]||'')}</td><td class="n">${brl(x.tot)}</td><td class="n">${brl(x.ant)}</td><td class="n"><b>${brl(x.bm)}</b></td><td class="n">${brl(ac)}</td><td class="n">${x.tot?(ac/x.tot*100).toFixed(1).replace('.',','):'0'}%</td><td class="n">${brl(x.tot-ac)}</td></tr>`}).join('');
-  let det='',cm='';LICIT.itens.forEach(([it,cod,b,d,u,q,pu])=>{const md=cur[it]?.med||0,a=ant[it]||0;if(!md&&!a)return;const k=macroOf(it);if(k!==cm){cm=k;det+=`<tr class="sv"><td colspan="10"><span>${k}. ${esc(LICIT.grupos[k]||'')}</span></td></tr>`}
+  const mac={};IT.forEach(([it,,,,,q,pu,tot])=>{const k=macroOf(it),a=(ant[it]||0)*pu,b=(cur[it]?.med||0)*pu;mac[k]=mac[k]||{tot:0,ant:0,bm:0};mac[k].tot+=tot;mac[k].ant+=a;mac[k].bm+=b});
+  const T=IT.reduce((t,x)=>t+x[7],0),SA=Object.values(mac).reduce((s,x)=>s+x.ant,0),SB=Object.values(mac).reduce((s,x)=>s+x.bm,0);
+  const resumo=Object.keys(mac).sort((a,b)=>a-b).map(k=>{const x=mac[k],ac=x.ant+x.bm;return `<tr><td>${k}</td><td>${esc(LICIT.grupos[k]||(/^N/.test(k)?'Itens novos (aditivos)':''))}</td><td class="n">${brl(x.tot)}</td><td class="n">${brl(x.ant)}</td><td class="n"><b>${brl(x.bm)}</b></td><td class="n">${brl(ac)}</td><td class="n">${x.tot?(ac/x.tot*100).toFixed(1).replace('.',','):'0'}%</td><td class="n">${brl(x.tot-ac)}</td></tr>`}).join('');
+  let det='',cm='';IT.forEach(([it,cod,b,d,u,q,pu])=>{const md=cur[it]?.med||0,a=ant[it]||0;if(!md&&!a)return;const k=macroOf(it);if(k!==cm){cm=k;det+=`<tr class="sv"><td colspan="10"><span>${k}. ${esc(LICIT.grupos[k]||'')}</span></td></tr>`}
     det+=`<tr><td>${it}</td><td>${esc(cod)}</td><td>${esc(d.length>110?d.slice(0,108)+'…':d)}</td><td>${esc(u)}</td><td class="n">${nfm(q)}</td><td class="n">${brl(pu)}</td><td class="n">${nfm(a)}</td><td class="n"><b>${nfm(md)}</b></td><td class="n"><b>${brl(md*pu)}</b></td><td class="n">${nfm(r2(q-a-md))}</td></tr>`});
   showRep((draft?'Prévia do ':'')+'Boletim de medição '+no,`<div class="paper">${draft?'<div class="rdraft">PRÉVIA — boletim ainda não fechado</div>':''}${repHead('Boletim de medição',`${no} · período ${m.ini?fmtD(m.ini):'início'} a ${fmtD(m.fim)}`,no,
      [['Contrato / proposta',esc(LICIT.fonte),1],['Bancos',esc(LICIT.bancos)],['BDI',esc(LICIT.bdi)]])}
-   <div class="rsum">${kpis([['Valor do contrato',brl(T)],['Medido antes',brl(SA)],['Este boletim',brl(SB),'kc'],['Acumulado',brl(SA+SB)],['Saldo',brl(T-SA-SB)],['Executado',(T?((SA+SB)/T*100).toFixed(1).replace('.',','):'0')+'%']])}</div>
+   <div class="rsum">${kpis([['Valor do contrato',brl(T)],['Medido antes',brl(SA)],['Este boletim',brl(SB),'kc'],['Acumulado',brl(SA+SB)],['Saldo',brl(T-SA-SB)],['Executado',(T?((SA+SB)/T*100).toFixed(1).replace('.',','):'0')+'%'],['Retido por NC',brl(retTotal()),'knc']])}</div>
    <div class="rsec">Resumo por etapa</div><table class="rt med"><thead><tr><th style="width:4%">Item</th><th>Etapa</th><th>Contrato</th><th>Medido antes</th><th>Este boletim</th><th>Acumulado</th><th>%</th><th>Saldo</th></tr></thead><tbody>${resumo}<tr class="sv"><td colspan="2"><span>TOTAL</span></td><td class="n">${brl(T)}</td><td class="n">${brl(SA)}</td><td class="n">${brl(SB)}</td><td class="n">${brl(SA+SB)}</td><td class="n">${T?((SA+SB)/T*100).toFixed(1).replace('.',','):'0'}%</td><td class="n">${brl(T-SA-SB)}</td></tr></tbody></table>
    <div class="rsec">Itens medidos</div><table class="rt med"><thead><tr><th style="width:6%">Item</th><th style="width:7%">Código</th><th>Descrição</th><th style="width:4%">Un</th><th>Contrato</th><th>Preço c/ BDI</th><th>Medido antes</th><th>Este boletim</th><th>Valor</th><th>Saldo</th></tr></thead><tbody>${det||'<tr><td colspan="10" class="rempty">Nenhum item medido.</td></tr>'}</tbody></table>
    ${m.obs?`<div class="rtxt"><b>Observação:</b> ${esc(m.obs)}</div>`:''}
    <div class="rnote">Quantidades sugeridas pelo mapa: quantidade do contrato × parte da área dos ambientes em que o serviço está liberado (todos os itens C ou NA e nenhuma NC aberta). Itens sem FVS no mapa foram informados pelo fiscal. Conferir no local antes de aprovar.</div>
    <div class="rsigs">${sigBox(null,'Fiscal','')}${sigBox(null,'Responsável da empreiteira','')}</div></div>`,'landscape')}
+// =====================================================================
+//  Contrato atualizado (aditivos), valor retido por NC, curva ABC,
+//  quantidades pela planta e equipe necessária
+// =====================================================================
+let ADT=[];
+async function loadAdt(){if(!ROLE)return;try{const {data,error}=await sb.from('aditivos').select('*').order('numero');if(!error&&data){ADT=data;if(tab==='painel'||AT==='painel')renderPainel()}}catch(e){}}
+const adtAprov=()=>ADT.filter(a=>a.status==='aprovado').sort((a,b)=>(a.numero||0)-(b.numero||0));
+// itens do contrato com as quantidades atualizadas pelos aditivos aprovados (+ itens novos)
+function itensAtuais(list){list=list||adtAprov();const dq={},nov=[];
+  list.forEach(a=>(a.linhas||[]).forEach(l=>{if(l.novo)nov.push([l.k,l.cod||'',l.banco||'',l.d||'',l.u||'',+l.dq||0,+l.pu||0,r2((+l.dq||0)*(+l.pu||0)),l.loc||'geral',l.app||null,[]]);else dq[l.k]=(dq[l.k]||0)+(+l.dq||0)}));
+  return LICIT.itens.map(x=>{const d=dq[x[0]];if(!d)return x;const q=r2(x[5]+d);return [x[0],x[1],x[2],x[3],x[4],q,x[6],r2(q*x[6]),x[8],x[9],x[10]]}).concat(nov)}
+function adtResumo(list){const T0=LICIT.total;let acr=0,sup=0,dias=0;
+  (list||adtAprov()).forEach(a=>{dias+=+a.dias||0;(a.linhas||[]).forEach(l=>{const v=(+l.dq||0)*(+l.pu||0);if(v>0)acr+=v;else sup-=v})});
+  const lim=+(CFG.limite_acrescimo||25);return{T0,acr:r2(acr),sup:r2(sup),dias,lim,TA:r2(T0+acr-sup),pa:acr/T0,ps:sup/T0}}
+// ---------- valor retido por NC ----------
+const VLOC2={casa01:'casa01',casa02t:'casa02',casa02p1:'casa02',casa03:'casa03',externa:'areaexterna'};
+function ncValor(n){if(!window.LICIT)return null;const s=byId[n.setor],v=svcById[n.servico];if(!s||!v)return null;const loc=VLOC2[s.v];
+  const its=itensAtuais().filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));if(!its.length)return 0;
+  const vs=its.some(x=>x[8]==='geral')?null:LV[loc],secs=SECTORS.filter(x=>(!vs||vs.includes(x.v))&&svcsOf(x).includes(v));
+  const wa=secs.filter(x=>x.a>0),mean=wa.length?wa.reduce((t,x)=>t+x.a,0)/wa.length:1,w=x=>x.a>0?x.a:mean,W=secs.reduce((t,x)=>t+w(x),0)||1;
+  return r2(its.reduce((t,x)=>t+x[7],0)*w(s)/W)}
+const retTxt=n=>{const v=ncValor(n);return v?`<span class="ret" title="Valor do serviço neste ambiente, retido até a correção">💰 ${brl(v)} retidos</span>`:''};
+function retTotal(L){let t=0;(L||ncList().filter(ncIsOpen)).forEach(n=>t+=ncValor(n)||0);return r2(t)}
+// ---------- curva ABC ----------
+function abc(){const L=itensAtuais().filter(x=>x[7]>0).slice().sort((a,b)=>b[7]-a[7]),T=L.reduce((t,x)=>t+x[7],0)||1;let ac=0;const cls={};
+  const out=L.map(x=>{const before=ac/T;ac+=x[7];const c=before<0.8?'A':(before<0.95?'B':'C');cls[x[0]]=c;return{x,p:ac/T,c}});return{out,cls,T}}
+let ABCC=null;const abcOf=it=>{if(!window.LICIT)return '';if(!ABCC)ABCC=abc().cls;return ABCC[it]||''};
+// ---------- quantidades: orçamento × planta ----------
+function plantaQ(){if(!O.orcamento)return[];const R=[];
+  const grupos=[['piso','Piso interno',/^(PISO CERÂMICO|GRANILITE)$/i],['forro','Forro',/^FORRO/i],
+    ['ext_piso','Cobograma (pisograma)',/^PISOGRAMA$/i,/cobograma|estacionamento em/i],['ext_piso','Intertravado',/^INTERTRAVADO$/i,/intertravado/i],['ext_grama','Grama (jardins)',/^GRAMA$/i,/^jardim/i]];
+  for(const loc of O.orcamento.locais){if(!loc.views||!loc.views.length)continue;
+    for(const [sv,nome,re,fs] of grupos){const L=loc.linhas.filter(x=>re.test(x.n)&&x.u==='m²');if(!L.length)continue;const orc=L.reduce((t,x)=>t+x.q,0);
+      const v=svcById[sv];const secs=SECTORS.filter(s=>loc.views.includes(s.v)&&s.a>0&&(fs?fs.test(s.n):(svcsOf(s).includes(v)&&svcStat(s,v).st!=='NA'&&!/espelho d/i.test(s.n))));
+      const pl=secs.reduce((t,s)=>t+s.a,0);if(pl)R.push({loc:loc.n,nome,orc:r2(orc),pl:r2(pl),dif:pl?(orc-pl)/pl:null,secs:secs.map(s=>s.n)})}}
+  return R}
+// ---------- equipe necessária × efetivo do RDO ----------
+function equipe(rdoUlt,medPrev){const G=LICIT.funcoes,ini=CFG.inicio;if(!ini)return null;const day=today(),d=(new Date(day+'T12:00')-new Date(ini+'T12:00'))/864e5;
+  const fim={};LICIT.cron.lin.forEach(([it,n,tot,p])=>{let last=0;p.forEach((x,k)=>{if(x>0)last=k+1});fim[it]=last*30});
+  const extra=adtResumo().dias;Object.keys(fim).forEach(k=>fim[k]+=extra);
+  const med={};(medPrev||[]).forEach(m=>(m.linhas||[]).forEach(l=>med[l.k]=(med[l.k]||0)+(+l.med||0)));const cache={};
+  const need=G.map(()=>0),rest=G.map(()=>0),late=G.map(()=>0);
+  itensAtuais().forEach(x=>{const mo=x[10]||[];if(!mo.length)return;const k=macroOf(x[0]);let feito=med[x[0]]||0;
+    if(!feito&&x[9]){const p=pctOf(x[8],x[9],cache);if(p)feito=x[5]*p}
+    const falta=Math.max(0,x[5]-feito);if(!falta)return;const dias=Math.max(0,(fim[k]||180)-d),hd=dias*(22/30)*8;
+    mo.forEach(([g,c])=>{const hh=falta*c;rest[g]+=hh;if(hd>0)need[g]+=hh/hd;else late[g]+=hh})});
+  const ef={};(rdoUlt?.efetivo||[]).forEach(e=>ef[e.f]=(ef[e.f]||0)+e.n);
+  return G.map((g,i)=>({g,hh:Math.round(rest[i]),need:need[i],late:Math.round(late[i]),ef:ef[g]||0})).filter(r=>r.hh>0||r.ef>0)}
+async function renderFin(){const box=$('finBox');if(!box)return;if(!await needLicit()){box.innerHTML='';return}ABCC=null;
+  if(ROLE&&(!renderFin.c||Date.now()-renderFin.t>60000)){const [m,r]=await Promise.all([dbList('medicoes','numero'),dbList('rdo','data')]);renderFin.c={m:m||[],r:r||[]};renderFin.t=Date.now()}
+  const C=renderFin.c||{m:[],r:[]},A=abc(),R=adtResumo(),PQ=plantaQ(),EQ=ROLE?equipe(C.r[C.r.length-1],C.m):null,cache={};
+  const nA=A.out.filter(o=>o.c==='A').length,vA=A.out.filter(o=>o.c==='A').reduce((t,o)=>t+o.x[7],0);
+  const ret=retTotal(),retN=ncList().filter(ncIsOpen).length;
+  const pc=x=>(x*100).toFixed(1).replace('.',',')+'%',bar=(v,l)=>`<div class="gbar"><i style="width:${Math.min(100,v/l*100)}%;background:${v>=l?'var(--nc)':v>=0.8*l?'#e0a800':'var(--c)'}"></i><b style="left:${Math.min(100,80)}%"></b></div>`;
+  box.innerHTML=`
+   <div class="pgrid">
+   <section class="pcard"><h2>Aditivos e limites legais <button class="lnk" id="fAdt">abrir</button></h2>
+     <div class="mtot">${[['Valor inicial',brl(R.T0)],['Acréscimos',brl(R.acr)+' · '+pc(R.pa)],['Supressões',brl(R.sup)+' · '+pc(R.ps)],['Valor atualizado',brl(R.TA)],['Prorrogação',R.dias+' dias']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+     <div class="glim"><span>Acréscimos: ${pc(R.pa)} de ${R.lim}%</span>${bar(R.pa*100,R.lim)}<span>Supressões: ${pc(R.ps)} de 25%</span>${bar(R.ps*100,25)}</div>
+     <p class="meta">Art. 125 da Lei 14.133: até 25% do valor inicial atualizado (reforma de edifício: até 50% para acréscimos). Acréscimos e supressões são somados separadamente, sem compensação entre eles.${ROLE?'':' Os aditivos só aparecem para a equipe.'}</p></section>
+   <section class="pcard"><h2>Valor retido por NC</h2><div class="mtot"><div><span>NCs abertas</span><b>${retN}</b></div><div><span>Valor retido</span><b style="color:var(--nc)">${brl(ret)}</b></div></div>
+     ${retN?`<table class="cront"><thead><tr><th>Responsável</th><th>NCs</th><th>Retido</th></tr></thead><tbody>${Object.entries(ncList().filter(ncIsOpen).reduce((o,n)=>{const k=n.responsavel||'Sem responsável';o[k]=o[k]||[0,0];o[k][0]++;o[k][1]+=ncValor(n)||0;return o},{})).sort((a,b)=>b[1][1]-a[1][1]).map(([k,[c,v]])=>`<tr><td>${esc(k)}</td><td>${c}</td><td class="n">${brl(v)}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhuma NC aberta.</p>'}
+     <p class="meta">Valor do serviço (itens da licitação) no ambiente da NC, proporcional à área. Fica fora da medição até a correção.</p></section>
+   </div>
+   <section class="pcard"><h2>Curva ABC — onde está o dinheiro</h2><p class="meta"><b>${nA}</b> itens (de ${A.out.length}) somam <b>${pc(vA/A.T)}</b> do contrato (${brl(vA)}): são a classe A, para fiscalizar com mais rigor.</p>
+     <div class="mx"><table class="cront"><thead><tr><th>#</th><th>Item</th><th>Descrição</th><th>Local</th><th>Total</th><th>% acum.</th><th>FVS no mapa</th></tr></thead><tbody>
+     ${A.out.filter(o=>o.c==='A').map((o,i)=>{const x=o.x,p=x[9]?pctOf(x[8],x[9],cache):null;return `<tr><td>${i+1}</td><td><b>${x[0]}</b></td><td>${esc(x[3].length>90?x[3].slice(0,88)+'…':x[3])}</td><td>${esc({casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa',geral:'Geral'}[x[8]]||'')}</td><td class="n">${brl(x[7])}</td><td class="n">${pc(o.p)}</td><td>${x[9]?`${esc(svcName(x[9]))} · ${p==null?'—':Math.round(p*100)+'% liberado'}`:'<span class="meta">sem FVS</span>'}</td></tr>`}).join('')}</tbody></table></div></section>
+   <section class="pcard"><h2>Quantidades: orçamento × planta</h2><p class="meta">Soma das áreas dos ambientes do mapa (área do selo do projeto) comparada com a quantidade orçada. Ambientes marcados NA no serviço saem da soma. Diferença acima de 5% merece conferência; acima de 15% pode indicar erro de quantitativo e motivo de aditivo ou supressão.</p>
+     <div class="mx"><table class="cront"><thead><tr><th>Local</th><th>Serviço</th><th>Orçado (m²)</th><th>Planta (m²)</th><th>Diferença</th><th>Ambientes somados</th></tr></thead><tbody>
+     ${PQ.map(r=>{const a=r.dif==null?null:Math.abs(r.dif),cl=a==null?'':a>0.15?'neg':a>0.05?'warn':'pos';return `<tr><td>${esc(r.loc)}</td><td>${esc(r.nome)}</td><td class="n">${nfm(r.orc)}</td><td class="n">${nfm(r.pl)}</td><td class="n ${cl}">${r.dif==null?'—':(r.dif>0?'+':'')+(r.dif*100).toFixed(1).replace('.',',')+'%'}</td><td><small>${r.secs.length} ambiente${r.secs.length===1?'':'s'}: ${esc(r.secs.slice(0,6).join(', '))}${r.secs.length>6?'…':''}</small></td></tr>`}).join('')}</tbody></table></div></section>
+   ${ROLE?`<section class="pcard"><h2>Equipe necessária × efetivo do último RDO</h2>${!CFG.inicio?'<p class="meta">Informe a data de início da obra (no quadro do cronograma) para calcular.</p>':!EQ||!EQ.length?'<p class="meta">Sem dados de mão de obra.</p>':`
+     <p class="meta">Horas de mão de obra que faltam (composições da licitação × quantidade ainda não medida nem liberada), divididas pelos dias úteis até o fim de cada etapa no cronograma${R.dias?` (com ${R.dias} dias de prorrogação)`:''}. Efetivo do RDO de ${C.r.length?fmtD(C.r[C.r.length-1].data):'—'}.</p>
+     <div class="mx"><table class="cront"><thead><tr><th>Função</th><th>Horas que faltam</th><th>Equipe necessária</th><th>Efetivo no RDO</th><th>Situação</th></tr></thead><tbody>
+     ${EQ.map(r=>{const n=Math.ceil(r.need-0.05),dif=r.ef-n;return `<tr><td>${esc(r.g)}</td><td class="n">${nfm(r.hh,0)} h</td><td class="n">${r.late?'<b style="color:var(--nc)">prazo vencido</b>':n+' pessoa'+(n===1?'':'s')}</td><td class="n">${r.ef}</td><td class="${r.late||dif<0?'neg':'pos'}">${r.late?`${nfm(r.late,0)} h já em atraso`:dif<0?`faltam ${-dif}`:'suficiente'}</td></tr>`}).join('')}</tbody></table></div>
+     <p class="meta">Mão de obra direta das composições (1º nível). Serviços com composições auxiliares (argamassas, concreto) podem exigir mais horas.</p>`}</section>`:''}`;
+  const fa=$('fAdt');if(fa)fa.onclick=()=>openAdt()}
+
+// ---------- aditivos ----------
+async function openAdt(){if(!await needLicit())return;const L=await dbList('aditivos','numero');if(!L)return;ADT=L;
+  const R=adtResumo(),pc=x=>(x*100).toFixed(1).replace('.',',')+'%';
+  openDlg('Aditivos e alterações do contrato',`<div class="mtot">${[['Valor inicial',brl(R.T0)],['Acréscimos aprovados',brl(R.acr)+' · '+pc(R.pa)],['Supressões aprovadas',brl(R.sup)+' · '+pc(R.ps)],['Valor atualizado',brl(R.TA)],['Prazo',`${LICIT.cron.per.length*30} + ${R.dias} dias`]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+   <div class="ad" style="margin:0"><label>Limite para acréscimos<select id="aLim" ${canWrite?'':'disabled'}><option value="25" ${R.lim==25?'selected':''}>25% — obras e serviços</option><option value="50" ${R.lim==50?'selected':''}>50% — reforma de edifício</option></select></label>
+     <label>Orçamento de referência da Administração (R$)<input type="number" step="0.01" id="aRef" value="${esc(CFG.valor_referencia||'')}" placeholder="valor global do orçamento-base" ${canWrite?'':'disabled'}></label></div>
+   <p class="meta" style="margin:0">${CFG.valor_referencia?`Desconto global da proposta: <b>${pc(1-LICIT.total/+CFG.valor_referencia)}</b> — usado para o preço de itens novos (art. 127) e para conferir que o desconto não diminui (art. 128).`:'Informe o valor do orçamento-base para calcular o desconto da proposta (arts. 127 e 128).'} Confirme com o jurídico se esta obra é "reforma de edifício" para usar 50%.</p>
+   <div class="adl">${L.length?L.map(a=>`<div class="adi ${a.status}"><b>${a.status==='aprovado'?'Aditivo nº '+(a.numero||'—'):'Rascunho'}${a.data?' · '+fmtD(a.data):''}</b><span>${esc(a.tipo||'')}${a.dias?` · +${a.dias} dias`:''} · ${(a.linhas||[]).length} item(ns)</span><span class="meta">${esc((a.justificativa||'').slice(0,120))}</span><div><button class="btn" data-ae="${a.id}">${a.status==='aprovado'||!canWrite?'Ver':'Editar'}</button><button class="btn" data-ap="${a.id}">Imprimir</button></div></div>`).join(''):'<p class="meta">Nenhum aditivo registrado.</p>'}</div>`,
+   `<button class="btn" id="aC">Fechar</button>${canWrite?'<button class="btn pri" id="aN">Novo aditivo (simular)</button>':''}`,true);
+  $('aC').onclick=closeDlg;
+  const saveCfg=(k,v)=>{CFG[k]=v;send({t:'upsert',tb:'config',rows:[{k,v,por:ME,em:Date.now()}]})};
+  if(canWrite){$('aLim').onchange=e=>{saveCfg('limite_acrescimo',+e.target.value);openAdt()};$('aRef').onchange=e=>{saveCfg('valor_referencia',+e.target.value||null);openAdt()};$('aN').onclick=()=>editAdt(null)}
+  $('dbox').querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>editAdt(ADT.find(a=>a.id===b.dataset.ae)));
+  $('dbox').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{closeDlg();repAdt(ADT.find(a=>a.id===b.dataset.ap))})}
+async function adtSug(){const med=await dbList('medicoes','numero')||[];const acc={};med.forEach(m=>(m.linhas||[]).forEach(l=>acc[l.k]=(acc[l.k]||0)+(+l.med||0)));
+  return itensAtuais().filter(x=>acc[x[0]]>x[5]+0.005).map(x=>({k:x[0],d:x[3],u:x[4],q:x[5],med:r2(acc[x[0]]),dq:r2(acc[x[0]]-x[5])}))}
+function editAdt(a){const ro=!canWrite||(a&&a.status==='aprovado');a=a?JSON.parse(JSON.stringify(a)):{id:uuid(),status:'rascunho',numero:null,data:null,tipo:'Quantitativo',justificativa:'',dias:0,linhas:[],obs:''};
+  const I=Object.fromEntries(itensAtuais(adtAprov().filter(x=>x.id!==a.id)).map(x=>[x[0],x])),d0=CFG.valor_referencia?1-LICIT.total/+CFG.valor_referencia:null,dis=ro?'disabled':'';
+  const sim=()=>{const R0=adtResumo(adtAprov().filter(x=>x.id!==a.id)),R1=adtResumo(adtAprov().filter(x=>x.id!==a.id).concat([a])),pc=x=>(x*100).toFixed(2).replace('.',',')+'%';
+    let ac=0,su=0;a.linhas.forEach(l=>{const v=(+l.dq||0)*(+l.pu||0);if(v>0)ac+=v;else su-=v});
+    // art. 128: desconto depois do aditivo (precisa do preço de referência de cada linha)
+    let art='';if(d0!=null&&a.linhas.length){const falta=a.linhas.filter(l=>!(+l.pu_ref>0));if(falta.length)art=`<span class="meta">Para conferir o art. 128, informe o preço de referência de ${falta.length} linha(s).</span>`;
+      else{const ref0=+CFG.valor_referencia,refPrev=adtAprov().filter(x=>x.id!==a.id).reduce((t,x)=>t+(x.linhas||[]).reduce((u,l)=>u+(+l.dq||0)*(+l.pu_ref>0?+l.pu_ref:(+l.pu||0)/(1-d0)),0),0),refA=ref0+refPrev+a.linhas.reduce((t,l)=>t+(+l.dq||0)*(+l.pu_ref),0),conA=R0.TA+ac-su,d1=1-conA/refA,p3=x=>(x*100).toFixed(3).replace('.',',')+'%';
+        art=d1+1e-9>=d0?`<span class="okk">✓ Desconto mantido: ${p3(d1)} (proposta: ${p3(d0)})</span>`:`<span style="color:var(--nc);font-weight:700">✗ Desconto global cai de ${p3(d0)} para ${p3(d1)} (${brl((d0-d1)*refA)} a favor da contratada) — vedado pelo art. 128. Revise os preços ou compense com itens de maior desconto.</span>`}}
+    $('aSim').innerHTML=`<div class="mtot">${[['Este aditivo',`+${brl(ac)} / −${brl(su)}`],['Acréscimos acumulados',`${brl(R1.acr)} · ${pc(R1.pa)}`],['Supressões acumuladas',`${brl(R1.sup)} · ${pc(R1.ps)}`],['Valor atualizado',brl(R1.TA)]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>
+      <div class="glim"><span>Acréscimos ${pc(R1.pa)} de ${R1.lim}%${R1.pa*100>R1.lim?' — <b style="color:var(--nc)">ACIMA DO LIMITE</b>':R1.pa*100>=0.8*R1.lim?' — perto do limite':''}</span><div class="gbar"><i style="width:${Math.min(100,R1.pa*100/R1.lim*100)}%;background:${R1.pa*100>R1.lim?'var(--nc)':R1.pa*100>=0.8*R1.lim?'#e0a800':'var(--c)'}"></i></div>
+      <span>Supressões ${pc(R1.ps)} de 25%${R1.ps>0.25?' — <b style="color:var(--nc)">ACIMA DO LIMITE</b>':''}</span><div class="gbar"><i style="width:${Math.min(100,R1.ps*400)}%;background:${R1.ps>0.25?'var(--nc)':R1.ps>=0.2?'#e0a800':'var(--c)'}"></i></div></div>${art}`};
+  const rows=()=>a.linhas.map((l,i)=>{const x=I[l.k];const q0=l.novo?0:(x?x[5]:0);return `<tr data-row="${i}"><td>${l.novo?'<b>novo</b>':esc(l.k)}</td><td>${l.novo?`<input data-l="${i}" data-f="d" value="${esc(l.d)}" ${dis} placeholder="descrição">`:esc((x?x[3]:l.d||'').slice(0,90))}</td><td>${l.novo?`<input data-l="${i}" data-f="u" value="${esc(l.u)}" style="width:50px" ${dis}>`:esc(l.u)}</td>
+    <td class="n">${nfm(q0)}</td><td><input type="number" step="0.01" data-l="${i}" data-f="dq" value="${l.dq}" style="width:90px" ${dis}></td><td class="n" data-c="qf">${nfm(r2(q0+(+l.dq||0)))}</td>
+    <td>${l.novo?`<input type="number" step="0.01" data-l="${i}" data-f="pu" value="${l.pu||''}" style="width:90px" ${dis}>`:brl(l.pu)}</td><td><input type="number" step="0.01" data-l="${i}" data-f="pu_ref" value="${l.pu_ref||''}" style="width:90px" placeholder="ref." ${dis}></td>
+    <td class="n" data-c="val">${brl((+l.dq||0)*(+l.pu||0))}</td><td>${ro?'':`<button class="lnk" data-rm="${i}">remover</button>`}</td></tr>`}).join('')||'<tr><td colspan="10" class="meta">Nenhuma linha. Busque um item da planilha abaixo ou inclua um item novo.</td></tr>';
+  openDlg(a.status==='aprovado'?`Aditivo nº ${a.numero}`:'Aditivo — rascunho (simulação)',`<div class="ad" style="margin:0"><label>Nº do aditivo<input type="number" id="eN" value="${a.numero||''}" ${dis}></label><label>Data da assinatura<input type="date" id="eD" value="${a.data||''}" ${dis}></label><label>Tipo<select id="eT" ${dis}>${['Quantitativo','Prazo','Quantitativo e prazo','Qualitativo'].map(t=>`<option ${t===a.tipo?'selected':''}>${t}</option>`).join('')}</select></label><label>Prorrogação (dias)<input type="number" id="eP" value="${a.dias||0}" min="0" ${dis}></label></div>
+   <label>Justificativa técnica<span class="dw"><textarea id="eJ" rows="3" ${dis} placeholder="Motivo da alteração (fato superveniente, erro de quantitativo, exigência do órgão…)">${esc(a.justificativa)}</textarea>${ro?'':mic()}</span></label>
+   <div id="aSim"></div>
+   <div class="medw"><table class="medt"><thead><tr><th>Item</th><th>Descrição</th><th>Un</th><th>Qtd atual</th><th>+ / −</th><th>Qtd final</th><th>Preço c/ BDI</th><th>Preço ref.</th><th>Valor</th><th></th></tr></thead><tbody id="eB">${rows()}</tbody></table></div>
+   ${ro?'':`<div class="ad" style="margin:0"><label>Buscar item da planilha (código, item ou descrição)<input type="search" id="eS" placeholder="ex.: 7.11.3, porcelanato, 87879"></label><label>&nbsp;<span style="display:flex;gap:8px"><button class="btn" id="eNew" type="button">+ Item novo</button><button class="btn" id="eSug" type="button">Sugestões do mapa</button></span></label></div><div id="eR" class="eres"></div>`}
+   <p class="meta" style="margin:0">Preço de item novo: preço de referência (SINAPI ou mercado, com BDI) × (1 − desconto da proposta), art. 127. Use "Preço ref." de cada linha para conferir o art. 128. Rascunhos não contam nos limites até serem aprovados.</p>`,
+   `<span class="meta" id="eM" style="flex:1"></span><button class="btn" id="eC">Fechar</button>${a.status==='aprovado'?`<button class="btn" id="ePr">Imprimir</button>`:''}${ro?'':`<button class="btn" id="eDel">${ADT.some(x=>x.id===a.id)?'Excluir rascunho':'Descartar'}</button><button class="btn" id="eSv">Salvar rascunho</button><button class="btn pri" id="eAp">Aprovar (assinado)</button>`}`,true);
+  const re=()=>{$('eB').innerHTML=rows();sim()};sim();$('eC').onclick=closeDlg;if($('ePr'))$('ePr').onclick=()=>{closeDlg();repAdt(a)};if(ro)return;
+  const upd=e=>{const i=e.target.dataset.l,f=e.target.dataset.f;if(i==null)return;const l=a.linhas[+i];l[f]=['dq','pu','pu_ref'].includes(f)?r2(+e.target.value||0):e.target.value;
+    if(l.novo&&f==='pu_ref'&&d0!=null&&!l.puManual){l.pu=r2(l.pu_ref*(1-d0));const pi=$('eB').querySelector(`[data-l="${i}"][data-f="pu"]`);if(pi)pi.value=l.pu}if(l.novo&&f==='pu')l.puManual=1;
+    const tr=$('eB').querySelector(`tr[data-row="${i}"]`),x=I[l.k],q0=l.novo?0:(x?x[5]:0);if(tr){tr.querySelector('[data-c="qf"]').textContent=nfm(r2(q0+(+l.dq||0)));tr.querySelector('[data-c="val"]').textContent=brl((+l.dq||0)*(+l.pu||0))}sim()};
+  $('eB').addEventListener('input',upd);$('eB').addEventListener('change',upd);
+  $('eB').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){a.linhas.splice(+b.dataset.rm,1);re()}});
+  const addIt=x=>{if(a.linhas.some(l=>l.k===x[0]))return;a.linhas.push({k:x[0],cod:x[1],banco:x[2],d:x[3],u:x[4],pu:x[6],pu_ref:null,dq:0,loc:x[8],app:x[9]});re()};
+  $('eS').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(q.length<2){$('eR').innerHTML='';return}
+    const R=Object.values(I).filter(x=>x[0].startsWith(q)||x[1].toLowerCase().includes(q)||x[3].toLowerCase().includes(q)).slice(0,30);
+    $('eR').innerHTML=R.map(x=>`<button class="eri" data-add="${x[0]}"><b>${x[0]}</b> ${esc(x[3].slice(0,100))} <span class="meta">${esc(x[4])} · ${nfm(x[5])} · ${brl(x[6])}</span></button>`).join('')||'<span class="meta">Nada encontrado.</span>';
+    $('eR').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addIt(I[b.dataset.add]))};
+  $('eNew').onclick=()=>{const n=a.linhas.filter(l=>l.novo).length+1;a.linhas.push({k:`N${a.numero||'x'}.${n}`,novo:1,cod:'',banco:'',d:'',u:'un',pu:0,pu_ref:null,dq:1,loc:'geral',app:null});re()};
+  $('eSug').onclick=async()=>{const S=await adtSug();$('eR').innerHTML=S.length?'<p class="meta">Itens com medição acima da quantidade do contrato:</p>'+S.map(s=>`<button class="eri" data-sg="${s.k}"><b>${s.k}</b> ${esc(s.d.slice(0,90))} <span class="meta">contrato ${nfm(s.q)} · medido ${nfm(s.med)} · +${nfm(s.dq)} ${esc(s.u)}</span></button>`).join(''):'<p class="meta">Nenhum item medido acima do contrato. Veja também o quadro "Quantidades: orçamento × planta" no Painel.</p>';
+    $('eR').querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const s=S.find(x=>x.k===b.dataset.sg);addIt(I[s.k]);const l=a.linhas.find(x=>x.k===s.k);if(l){l.dq=s.dq;re()}})};
+  const collect=()=>{a.numero=+$('eN').value||null;a.data=$('eD').value||null;a.tipo=$('eT').value;a.dias=+$('eP').value||0;a.justificativa=$('eJ').value.trim();a.linhas=a.linhas.filter(l=>+l.dq||l.novo);a.por=ME;a.em=Date.now();return a};
+  $('eSv').onclick=()=>{collect();a.status='rascunho';send({t:'upsert',tb:'aditivos',rows:[a]});ADT=ADT.filter(x=>x.id!==a.id).concat([a]);$('eM').textContent='Rascunho salvo.'};
+  $('eDel').onclick=()=>{const b=$('eDel');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirmar';return}if(ADT.some(x=>x.id===a.id))send({t:'delete',tb:'aditivos',id:a.id});ADT=ADT.filter(x=>x.id!==a.id);closeDlg();openAdt()};
+  $('eAp').onclick=()=>{collect();if(!a.numero||!a.data){$('eM').textContent='Informe o nº e a data de assinatura.';return}if(!a.justificativa){$('eM').textContent='Escreva a justificativa.';return}
+    const R1=adtResumo(adtAprov().filter(x=>x.id!==a.id).concat([a]));const over=R1.pa*100>R1.lim+1e-9||R1.ps>0.25+1e-9;
+    if(over&&!$('eAp').dataset.arm){$('eAp').dataset.arm=1;$('eAp').textContent='Aprovar acima do limite?';$('eM').textContent='Os limites do art. 125 seriam ultrapassados. Confirme só com amparo jurídico.';return}
+    a.status='aprovado';send({t:'upsert',tb:'aditivos',rows:[a]});ADT=ADT.filter(x=>x.id!==a.id).concat([a]);ABCC=null;closeDlg();repAdt(a)}}
+function art128(a){if(!CFG.valor_referencia||!(a.linhas||[]).length)return null;const d0=1-LICIT.total/+CFG.valor_referencia,falta=a.linhas.filter(l=>!(+l.pu_ref>0)).length;if(falta)return{falta};
+  const others=adtAprov().filter(x=>x.id!==a.id&&(x.numero||0)<(a.numero||1e9)),R0=adtResumo(others),ref0=+CFG.valor_referencia;
+  const refPrev=others.reduce((t,x)=>t+(x.linhas||[]).reduce((u,l)=>u+(+l.dq||0)*(+l.pu_ref>0?+l.pu_ref:(+l.pu||0)/(1-d0)),0),0);
+  let ac=0,su=0;a.linhas.forEach(l=>{const v=(+l.dq||0)*(+l.pu||0);if(v>0)ac+=v;else su-=v});
+  const refA=ref0+refPrev+a.linhas.reduce((t,l)=>t+(+l.dq||0)*(+l.pu_ref),0),d1=1-(R0.TA+ac-su)/refA;return{d0,d1,ok:d1+1e-9>=d0,refA}}
+function repAdt(a){const prev=adtAprov().filter(x=>x.id!==a.id&&(x.numero||0)<(a.numero||1e9)),I=Object.fromEntries(itensAtuais(prev).map(x=>[x[0],x]));
+  const R0=adtResumo(prev),R1=adtResumo(prev.concat(a.status==='aprovado'?[a]:[a])),pc=x=>(x*100).toFixed(2).replace('.',',')+'%',no=a.status==='aprovado'?'TA-'+String(a.numero).padStart(2,'0'):'RASCUNHO';
+  let ac=0,su=0;const rows=(a.linhas||[]).map(l=>{const x=I[l.k],q0=l.novo?0:(x?x[5]:0),v=(+l.dq||0)*(+l.pu||0);if(v>0)ac+=v;else su-=v;
+    return `<tr><td>${l.novo?'<b>Novo</b>':esc(l.k)}</td><td>${esc(l.banco||'')} ${esc(l.cod||'')}</td><td>${esc(l.novo?l.d:(x?x[3]:l.d))}</td><td>${esc(l.u)}</td><td class="n">${brl(l.pu)}</td><td class="n">${nfm(q0)}</td><td class="n">${l.dq>0?nfm(l.dq):''}</td><td class="n">${l.dq<0?nfm(-l.dq):''}</td><td class="n">${nfm(r2(q0+(+l.dq||0)))}</td><td class="n">${v>0?brl(v):''}</td><td class="n">${v<0?brl(-v):''}</td></tr>`}).join('');
+  showRep((a.status==='aprovado'?'Termo aditivo ':'Simulação de aditivo ')+no,`<div class="paper">${a.status!=='aprovado'?'<div class="rdraft">SIMULAÇÃO — aditivo ainda não aprovado</div>':''}${repHead('Planilha de alteração contratual',`${a.status==='aprovado'?'Aditivo nº '+a.numero+' · '+fmtD(a.data):'Rascunho'} · ${esc(a.tipo||'')}`,no,
+     [['Contrato / proposta',esc(LICIT.fonte),1],['Valor inicial',brl(R0.T0)],['Prorrogação',(a.dias||0)+' dias']])}
+   <div class="rsum">${kpis([['Acréscimo neste aditivo',brl(ac),'kc'],['Supressão neste aditivo',brl(su),'knc'],['Acréscimos acumulados',pc(R1.pa)],['Supressões acumuladas',pc(R1.ps)],['Valor atualizado',brl(R1.TA)]])}</div>
+   <table class="rt med"><thead><tr><th style="width:6%">Item</th><th style="width:9%">Código</th><th>Descrição</th><th style="width:4%">Un</th><th>Preço c/ BDI</th><th>Qtd atual</th><th>Acréscimo</th><th>Supressão</th><th>Qtd final</th><th>Valor acrescido</th><th>Valor suprimido</th></tr></thead><tbody>${rows||'<tr><td colspan="11" class="rempty">Sem alteração de quantidades.</td></tr>'}</tbody></table>
+   <div class="rsec">Limites legais (art. 125 da Lei 14.133/2021)</div>
+   <table class="rt"><thead><tr><th></th><th>Antes deste aditivo</th><th>Depois</th><th>Limite</th><th>Situação</th></tr></thead><tbody>
+    <tr><td>Acréscimos</td><td class="n">${brl(R0.acr)} · ${pc(R0.pa)}</td><td class="n">${brl(R1.acr)} · ${pc(R1.pa)}</td><td class="n">${R1.lim}%</td><td>${R1.pa*100>R1.lim?'<b style="color:#9C0006">ACIMA</b>':'Dentro'}</td></tr>
+    <tr><td>Supressões</td><td class="n">${brl(R0.sup)} · ${pc(R0.ps)}</td><td class="n">${brl(R1.sup)} · ${pc(R1.ps)}</td><td class="n">25%</td><td>${R1.ps>0.25?'<b style="color:#9C0006">ACIMA</b>':'Dentro'}</td></tr></tbody></table>
+   ${(()=>{const t=art128(a),p3=x=>(x*100).toFixed(3).replace('.',',')+'%';if(!t)return '';return `<div class="rsec">Desconto global (art. 128)</div><div class="rtxt">${t.falta?`Não conferido: faltam preços de referência em ${t.falta} linha(s).`:t.ok?`Desconto mantido: ${p3(t.d1)} depois do aditivo (proposta: ${p3(t.d0)}).`:`<b style="color:#9C0006">Desconto reduzido de ${p3(t.d0)} para ${p3(t.d1)} — vedado pelo art. 128.</b>`}</div>`})()}
+   ${a.justificativa?`<div class="rsec">Justificativa técnica</div><div class="rtxt">${esc(a.justificativa).replace(/\n/g,'<br>')}</div>`:''}
+   <div class="rnote">Percentuais sobre o valor inicial do contrato, somando acréscimos e supressões separadamente, sem compensação entre eles. Itens novos com preço pelo critério do art. 127; o desconto global da proposta não pode ser reduzido por aditamentos (art. 128). Documento de apoio à fiscalização: a formalização do termo aditivo segue o rito do órgão.</div>
+   <div class="rsigs">${sigBox(null,'Fiscal do contrato','')}${sigBox(null,'Gestor do contrato','')}${sigBox(null,'Representante da contratada','')}</div></div>`,'landscape')}
+
 // ---------- cronograma da licitação × realizado (Painel) ----------
 let CFG={};
 async function loadCfg(){try{const {data}=await sb.from('config').select('*');if(data)CFG=Object.fromEntries(data.map(r=>[r.k,r.v]))}catch(e){}}
@@ -1024,9 +1183,9 @@ function cronPrev(ini,day){const L=LICIT.cron,d=(new Date(day+'T12:00')-new Date
   return L.lin.map(([it,n,tot,p])=>{let f=0;for(let k=0;k<p.length;k++){if(per>=k+1)f+=p[k];else if(per>k)f+=p[k]*(per-k)}return{it,n,tot,f:Math.max(0,Math.min(1,f))}})}
 async function renderCron(){const box=$('cronBox');if(!box)return;if(!await needLicit()){box.innerHTML='<p class="meta">Planilha de licitação indisponível.</p>';return}
   const ini=CFG.inicio||'',T=LICIT.total,day=today();
-  if(ROLE&&(!renderCron.c||Date.now()-renderCron.t>60000)){renderCron.c=await dbList('medicoes','numero')||[];renderCron.t=Date.now()}const med=ROLE?(renderCron.c||[]):[];const I=Object.fromEntries(LICIT.itens.map(x=>[x[0],x]));
+  if(ROLE&&(!renderCron.c||Date.now()-renderCron.t>60000)){renderCron.c=await dbList('medicoes','numero')||[];renderCron.t=Date.now()}const med=ROLE?(renderCron.c||[]):[];const I=Object.fromEntries(itensAtuais().map(x=>[x[0],x]));
   const medMac={};let medTot=0;const pts=[];med.forEach(m=>{let s=0;(m.linhas||[]).forEach(l=>{const x=I[l.k];if(!x)return;const v=l.med*x[6];s+=v;const k=macroOf(l.k);medMac[k]=(medMac[k]||0)+v});medTot+=s;pts.push([m.fim||m.data,medTot])});
-  const cache={};let lib=0;const libMac={};LICIT.itens.forEach(([it,,,,,q,pu,tot,loc,app])=>{if(!app)return;const p=pctOf(loc,app,cache)||0;lib+=tot*p;libMac[macroOf(it)]=(libMac[macroOf(it)]||0)+tot*p});
+  const cache={};let lib=0;const libMac={};itensAtuais().forEach(([it,,,,,q,pu,tot,loc,app])=>{if(!app)return;const p=pctOf(loc,app,cache)||0;lib+=tot*p;libMac[macroOf(it)]=(libMac[macroOf(it)]||0)+tot*p});
   const P=ini?cronPrev(ini,day):null,prevTot=P?P.reduce((s,x)=>s+x.tot*x.f,0):null;
   box.innerHTML=`<div class="cronh"><label>Início da obra (ordem de serviço)<input type="date" id="cIni" value="${esc(ini)}" ${canWrite?'':'disabled'}></label>
      <div class="mtot">${[['Contrato',brl(T)],['Previsto até hoje',P?brl(prevTot)+` (${(prevTot/T*100).toFixed(1).replace('.',',')}%)`:'informe o início'],['Medido (boletins)',ROLE?brl(medTot)+` (${(medTot/T*100).toFixed(1).replace('.',',')}%)`:'só para a equipe'],['Liberado no mapa',brl(lib)+` (${(lib/T*100).toFixed(1).replace('.',',')}%)`]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>
