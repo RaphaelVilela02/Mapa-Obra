@@ -330,6 +330,18 @@ body.app .r3d{bottom:0}
 body.app.in3droom #peek{display:none!important}
 #m3d:has(.r3d:not([hidden])) .h3d{bottom:100px}
 body.app .obrasw{display:none}
+.ncpin{cursor:pointer}.ncpin path{fill:#c62828;stroke:#fff;stroke-width:1.6}.ncpin.late path{fill:#7f0000}.ncpin text{fill:#fff;font:700 13px Archivo,sans-serif;text-anchor:middle;pointer-events:none}
+.ncloc{font-size:13px;color:var(--ink)}.ncloc .btn{min-height:34px;padding:5px 10px;font-size:13px}
+.pickbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;display:flex;gap:10px;align-items:center;background:#c62828;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #0003;font-weight:600;font-size:14px;max-width:calc(100% - 24px)}.pickbar[hidden]{display:none}
+.pickbar .btn{background:#fff;color:#c62828;border:0;min-height:34px}
+body.picking #map{cursor:crosshair}
+.seql{margin:2px 0;padding-left:20px;display:grid;gap:4px}
+.rmini{display:flex;flex-direction:column;border:1px solid #d5dbe5;border-radius:6px;overflow:hidden;background:#fff}.rmini svg{width:100%;aspect-ratio:4/3;display:block;background:#f4f6f9}.rmini span{font-size:9px;padding:3px 7px;font-weight:700;color:#1F3864}
+.lnk.sym{margin-left:6px;font-size:12.5px}
+.symt{border-collapse:collapse;width:100%}.symt td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:middle;font-size:14px}.symt td:first-child{width:120px;text-align:center;white-space:nowrap}
+.selo{display:inline-flex;gap:3px}.sbox{display:inline-grid;place-items:center;width:22px;height:20px;border:1px solid #999;font-size:12px;background:#fff}.sbox.b{border-bottom:4px solid #222}.sbox.l{border-left:4px solid #222}.sbox.t{border-top:4px solid #222}
+.room{display:inline-block;font-size:12px;line-height:1.2;text-align:center}.room small{font-size:10px;color:#444}
+.tagov{display:inline-block;border:1px solid #444;border-radius:99px;padding:1px 6px;font-size:10.5px;margin:1px}.tagci{display:inline-block;border:1px solid #444;border-radius:50%;padding:3px 4px;font-size:9.5px;margin:1px}
 .instfab{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;gap:8px;align-items:center;background:#1F3864;color:#fff;border:0;border-radius:99px;padding:12px 18px;font:600 15px Archivo,sans-serif;box-shadow:0 6px 18px #0b1a3355;cursor:pointer;min-height:48px}
 .instfab[hidden]{display:none}.instfab:focus-visible{outline:3px solid #5b8def;outline-offset:2px}
 .steps{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink);font-size:15px}
@@ -426,7 +438,7 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
   <span class="sp"></span>
   <div class="grp" id="gMode"><label for="mode" class="meta">Colorir por</label><select id="mode"></select></div>
   <div class="grp" id="gFilt"><label for="filt" class="meta">Mostrar</label><select id="filt"></select></div>
-  <div class="grp" id="gAct"><button class="btn" id="bVis" hidden>Modo vistoria</button><button class="btn" id="bLote" hidden>Liberar em lote</button><button class="btn pri" id="bRel">Relatórios</button></div>
+  <div class="grp" id="gAct"><button class="btn" id="bVis" hidden>Modo vistoria</button><button class="btn" id="bLote" hidden>Liberar em lote</button><button class="btn" id="bRes">Resumo do dia</button><button class="btn pri" id="bRel">Relatórios</button></div>
 </div>
 <div id="apptop"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M3 4h18v16H3zM3 11h8v9M11 4v4M15 11h6M15 11v9"/></svg></div>
   <div class="at-t"><b id="atName"></b><label class="sr" for="pl">Planta</label><select id="pl"></select></div><span id="atSync"></span><button class="atvis" id="bVis2" hidden aria-label="Modo vistoria"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 13.5l2.5 2.5 4.5-5"/></svg>Vistoria</button></div>
@@ -449,6 +461,7 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
     <button class="tog" id="togL" aria-label="Ocultar painel de não conformidades" title="Ocultar/mostrar painel"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
     <button class="tog" id="togR" aria-label="Ocultar ficha do ambiente" title="Ocultar/mostrar painel"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
     <svg id="map" aria-label="Planta baixa interativa"></svg>
+    <div class="pickbar" id="pickbar" hidden><span id="pickt"></span><button class="btn" id="pickx">Cancelar</button></div>
     <div id="m3d" hidden><div class="t3d"><button class="btn" id="g3over">Visão geral</button><button class="btn pri" id="g3in" disabled>Entrar no ambiente</button><button class="btn" id="g3fin" aria-pressed="false">Acabamentos</button><button class="btn" id="g3wall">Paredes altas</button></div><div class="h3d" id="h3d"></div><div class="r3d" id="r3d" hidden></div></div>
     <div class="v23" id="v23" hidden role="group" aria-label="Tipo de vista"><button data-v23="2d" aria-pressed="true">Planta</button><button data-v23="3d" aria-pressed="false">3D</button></div>
     <div class="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zfit" aria-label="Enquadrar">⤢</button></div>
@@ -469,11 +482,11 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612071123"></script>
+<script src="config.js?v=202612090905"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612071123"></script>
-<script src="app.js?v=202612071123"></script>
+<script src="obras.js?v=202612090905"></script>
+<script src="app.js?v=202612090905"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612071123"></script>
+<script type="module" src="vista3d.js?v=202612090905"></script>
 </body>
 </html>

@@ -83,14 +83,26 @@ function renderBar(){
   $('atName').textContent=O.tituloCurto||O.titulo;$('pl').innerHTML=VIEWS.map(v=>`<option value="${v.id}" ${v.id===view?'selected':''}>${esc(v.n)}</option>`).join('')}
 function renderLegend(){
   $('legend').innerHTML=(APP?'<button class="lgb" data-lg>Legenda ▾</button>':'')+'<div class="legend">'+(mode==='geral'?Object.values(SIT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join(''):
-   ['C','NC','NA','P',''].map(k=>`<span><i style="background:${COL[k]}"></i>${STN[k]}</span>`).join(''))+'</div>'}
+   ['C','NC','NA','P',''].map(k=>`<span><i style="background:${COL[k]}"></i>${STN[k]}</span>`).join(''))+`<button class="lnk sym" data-sym>Símbolos da planta</button></div>`}
+function openSimbolos(){const box=(n,side)=>`<span class="sbox ${side}">${n}</span>`;
+  openDlg('Como ler a planta',`<table class="symt"><tbody>
+   <tr><td><span class="selo">${box(2,'b')}${box(1,'l')}${box(1,'t')}</span></td><td><b>Selo de acabamentos do ambiente.</b> Três códigos, na ordem <b>piso · parede · teto</b>. O traço grosso indica a superfície: embaixo = piso, na lateral = parede, em cima = teto/forro. O significado de cada número está no quadro de acabamentos do projeto.</td></tr>
+   <tr><td><span class="room">DA / SCP<br><small>A=36,59 m²<br>PD=2,64<br>P=25,63</small></span></td><td><b>Identificação do ambiente.</b> A = área de piso (m²) · PD = pé-direito (altura do piso ao forro, m) · P = perímetro (m).</td></tr>
+   <tr><td><svg viewBox="0 0 60 26" width="70"><circle cx="12" cy="13" r="8" fill="none" stroke="#222" stroke-width="1.4"/><path d="M12 5a8 8 0 0 1 8 8H12zM12 21a8 8 0 0 1-8-8h8z" fill="#222"/><text x="24" y="12" font-size="9">1,36</text></svg></td><td><b>Nível do piso acabado</b> (m), medido a partir da referência da obra.</td></tr>
+   <tr><td><span class="tagov">PM01</span> <span class="tagov">PC02</span> <span class="tagov">JA15</span></td><td><b>Código de esquadria.</b> Começa com P = porta, J = janela, seguido do número que aparece no quadro de esquadrias (medidas, material e ferragens).</td></tr>
+   <tr><td><span class="tagci">BS01</span> <span class="tagci">CI01</span> <span class="tagci">T01</span></td><td><b>Código de louça, metal ou acessório</b> (ex.: bacia sanitária, cuba, torneira). Ver o memorial de louças e metais.</td></tr>
+   <tr><td><svg viewBox="0 0 60 30" width="60"><circle cx="30" cy="15" r="12" fill="none" stroke="#222" stroke-width="1.4"/><line x1="18" y1="15" x2="42" y2="15" stroke="#222"/><text x="30" y="12" font-size="8" text-anchor="middle">1</text><text x="30" y="24" font-size="8" text-anchor="middle">07</text><path d="M18 15 8 9v12z" fill="#222"/></svg></td><td><b>Indicação de corte ou vista.</b> Número de cima = corte; de baixo = prancha onde ele está. A seta mostra o lado para onde se olha.</td></tr>
+   <tr><td><svg viewBox="0 0 70 10" width="70"><line x1="2" y1="5" x2="68" y2="5" stroke="#222" stroke-dasharray="6 4"/></svg></td><td><b>Linha tracejada:</b> projeção de algo acima do plano de corte (cobertura, forro, marquise, pergolado) ou eixo.</td></tr>
+   <tr><td><svg viewBox="0 0 70 14" width="70"><line x1="2" y1="7" x2="68" y2="7" stroke="#222"/><path d="M8 3l-4 8M64 3l-4 8" stroke="#222"/><text x="35" y="5" font-size="7" text-anchor="middle">2,75</text></svg></td><td><b>Cota:</b> medida em metros entre as marcas.</td></tr>
+  </tbody></table><p class="meta" style="margin:0">A legenda completa (quadro de acabamentos, esquadrias, louças) fica nas outras pranchas do projeto; as 3 pranchas recebidas (01, 02 e 04) não trazem essas tabelas.</p>`,`<button class="btn pri" id="symx">Fechar</button>`);$('symx').onclick=closeDlg}
 function renderMap(){
   const V=VIEWS.find(v=>v.id===view);if(!vb)vb=[...V.b];
   $('map').setAttribute('viewBox',vb.join(' '));
   $('map').innerHTML=`<image href="${V.img}" x="${V.b[0]}" y="${V.b[1]}" width="${V.b[2]}" height="${V.b[3]}" preserveAspectRatio="none"/>`+
    SECTORS.filter(s=>s.v===view).map(s=>{const c=colorOf(s),cls='sec'+(s.id===sel?' sel':'')+(passFilter(s)?'':' dim');const tt=`<title>${esc(s.n)} — ${SIT[info(s).sit][0]}</title>`;
     return s.p?`<polygon class="${cls}" data-id="${s.id}" points="${s.p}" fill="${c}" stroke="${c==='transparent'?'#999':c}">${tt}</polygon>`:
-    `<circle class="${cls} pin" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="11" fill="${c==='transparent'?'#bbb':c}" style="fill-opacity:.9">${tt}</circle>`}).join('')}
+    `<circle class="${cls} pin" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="11" fill="${c==='transparent'?'#bbb':c}" style="fill-opacity:.9">${tt}</circle>`}).join('')+
+   ncList().filter(n=>n.status==='Aberta'&&n.px!=null&&byId[n.setor].v===view).map(n=>`<g class="ncpin${ncLate(n)?' late':''}" data-ncpin="${n.setor}|${n.servico}|${n.item}" transform="translate(${n.px} ${n.py})"><title>${ncNum(n)} — ${esc(byId[n.setor].n)}: ${esc(label(n.servico,n.item))}</title><path d="M0 0c-7-9-11-14-11-20a11 11 0 0 1 22 0c0 6-4 11-11 20z"/><text y="-16">!</text></g>`).join('')}
 function renderLeft(){
   const all=ncList(),ab=all.filter(n=>n.status==='Aberta'),late=ab.filter(ncLate),res=all.filter(n=>n.status==='Resolvida');
   const L={ab,late,res}[ncTab].sort((a,b)=>ncTab==='res'?b.resolvida_em-a.resolvida_em:(a.prazo||'9')<(b.prazo||'9')?-1:(a.prazo||'9')>(b.prazo||'9')?1:b.aberta_em-a.aberta_em);
@@ -136,7 +148,8 @@ function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabl
    <div class="dw"><input type="text" data-obs placeholder="Observação${r.st==='NC'?' — descreva a não conformidade':''}" value="${esc(r.obs||'')}" ${dis} aria-label="Observação: ${esc(it.n)}">${canWrite?mic():''}</div>
    ${nc?`<div class="ncbox"><div class="hd">${ncNum(nc)} · aberta há ${ncDays(nc)} dia(s)${ncLate(nc)?' · <span class="late">PRAZO VENCIDO</span>':''}</div>
      <label>Ação exigida<span class="dw"><input type="text" data-nc="acao" data-id="${nc.id}" value="${esc(nc.acao)}" placeholder="O que a empreiteira deve fazer" ${dis}>${canWrite?mic():''}</span></label>
-     <div class="two"><label>Responsável<input type="text" data-nc="responsavel" data-id="${nc.id}" value="${esc(nc.responsavel)}" ${dis}></label><label>Prazo<input type="date" data-nc="prazo" data-id="${nc.id}" value="${esc(nc.prazo||'')}" ${dis}></label></div></div>
+     <div class="two"><label>Responsável<input type="text" data-nc="responsavel" data-id="${nc.id}" value="${esc(nc.responsavel)}" ${dis}></label><label>Prazo<input type="date" data-nc="prazo" data-id="${nc.id}" value="${esc(nc.prazo||'')}" ${dis}></label></div>
+     <div class="ncloc">${nc.px!=null?`📍 Local marcado na planta · <button class="lnk" data-ncsee="${nc.id}">ver</button>${canWrite?` · <button class="lnk" data-ncpick="${nc.id}">remarcar</button>`:''}`:canWrite?`<button class="btn" data-ncpick="${nc.id}">📍 Marcar o local na planta</button>`:''}</div></div>
      ${!ncHasPhoto(nc)&&canWrite?`<div class="warn">Falta a foto da NC. <button class="btn" data-cam="${v.id}|${it.id}|antes">Tirar foto</button></div>`:''}`:''}
    ${ant||dep?`<div class="ad"><figure><figcaption>Antes (NC)</figcaption>${ant?thumb(ant):'<div class="none">sem foto</div>'}</figure><figure><figcaption>Depois (correção)</figcaption>${dep?thumb(dep):`<div class="none">${canWrite&&!nc?`<button class="lnk" data-cam="${v.id}|${it.id}|depois">tirar foto</button>`:'aguardando'}</div>`}</figure></div>`:''}
    ${r.at||ph.length||resolved.length?`<div class="who">${r.at&&r.st?`${esc(r.st)} · ${esc(r.by||'')} ${fmt(r.at)}`:''}${ph.length?` <button class="lnk" data-pf="${v.id}|${it.id}">${ph.length} foto${ph.length>1?'s':''}</button>`:''}${resolved.length?` · ${resolved.length} NC resolvida${resolved.length>1?'s':''}`:''}</div>`:''}</div>`}
@@ -188,7 +201,7 @@ function renderPeek(){const p=$('peek');if(!APP||AT!=='mapa'||!sel){p.hidden=tru
 $('peek').addEventListener('click',e=>{if(e.target.closest('[data-goamb]')||e.target.closest('#peek'))setAt('amb')});
 function setAt(x){AT=x;document.body.dataset.at=x;document.querySelectorAll('#appnav [data-at]').forEach(b=>b.setAttribute('aria-current',b.dataset.at===x));
   if(x==='painel')renderPainel();renderPeek();if(x==='mapa'){renderMap()}window.scrollTo(0,0)}
-$('legend').addEventListener('click',e=>{if(e.target.closest('[data-lg]'))$('legend').classList.toggle('open')});
+$('legend').addEventListener('click',e=>{if(e.target.closest('[data-sym]')){openSimbolos();return}if(e.target.closest('[data-lg]'))$('legend').classList.toggle('open')});
 $('appnav').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(b)setAt(b.dataset.at)});
 // move elementos entre o layout do site e o do app
 const HOME={};['obx','auth','kpis','gMode','gFilt','gAct'].forEach(id=>{const n=$(id);HOME[id]=[n.parentNode,n.nextSibling]});
@@ -476,6 +489,30 @@ $('vis').addEventListener('click',e=>{const id=e.target.id;if(!VI)return;
     if(id==='vAllC')visAllC();else allNA(VI.list[VI.k],VI.v);$('vbody').scrollTop=0}});
 document.addEventListener('keydown',e=>{if(!VI||!$('dlg').hidden||!$('ed').hidden||!$('lb').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;
   if(e.key==='ArrowRight')goVis(VI.k+1);else if(e.key==='ArrowLeft'&&VI.k)goVis(VI.k-1);else if(e.key==='Escape')closeVis()});
+// --- resumo do dia (para WhatsApp / diário de obra) ---
+function resumoTxt(day){const d0=new Date(day+'T00:00').getTime(),d1=d0+864e5,inD=t=>t>=d0&&t<d1,ids=new Set(SECTORS.map(s=>s.id));
+  const rec=Object.values(LIB).filter(r=>ids.has(r.s)&&r.st&&inD(r.at)),c=rec.filter(r=>r.st==='C'),na=rec.filter(r=>r.st==='NA');
+  const all=ncList(),nab=all.filter(n=>inD(n.aberta_em)),nres=all.filter(n=>n.status==='Resolvida'&&inD(n.resolvida_em)),late=all.filter(ncLate),aberta=all.filter(n=>n.status==='Aberta');
+  const fot=CMS.filter(x=>ids.has(x.s)&&x.f&&inD(x.at)),recb=Object.values(REC).filter(r=>ids.has(r.setor)&&r.data===day);
+  const lib=SECTORS.filter(s=>info(s).sit==='lib'||info(s).sit==='rec').length;
+  const por={};rec.forEach(r=>{const k=r.s;por[k]=por[k]||{C:0,NA:0,NC:0,sv:new Set()};por[k][r.st]=(por[k][r.st]||0)+1;por[k].sv.add(svcName(r.v))});
+  const [y,m,dd]=day.split('-'),L=[];
+  L.push(`*${O.tituloCurto||O.titulo} — resumo de ${dd}/${m}/${y}*`,'');
+  L.push(`✅ ${c.length} ite${c.length===1?'m':'ns'} liberado${c.length===1?'':'s'} (C)${na.length?` · ${na.length} NA`:''}`);
+  L.push(`⚠️ ${nab.length} NC aberta${nab.length===1?'':'s'} hoje · ${nres.length} resolvida${nres.length===1?'':'s'}`);
+  if(fot.length)L.push(`📷 ${fot.length} foto${fot.length>1?'s':''} registrada${fot.length>1?'s':''}`);
+  if(recb.length)L.push(`📝 Recebido${recb.length>1?'s':''}: ${recb.map(r=>byId[r.setor].n).join(', ')}`);
+  const ks=Object.keys(por);if(ks.length){L.push('','*Por ambiente*');ks.sort((a,b)=>SECTORS.indexOf(byId[a])-SECTORS.indexOf(byId[b])).slice(0,15).forEach(k=>{const p=por[k];L.push(`• ${byId[k].n}: ${[p.C?p.C+' C':'',p.NA?p.NA+' NA':'',p.NC?p.NC+' NC':''].filter(Boolean).join(', ')} (${[...p.sv].join(', ')})`)});if(ks.length>15)L.push(`• e mais ${ks.length-15} ambiente(s)`)}
+  if(nab.length){L.push('','*NCs abertas hoje*');nab.slice(0,10).forEach(n=>L.push(`• ${ncNum(n)} ${byId[n.setor].n} — ${label(n.servico,n.item).replace(/^[\d.]+ /,'')}${n.descricao?': '+n.descricao:''}${n.prazo?` (prazo ${fmtD(n.prazo)})`:''}`))}
+  if(late.length){L.push('',`🔴 *${late.length} NC${late.length>1?'s':''} com prazo vencido*`);late.slice(0,8).forEach(n=>L.push(`• ${ncNum(n)} ${byId[n.setor].n} — venceu em ${fmtD(n.prazo)}${n.responsavel?' ('+n.responsavel+')':''}`))}
+  L.push('',`📊 Situação geral: ${lib} de ${SECTORS.length} ambientes liberados · ${aberta.length} NC${aberta.length===1?'':'s'} aberta${aberta.length===1?'':'s'}`);
+  L.push(location.origin+location.pathname);return L.join('\n')}
+function openResumo(){openDlg('Resumo do dia',`<label>Dia<input type="date" id="rsD" value="${today()}" max="${today()}"></label><textarea id="rsT" rows="14" style="width:100%;font:14px/1.45 system-ui,sans-serif"></textarea>
+   <p class="meta" style="margin:0">Pode editar o texto antes de enviar. Serve para o grupo da obra ou para colar no diário de obra.</p>`,
+   `<span class="meta" id="rsM" style="flex:1"></span><button class="btn" id="rsC">Copiar</button><a class="btn pri" id="rsW" target="_blank" rel="noopener">Enviar no WhatsApp</a>`);
+  const up=()=>{$('rsT').value=resumoTxt($('rsD').value||today());wa()},wa=()=>{$('rsW').href='https://wa.me/?text='+encodeURIComponent($('rsT').value)};
+  $('rsD').onchange=up;$('rsT').oninput=wa;up();
+  $('rsC').onclick=async()=>{try{await navigator.clipboard.writeText($('rsT').value);$('rsM').textContent='Copiado.'}catch(e){$('rsT').select();document.execCommand('copy');$('rsM').textContent='Copiado.'}}}
 // --- relatórios ---
 function openRelDlg(pre){
   const sc=[...(sel?[['amb','Ambiente selecionado: '+byId[sel].n]]:[]),['planta','Planta: '+viewName(view)],['obra','Obra toda']];
@@ -563,11 +600,12 @@ function repNC(secs,o){const ids=new Set(secs.map(s=>s.id));
   const rows=L.map(n=>`<tr><td><b>${ncNum(n)}</b></td><td>${fmtD(new Date(n.aberta_em).toISOString())}</td><td><b>${esc(byId[n.setor].n)}</b><div class="rw">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao)}</td><td>${esc(n.acao)||'—'}</td><td>${esc(n.responsavel)||'—'}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td>${stc(n)}</td><td style="text-align:center">${ncDays(n)}</td></tr>`).join('');
   const cards=o.fotos&&L.length?`<div class="pg"></div><div class="rsec">Fichas das não conformidades</div>`+L.map(n=>{const[a,d]=pics(n),s=byId[n.setor];
     const ph=(c,t)=>`<figure><div class="ri">${c?`<img src="${esc(photoUrl(c.f))}" alt="">`:`<span class="nof">sem foto</span>`}</div><figcaption><b>${t}</b>${c?` · ${fmt(c.at)}`:''}</figcaption></figure>`;
+    const V=VIEWS.find(v=>v.id===s.v),mini=n.px!=null?`<div class="rmini"><svg viewBox="${n.px-140} ${n.py-90} 280 180" preserveAspectRatio="xMidYMid slice"><image href="${V.img}" x="${V.b[0]}" y="${V.b[1]}" width="${V.b[2]}" height="${V.b[3]}" preserveAspectRatio="none"/>${s.p?`<polygon points="${s.p}" fill="rgba(198,40,40,.08)" stroke="#c62828" stroke-width="1.6"/>`:''}<g transform="translate(${n.px} ${n.py})"><path d="M0 0c-7-9-11-14-11-20a11 11 0 0 1 22 0c0 6-4 11-11 20z" fill="#c62828" stroke="#fff" stroke-width="1.5"/><text y="-16" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">!</text></g></svg><span>Local na planta</span></div>`:'';
     return `<div class="rcard"><div class="rch"><b>${ncNum(n)}</b><span>${esc(s.n)} · ${esc(viewName(s.v))}</span>${stc(n)}</div>
       <div class="rcb"><dl><dt>Item</dt><dd>${esc(label(n.servico,n.item))}</dd><dt>Descrição</dt><dd>${esc(n.descricao)||'—'}</dd><dt>Ação exigida</dt><dd>${esc(n.acao)||'—'}</dd>
         <dt>Responsável</dt><dd>${esc(n.responsavel)||'—'}</dd><dt>Aberta em</dt><dd>${fmt(n.aberta_em)} · ${esc(n.por||'')}</dd><dt>Prazo</dt><dd class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</dd>
         <dt>Resolvida em</dt><dd>${n.resolvida_em?fmt(n.resolvida_em):'—'}</dd><dt>Reverificação</dt><dd>${fmtD(n.reverificacao)||'—'}</dd><dt>Dias</dt><dd>${ncDays(n)}${n.status==='Aberta'?' em aberto':' para resolver'}</dd></dl>
-        <div class="rg g2">${ph(a,'Antes (NC)')}${ph(d,'Depois (correção)')}</div></div></div>`}).join(''):'';
+        <div class="rg ${mini?'g3':'g2'}">${mini}${ph(a,'Antes (NC)')}${ph(d,'Depois (correção)')}</div></div></div>`}).join(''):'';
   showRep('Relatório de não conformidades',`<div class="paper">${repHead('Relatório de não conformidades',secs.length===1?esc(secs[0].n):secs.length+' ambientes','RNC-'+today().replace(/-/g,''),
      [['Abrangência',secs.length===1?esc(secs[0].n):secs.length+' ambientes'],['Filtro',o.st==='late'?'Só vencidas':o.st?'Só '+o.st.toLowerCase()+'s':'Todas'],['Situação em',fmtD(today())]])}
     <div class="rsum">${kpis([['NCs no relatório',L.length],['Abertas',ab.length,'kp'],['Vencidas',lt.length,'knc'],['Resolvidas',rs.length,'kc'],['Tempo médio p/ resolver',med==null?'—':med+' d']])}</div>
@@ -606,7 +644,7 @@ $('pl').addEventListener('change',e=>{view=e.target.value;vb=null;renderAll()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;vb=null;renderAll()});
 $('mode').addEventListener('change',e=>{mode=e.target.value;renderAll()});
 $('filt').addEventListener('change',e=>{filt=e.target.value;renderAll()});
-$('bLote').onclick=openLote;$('bVis').onclick=$('bVis2').onclick=()=>openVisDlg();$('bRel').onclick=()=>openRelDlg();
+$('bLote').onclick=openLote;$('bRes').onclick=()=>openResumo();$('bVis').onclick=$('bVis2').onclick=()=>openVisDlg();$('bRel').onclick=()=>openRelDlg();
 $('painel').addEventListener('click',e=>{const c=e.target.closest('[data-cell]');if(!c)return;const[s,v]=c.dataset.cell.split('|');if(!APP)setTab('mapa');select(s,false);open.add(v);if(APP)setAt('amb');renderSide()});
 $('left').addEventListener('click',e=>{
   const t=e.target.closest('[data-nct]');if(t){ncTab=t.dataset.nct;renderLeft();return}
@@ -618,12 +656,25 @@ function select(id,scroll){if(PN.r){PN.r=false;applyPN()}if(id!==sel){draft={t:'
   try{history.replaceState(null,'','#'+id)}catch(e){}
   if(APP){if(scroll)setAt('amb');return}
   if(scroll)(matchMedia('(max-width:900px)').matches?$('side'):document.body).scrollIntoView({behavior:'smooth'})}
+const SEQOK=new Set();
+function seqPend(sid,vid){const s=byId[sid],L=svcsOf(s),k=L.findIndex(x=>x.id===vid);return L.slice(0,k).map(v=>[v,svcStat(s,v)]).filter(([v,x])=>x.p||x.nc)}
+function seqAsk(sid,vid,iid,pend,root){const s=byId[sid],v=svcById[vid];
+  openDlg('Serviço anterior ainda não liberado',`<p style="margin:0">Você está liberando <b>${esc(code(vid,iid))} ${esc(itemOf(vid,iid).n)}</b> (${esc(v.n)}) em <b>${esc(s.n)}</b>, mas ${pend.length>1?'estes serviços vêm antes na sequência e ainda não estão liberados':'este serviço vem antes na sequência e ainda não está liberado'}:</p>
+   <ul class="seql">${pend.map(([w,x])=>`<li><b>${ixOf(w)}. ${esc(w.n)}</b> — ${x.p?`${x.p} pendente${x.p>1?'s':''}`:''}${x.p&&x.nc?' · ':''}${x.nc?`<span style="color:var(--nc)">${x.nc} em NC</span>`:''}</li>`).join('')}</ul>
+   <p class="meta" style="margin:0">Liberar fora de ordem pode esconder um serviço que vai ser refeito ou danificado depois (ex.: pintar antes de fechar o forro).</p>
+   <label class="ck"><input type="checkbox" id="sqA"> ${root.id==='vis'?'Não avisar de novo nesta vistoria':'Não avisar de novo neste ambiente (até fechar o site)'}</label>`,
+   `<button class="btn" id="sqG">Ver ${esc(pend[0][0].n)}</button><button class="btn" id="sqN">Cancelar</button><button class="btn pri" id="sqY">Liberar mesmo assim</button>`);
+  $('sqN').onclick=closeDlg;
+  $('sqG').onclick=()=>{closeDlg();if(root.id==='vis')return;open.add(pend[0][0].id);renderSide();const f=pend[0][1].first;const el=f&&$('it-'+pend[0][0].id+'-'+f.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash')}};
+  $('sqY').onclick=()=>{if($('sqA').checked){if(root.id==='vis'&&VI)VI.noseq=true;else SEQOK.add(sid)}closeDlg();setStatus(sid,vid,iid,'C')}}
 function itemClick(e){const root=e.currentTarget;
   if(e.target.closest('[data-back]')){setAt('mapa');return}
   const b=e.target.closest('.seg button');if(b){const it=b.closest('.it'),v=it.dataset.v,i=it.dataset.i;
     const before=rec(sel,v,i).st,hadNC=!!ncOpen(sel,v,i);
     // abre a câmera já no toque (precisa ser no mesmo clique)
     const willNC=b.dataset.st==='NC'&&before!=='NC'&&!hadNC,willFix=b.dataset.st==='C'&&hadNC;
+    if(b.dataset.st==='C'&&before!=='C'&&!hadNC&&!SEQOK.has(sel)&&!(root.id==='vis'&&VI&&VI.noseq)){const pend=seqPend(sel,v);
+      if(pend.length){seqAsk(sel,v,i,pend,root);return}}
     if(touch&&(willNC||willFix))capture({s:sel,v,i,fase:willNC?'antes':'depois'},true);
     setStatus(sel,v,i,b.dataset.st);
     if((APP||root.id==='vis')&&(b.dataset.st==='C'||b.dataset.st==='NA')&&rec(sel,v,i).st===b.dataset.st&&!willFix){const its=svcById[v].itens,k=its.findIndex(x=>x.id===i);
@@ -640,6 +691,8 @@ function itemClick(e){const root=e.currentTarget;
   if(e.target.id==='addf'){capture({s:sel,v:draft.v||null,i:draft.i||null,fase:null},false);return}
   const pfb=e.target.closest('[data-pf]');if(pfb){pf=pfb.dataset.pf;pAll=false;renderSide();$('fotos').scrollIntoView({behavior:'smooth'});return}
   if(e.target.id==='pall'){pAll=true;renderSide();return}
+  const pk=e.target.closest('[data-ncpick]');if(pk){pickStart(pk.dataset.ncpick);return}
+  const sk=e.target.closest('[data-ncsee]');if(sk){const n=NCS[sk.dataset.ncsee];if(n){if(APP)setAt('mapa');const r=svg.getBoundingClientRect(),w=VIEWS.find(v=>v.id===view).b[2]/4,h=w*r.height/Math.max(1,r.width);vb=[n.px-w/2,n.py-h/2,w,h];renderMap()}return}
   const rd=e.target.closest('[data-rd]');if(rd){openRenders(sel,+rd.dataset.rd);return}
   if(e.target.closest('[data-go3d]')){window.V3D&&V3D.enter(sel);return}
   const th=e.target.closest('[data-lb]');if(th){const inGal=!!th.closest('.gal');const list=photosOf(sel).filter(c=>!inGal||pfMatch(c));
@@ -673,7 +726,19 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
   const[,,sc]=toSvg(0,0);const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY];
   vb[0]-=dx*sc;vb[1]-=dy*sc;clampVb();svg.setAttribute('viewBox',vb.join(' '))});
 function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)svg.classList.remove('drag');
-  if(e.type==='pointerup'&&moved<6&&!ptrs.size){const t=document.elementFromPoint(e.clientX,e.clientY);const id=t&&t.dataset&&t.dataset.id;if(id)select(id,false)}}
+  if(e.type==='pointerup'&&moved<6&&!ptrs.size){
+    if(PICK){const[x,y]=toSvg(e.clientX,e.clientY);pickDone(x,y);return}
+    const t=document.elementFromPoint(e.clientX,e.clientY),pin=t&&t.closest&&t.closest('[data-ncpin]');if(pin){const[a,b,c]=pin.dataset.ncpin.split('|');goItem(a,b,c);return}
+    const id=t&&t.dataset&&t.dataset.id;if(id)select(id,false)}}
+let PICK=null;
+function pickStart(id){const n=NCS[id];if(!n||!canWrite)return;PICK={id};const s=byId[n.setor];if(s.v!==view){view=s.v;vb=null}
+  if(APP)setAt('mapa');else if(tab!=='mapa')setTab('mapa');renderMap();
+  $('pickbar').hidden=false;$('pickt').textContent=`${ncNum(n)} · toque no ponto exato do problema em ${s.n}`;document.body.classList.add('picking')}
+function pickEnd(){PICK=null;$('pickbar').hidden=true;document.body.classList.remove('picking')}
+function pickDone(x,y){const n=NCS[PICK.id];pickEnd();if(!n)return;n.px=Math.round(x*10)/10;n.py=Math.round(y*10)/10;
+  send({t:'update',tb:'ncs',id:n.id,patch:{px:n.px,py:n.py,em:Date.now()}});renderAll();
+  banner(`Local da ${ncNum(n)} marcado na planta.`);setTimeout(()=>{if(/marcado na planta/.test($('banner').textContent))banner('')},4000)}
+$('pickx').onclick=pickEnd;
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 $('zin').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.4)};
 $('zout').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.4)};
