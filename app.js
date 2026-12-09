@@ -187,6 +187,18 @@ function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabl
    ${ant||dep?`<div class="ad"><figure><figcaption>Antes (NC)</figcaption>${ant?thumb(ant):'<div class="none">sem foto</div>'}</figure><figure><figcaption>Depois (correção)</figcaption>${dep?thumb(dep):`<div class="none">${(canWrite&&!nc)||(isEmp()&&nc)?`<button class="lnk" data-cam="${v.id}|${it.id}|depois">tirar foto</button>`:'aguardando'}</div>`}</figure></div>`:''}
    ${r.at||ph.length||resolved.length?`<div class="who">${r.at&&r.st?`${esc(r.st)} · ${esc(r.by||'')} ${fmt(r.at)}`:''}${ph.length?` <button class="lnk" data-pf="${v.id}|${it.id}">${ph.length} foto${ph.length>1?'s':''}</button>`:''}${resolved.length?` · ${resolved.length} NC resolvida${resolved.length>1?'s':''}`:''}</div>`:''}</div>`}
 function pfMatch(c){if(!pf)return true;if(pf==='geral')return !c.v;if(pf==='nc')return !!c.fase;const[v,i]=pf.split('|');return c.v===v&&(!i||c.i===i)}
+// itens da planilha de licitação ligados ao serviço, no local (casa) do ambiente
+const VLOC={casa01:'casa01',casa02t:'casa02',casa02p1:'casa02',casa03:'casa03',externa:'areaexterna'};
+function licitHtml(s,v){if(!window.LICIT){if(!licitHtml.p)licitHtml.p=needLicit().then(ok=>{if(ok)renderSide()});return '<div class="licit meta">Carregando itens da planilha de licitação…</div>'}
+  const loc=VLOC[s.v],L=LICIT.itens.filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));
+  const locN={casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa'}[loc]||'';
+  if(!L.length)return `<div class="licit meta">Nenhum item da planilha de licitação ligado a ${esc(v.n)} na ${esc(locN)}.</div>`;
+  const tot=L.reduce((a,x)=>a+x[7],0);
+  return `<details class="licit"><summary>Itens da planilha de licitação — ${L.some(x=>x[8]==='geral')?'obra toda':esc(locN)} (${L.length} · ${brl(tot)})</summary>
+   <div class="lw"><table><thead><tr><th>Item</th><th>Descrição</th><th>Un</th><th>Quant.</th><th>Preço c/ BDI</th><th>Total</th></tr></thead><tbody>
+   ${L.map(([it,cod,b,d,u,q,pu,t])=>`<tr><td><b>${it}</b><small>${esc(b)} ${esc(cod)}</small></td><td>${esc(d)}</td><td>${esc(u)}</td><td class="n">${nfm(q)}</td><td class="n">${brl(pu)}</td><td class="n">${brl(t)}</td></tr>`).join('')}</tbody></table></div>
+   <p class="meta">Quantidades e valores ${x8(L)}, conforme a proposta nº 28 (Revisão Nunes 1) — não só deste ambiente.</p></details>`}
+const x8=L=>L.some(x=>x[8]==='geral')?'da obra toda (limpeza é item único)':'do local inteiro';
 function renderSide(){
   const el=$('side');
   if(!sel){el.innerHTML=`<div class="empty"><h2>Selecione um ambiente no mapa</h2><p>Toque em um ambiente colorido (ou na bolinha, nos ambientes pequenos). Cada serviço abre a lista de itens a verificar, na ordem de execução, para marcar <b>C</b> (conforme), <b>NC</b> (não conforme) ou <b>NA</b> (não se aplica), anotar e fotografar.</p><p>Arraste para mover a planta; use a roda do mouse, o gesto de pinça ou os botões + e − para aproximar.</p></div>`;return}
@@ -202,7 +214,7 @@ function renderSide(){
    ${shown.length>lim?`<button class="btn" id="pall">Ver todas (${shown.length})</button>`:''}`
    :`<p class="meta">Nenhuma foto ainda. Use o botão de câmera de cada item ou "Adicionar fotos" nos comentários.</p>`;
   const svcHtml=svcsOf(s).map(v=>{const x=svcStat(s,v),isO=open.has(v.id);let lastEt='',body='';
-    if(isO){body=`<div class="items">${canWrite&&x.p?`<div class="svcact"><button class="lnk" data-allna="${v.id}">Não se aplica a este ambiente (marcar pendentes como NA)</button></div>`:''}`+
+    if(isO){body=licitHtml(s,v)+`<div class="items">${canWrite&&x.p?`<div class="svcact"><button class="lnk" data-allna="${v.id}">Não se aplica a este ambiente (marcar pendentes como NA)</button></div>`:''}`+
       v.itens.map((it,k)=>{const h=it.et!==lastEt?`<div class="et">${esc(it.et)}</div>`:'';lastEt=it.et;return h+itemHtml(s,v,it,k)}).join('')+'</div>'}
     return `<div class="svc"><button class="sh" data-tog="${v.id}" aria-expanded="${isO}"><span class="ix">${ixOf(v)}</span>
      <span class="nm">${esc(v.n)}<small>${x.c+x.na} de ${x.t} itens liberados${x.nc?` · ${x.nc} NC`:''}</small></span>
@@ -872,8 +884,6 @@ $('obrasw').hidden=OBRAS.length<2;$('obrasw').onclick=openObras;
 // ponte para a vista 3D (vista3d.js)
 window.MAPA={O,SECTORS,byId,colorOf,info,SIT,COL,passFilter,esc,get sel(){return sel},get app(){return APP},
   select:id=>{select(id,false)},openAmb:()=>{if(APP)setAt('amb');else if(PN.r){PN.r=false;applyPN()}},openRenders};
-applyLayout();mqApp.addEventListener('change',applyLayout);
-if(!APP)renderAll();
 // =====================================================================
 //  Documentos da fiscalização: RDO, boletim de medição, termos de recebimento
 // =====================================================================
@@ -1272,4 +1282,6 @@ async function buildFVS(){
   return zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'})}
 window.__exportFVS=exportFVS;
 
+applyLayout();mqApp.addEventListener('change',applyLayout);
+if(!APP)renderAll();
 }
