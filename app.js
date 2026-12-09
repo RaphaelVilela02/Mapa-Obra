@@ -116,10 +116,9 @@ function pushpin(late){const g='pp'+(++PPN),c=late==='fix'?['#ffd27a','#f09a00',
 function renderMap(){
   const V=VIEWS.find(v=>v.id===view);if(!vb)vb=[...V.b];
   $('map').setAttribute('viewBox',vb.join(' '));
-  $('map').innerHTML=`<image href="${V.img}" x="${V.b[0]}" y="${V.b[1]}" width="${V.b[2]}" height="${V.b[3]}" preserveAspectRatio="none"/>`+
-   SECTORS.filter(s=>s.v===view).map(s=>{const c=colorOf(s),cls='sec'+(s.id===sel?' sel':'')+(passFilter(s)?'':' dim');const tt=`<title>${esc(s.n)} — ${SIT[info(s).sit][0]}</title>`;
+  $('map').innerHTML=SECTORS.filter(s=>s.v===view).map(s=>{const c=colorOf(s),cls='sec'+(s.id===sel?' sel':'')+(passFilter(s)?'':' dim');const tt=`<title>${esc(s.n)} — ${SIT[info(s).sit][0]}</title>`;
     return s.p?`<polygon class="${cls}" data-id="${s.id}" points="${s.p}" fill="${c}" stroke="${c==='transparent'?'#999':c}">${tt}</polygon>`:
-    `<circle class="${cls} pin" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="11" fill="${c==='transparent'?'#bbb':c}" style="fill-opacity:.9">${tt}</circle>`}).join('')+
+    `<circle class="${cls} pin" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="11" fill="${c==='transparent'?'#bbb':c}" style="fill-opacity:.9">${tt}</circle>`}).join('')+`<image href="${V.img}" x="${V.b[0]}" y="${V.b[1]}" width="${V.b[2]}" height="${V.b[3]}" preserveAspectRatio="none" style="pointer-events:none"/>`+
    (V.links||[]).map(L=>{const st=viewStat(L.to),fs=Math.max(V.b[2]/48,20);return `<g class="blk" data-lk="${L.to}"><title>Abrir a planta da ${esc(L.n)}</title><polygon points="${L.p}"/>
     <text x="${L.c[0]}" y="${L.c[1]}" font-size="${fs}" text-anchor="middle">${esc(L.n)} ›</text><text class="blks" x="${L.c[0]}" y="${L.c[1]+fs*1.15}" font-size="${fs*.62}" text-anchor="middle">${st.pct}% liberado${st.nc?` · ${st.nc} NC`:''}</text></g>`}).join('')+
    ncList().filter(n=>ncIsOpen(n)&&n.px!=null&&byId[n.setor].v===view).map(n=>`<g class="ncpin${ncLate(n)?' late':''}" data-ncpin="${n.setor}|${n.servico}|${n.item}" transform="translate(${n.px} ${n.py}) scale(.7)"><title>${ncNum(n)} — ${esc(byId[n.setor].n)}: ${esc(label(n.servico,n.item))}</title>${pushpin(n.status==='Corrigida'?'fix':ncLate(n))}</g>`).join('')}
