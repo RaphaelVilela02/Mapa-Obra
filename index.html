@@ -315,7 +315,7 @@ label.ck{display:flex!important;gap:8px;align-items:center;color:var(--ink)}
 body.visopen #inst{display:none}
 .obrasw{margin-left:auto;align-self:flex-start;border:1px solid var(--line);background:#fff;color:#1F3864;border-radius:99px;padding:8px 14px;font:600 14px Archivo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .obl{display:grid;gap:8px}.obi{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);position:relative}.obi:hover{border-color:#1F3864}.obi b{font-size:16px;color:#1F3864}.obi span{font-size:13px;color:var(--mute)}.obi.cur{background:#eef3fb;border-color:#1F3864}.obi em{position:absolute;right:12px;top:12px;font-style:normal;font-size:12px;color:#1F3864;font-weight:600}
-.v23{position:absolute;left:12px;top:12px;z-index:4;display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0001}
+.v23[hidden]{display:none!important}.v23{position:absolute;left:12px;top:12px;z-index:4;display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0001}
 .v23 button{border:0;background:#fff;color:var(--mute);font:600 14px Archivo,system-ui,sans-serif;padding:9px 16px;cursor:pointer;min-height:40px}.v23 button[aria-pressed=true]{background:#1F3864;color:#fff}
 #m3d{position:absolute;inset:0;z-index:2;background:linear-gradient(#f4f6f9,#e4e8ee)}#m3d[hidden]{display:none}#m3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
 .t3d{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}.t3d .btn{box-shadow:0 2px 8px #0001}
@@ -416,6 +416,7 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 #pKpis .kpis{margin:0 0 12px}
 @media(prefers-reduced-motion:reduce){.sec,.sh .chev,.card>summary::after{transition:none}.it.flash{animation:none}}
 #map,#map *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.symbtn{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:8px 14px;border-radius:999px;border:0;background:#1f3864;color:#fff;font:600 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(31,56,100,.3)}.symbtn:hover{background:#2b4c85}.symbtn:focus-visible{outline:3px solid #9cb6e3;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -483,11 +484,11 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612090940"></script>
+<script src="config.js?v=202612090948"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612090940"></script>
-<script src="app.js?v=202612090940"></script>
+<script src="obras.js?v=202612090948"></script>
+<script src="app.js?v=202612090948"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612090940"></script>
+<script type="module" src="vista3d.js?v=202612090948"></script>
 </body>
 </html>

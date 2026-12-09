@@ -83,7 +83,7 @@ function renderBar(){
   $('atName').textContent=O.tituloCurto||O.titulo;$('pl').innerHTML=VIEWS.map(v=>`<option value="${v.id}" ${v.id===view?'selected':''}>${esc(v.n)}</option>`).join('')}
 function renderLegend(){
   $('legend').innerHTML=(APP?'<button class="lgb" data-lg>Legenda ▾</button>':'')+'<div class="legend">'+(mode==='geral'?Object.values(SIT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join(''):
-   ['C','NC','NA','P',''].map(k=>`<span><i style="background:${COL[k]}"></i>${STN[k]}</span>`).join(''))+`<button class="lnk sym" data-sym>Símbolos da planta</button></div>`}
+   ['C','NC','NA','P',''].map(k=>`<span><i style="background:${COL[k]}"></i>${STN[k]}</span>`).join(''))+`<button class="symbtn" data-sym><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg>Como ler a planta: símbolos e códigos</button></div>`}
 function openSimbolos(){const box=(n,side)=>`<span class="sbox ${side}">${n}</span>`;
   openDlg('Como ler a planta',`<table class="symt"><tbody>
    <tr><td><span class="selo">${box(2,'b')}${box(1,'l')}${box(1,'t')}</span></td><td><b>Selo de acabamentos do ambiente.</b> Três códigos, na ordem <b>piso · parede · teto</b>. O traço grosso indica a superfície: embaixo = piso, na lateral = parede, em cima = teto/forro. O significado de cada número está no quadro de acabamentos do projeto.</td></tr>
