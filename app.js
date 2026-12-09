@@ -95,6 +95,12 @@ function openSimbolos(){const box=(n,side)=>`<span class="sbox ${side}">${n}</sp
    <tr><td><svg viewBox="0 0 70 10" width="70"><line x1="2" y1="5" x2="68" y2="5" stroke="#222" stroke-dasharray="6 4"/></svg></td><td><b>Linha tracejada:</b> projeção de algo acima do plano de corte (cobertura, forro, marquise, pergolado) ou eixo.</td></tr>
    <tr><td><svg viewBox="0 0 70 14" width="70"><line x1="2" y1="7" x2="68" y2="7" stroke="#222"/><path d="M8 3l-4 8M64 3l-4 8" stroke="#222"/><text x="35" y="5" font-size="7" text-anchor="middle">2,75</text></svg></td><td><b>Cota:</b> medida em metros entre as marcas.</td></tr>
   </tbody></table><p class="meta" style="margin:0">A legenda completa (quadro de acabamentos, esquadrias, louças) fica nas outras pranchas do projeto; as 3 pranchas recebidas (01, 02 e 04) não trazem essas tabelas.</p>`,`<button class="btn pri" id="symx">Fechar</button>`);$('symx').onclick=closeDlg}
+let PPN=0;
+// alfinete vermelho (ponta da agulha no ponto marcado)
+function pushpin(late){const g='pp'+(++PPN),c=late?['#e0605a','#9b1010','#4a0000']:['#ff7a70','#e01b1b','#8a0000'];
+  return `<defs><radialGradient id="${g}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient><linearGradient id="${g}n" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".5" stop-color="#e6e9ec"/><stop offset="1" stop-color="#6b7178"/></linearGradient></defs>`+
+  `<ellipse cx="0" cy="0" rx="4.5" ry="1.6" fill="#000" opacity=".28"/><path d="M-.9-13 L.9-13 L.15 0 L-.15 0Z" fill="url(#${g}n)"/>`+
+  `<circle cx="0" cy="-21" r="9.5" fill="url(#${g})" stroke="${c[2]}" stroke-width=".6"/><ellipse cx="-3" cy="-25" rx="3.2" ry="2.1" fill="#fff" opacity=".75" transform="rotate(-30 -3 -25)"/>`}
 function renderMap(){
   const V=VIEWS.find(v=>v.id===view);if(!vb)vb=[...V.b];
   $('map').setAttribute('viewBox',vb.join(' '));
@@ -102,7 +108,7 @@ function renderMap(){
    SECTORS.filter(s=>s.v===view).map(s=>{const c=colorOf(s),cls='sec'+(s.id===sel?' sel':'')+(passFilter(s)?'':' dim');const tt=`<title>${esc(s.n)} — ${SIT[info(s).sit][0]}</title>`;
     return s.p?`<polygon class="${cls}" data-id="${s.id}" points="${s.p}" fill="${c}" stroke="${c==='transparent'?'#999':c}">${tt}</polygon>`:
     `<circle class="${cls} pin" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="11" fill="${c==='transparent'?'#bbb':c}" style="fill-opacity:.9">${tt}</circle>`}).join('')+
-   ncList().filter(n=>n.status==='Aberta'&&n.px!=null&&byId[n.setor].v===view).map(n=>`<g class="ncpin${ncLate(n)?' late':''}" data-ncpin="${n.setor}|${n.servico}|${n.item}" transform="translate(${n.px} ${n.py})"><title>${ncNum(n)} — ${esc(byId[n.setor].n)}: ${esc(label(n.servico,n.item))}</title><path d="M0 0c-7-9-11-14-11-20a11 11 0 0 1 22 0c0 6-4 11-11 20z"/><text y="-16">!</text></g>`).join('')}
+   ncList().filter(n=>n.status==='Aberta'&&n.px!=null&&byId[n.setor].v===view).map(n=>`<g class="ncpin${ncLate(n)?' late':''}" data-ncpin="${n.setor}|${n.servico}|${n.item}" transform="translate(${n.px} ${n.py}) scale(1.35)"><title>${ncNum(n)} — ${esc(byId[n.setor].n)}: ${esc(label(n.servico,n.item))}</title>${pushpin(ncLate(n))}</g>`).join('')}
 function renderLeft(){
   const all=ncList(),ab=all.filter(n=>n.status==='Aberta'),late=ab.filter(ncLate),res=all.filter(n=>n.status==='Resolvida');
   const L={ab,late,res}[ncTab].sort((a,b)=>ncTab==='res'?b.resolvida_em-a.resolvida_em:(a.prazo||'9')<(b.prazo||'9')?-1:(a.prazo||'9')>(b.prazo||'9')?1:b.aberta_em-a.aberta_em);
@@ -600,7 +606,7 @@ function repNC(secs,o){const ids=new Set(secs.map(s=>s.id));
   const rows=L.map(n=>`<tr><td><b>${ncNum(n)}</b></td><td>${fmtD(new Date(n.aberta_em).toISOString())}</td><td><b>${esc(byId[n.setor].n)}</b><div class="rw">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao)}</td><td>${esc(n.acao)||'—'}</td><td>${esc(n.responsavel)||'—'}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td>${stc(n)}</td><td style="text-align:center">${ncDays(n)}</td></tr>`).join('');
   const cards=o.fotos&&L.length?`<div class="pg"></div><div class="rsec">Fichas das não conformidades</div>`+L.map(n=>{const[a,d]=pics(n),s=byId[n.setor];
     const ph=(c,t)=>`<figure><div class="ri">${c?`<img src="${esc(photoUrl(c.f))}" alt="">`:`<span class="nof">sem foto</span>`}</div><figcaption><b>${t}</b>${c?` · ${fmt(c.at)}`:''}</figcaption></figure>`;
-    const V=VIEWS.find(v=>v.id===s.v),mini=n.px!=null?`<div class="rmini"><svg viewBox="${n.px-140} ${n.py-90} 280 180" preserveAspectRatio="xMidYMid slice"><image href="${V.img}" x="${V.b[0]}" y="${V.b[1]}" width="${V.b[2]}" height="${V.b[3]}" preserveAspectRatio="none"/>${s.p?`<polygon points="${s.p}" fill="rgba(198,40,40,.08)" stroke="#c62828" stroke-width="1.6"/>`:''}<g transform="translate(${n.px} ${n.py})"><path d="M0 0c-7-9-11-14-11-20a11 11 0 0 1 22 0c0 6-4 11-11 20z" fill="#c62828" stroke="#fff" stroke-width="1.5"/><text y="-16" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">!</text></g></svg><span>Local na planta</span></div>`:'';
+    const V=VIEWS.find(v=>v.id===s.v),mini=n.px!=null?`<div class="rmini"><svg viewBox="${n.px-140} ${n.py-90} 280 180" preserveAspectRatio="xMidYMid slice"><image href="${V.img}" x="${V.b[0]}" y="${V.b[1]}" width="${V.b[2]}" height="${V.b[3]}" preserveAspectRatio="none"/>${s.p?`<polygon points="${s.p}" fill="rgba(198,40,40,.08)" stroke="#c62828" stroke-width="1.6"/>`:''}<g transform="translate(${n.px} ${n.py})">${pushpin(false)}</g></svg><span>Local na planta</span></div>`:'';
     return `<div class="rcard"><div class="rch"><b>${ncNum(n)}</b><span>${esc(s.n)} · ${esc(viewName(s.v))}</span>${stc(n)}</div>
       <div class="rcb"><dl><dt>Item</dt><dd>${esc(label(n.servico,n.item))}</dd><dt>Descrição</dt><dd>${esc(n.descricao)||'—'}</dd><dt>Ação exigida</dt><dd>${esc(n.acao)||'—'}</dd>
         <dt>Responsável</dt><dd>${esc(n.responsavel)||'—'}</dd><dt>Aberta em</dt><dd>${fmt(n.aberta_em)} · ${esc(n.por||'')}</dd><dt>Prazo</dt><dd class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</dd>

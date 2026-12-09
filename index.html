@@ -330,7 +330,7 @@ body.app .r3d{bottom:0}
 body.app.in3droom #peek{display:none!important}
 #m3d:has(.r3d:not([hidden])) .h3d{bottom:100px}
 body.app .obrasw{display:none}
-.ncpin{cursor:pointer}.ncpin path{fill:#c62828;stroke:#fff;stroke-width:1.6}.ncpin.late path{fill:#7f0000}.ncpin text{fill:#fff;font:700 13px Archivo,sans-serif;text-anchor:middle;pointer-events:none}
+.ncpin{cursor:pointer;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.ncpin:hover{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.ncpin path{fill:#c62828;stroke:#fff;stroke-width:1.6}.ncpin.late path{fill:#7f0000}.ncpin text{fill:#fff;font:700 13px Archivo,sans-serif;text-anchor:middle;pointer-events:none}
 .ncloc{font-size:13px;color:var(--ink)}.ncloc .btn{min-height:34px;padding:5px 10px;font-size:13px}
 .pickbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;display:flex;gap:10px;align-items:center;background:#c62828;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #0003;font-weight:600;font-size:14px;max-width:calc(100% - 24px)}.pickbar[hidden]{display:none}
 .pickbar .btn{background:#fff;color:#c62828;border:0;min-height:34px}
@@ -484,11 +484,11 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612090948"></script>
+<script src="config.js?v=202612090956"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612090948"></script>
-<script src="app.js?v=202612090948"></script>
+<script src="obras.js?v=202612090956"></script>
+<script src="app.js?v=202612090956"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612090948"></script>
+<script type="module" src="vista3d.js?v=202612090956"></script>
 </body>
 </html>
