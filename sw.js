@@ -1,6 +1,6 @@
 // Mapa da Obra — funciona sem internet (arquivos do site e fotos já vistas ficam guardados)
-const V='mo-202612091103';
-const SHELL=['./','index.html','app.js?v=202612091103','obras.js?v=202612091103','dados.js?v=202612091103','dados-ortho.js?v=202612091103','vista3d.js?v=202612091103','ortho-planta.webp','config.js?v=202612091103','manifest.webmanifest','icone-192.png','casa01-dxf.webp','casa02t-dxf.webp','casa02p1-dxf.webp','casa03-dxf.webp',
+const V='mo-202612091517';
+const SHELL=['./','index.html','app.js?v=202612091517','obras.js?v=202612091517','dados.js?v=202612091517','licitacao.js?v=202612091517','dados-ortho.js?v=202612091517','vista3d.js?v=202612091517','ortho-planta.webp','config.js?v=202612091517','manifest.webmanifest','icone-192.png','casa01-dxf.webp','casa02t-dxf.webp','casa02p1-dxf.webp','casa03-dxf.webp','externa-dxf.webp',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});

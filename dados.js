@@ -55,6 +55,17 @@ window.OBRA={
 1088.9
 ],
 "img": "casa03-dxf.webp"
+},
+{
+"id": "externa",
+"n": "Área externa",
+"img": "externa-dxf.webp",
+"b": [
+2900,
+100,
+2352.8,
+1672.4
+]
 }
 ],
 "areasMolhadas": "WC|BWC|Lavabo|Vestiário|Cozinha|Copa|Lava Pés",
@@ -722,6 +733,405 @@ window.OBRA={
 "m": "Inspeção final com o responsável da empreiteira."
 }
 ]
+},
+{
+"id": "ext_piso",
+"n": "Pisos externos (intertravado, cobograma, fulget, rampas)",
+"ext": 1,
+"itens": [
+{
+"id": "p1",
+"et": "Pré-requisito",
+"n": "Base compactada e confinamento",
+"c": "Base regularizada e compactada; meio-fio ou contenção lateral pronta antes do assentamento.",
+"m": "Inspeção visual e percussão; conferir o meio-fio."
+},
+{
+"id": "p2",
+"et": "Pré-requisito",
+"n": "Drenagem e caixas no nível",
+"c": "Caixas, ralos e grelhas instalados no nível final antes do piso.",
+"m": "Linha / nível; conferir com o projeto de drenagem."
+},
+{
+"id": "e1",
+"et": "Execução",
+"n": "Colchão de areia e assentamento",
+"c": "Areia com espessura uniforme (3 a 5 cm); peças vibradas e rejuntadas com areia; cobograma preenchido com terra e grama.",
+"m": "Trena e inspeção visual durante a execução."
+},
+{
+"id": "n1",
+"et": "Entrega",
+"n": "Nivelamento e caimento",
+"c": "Sem afundamentos, degraus > 3 mm ou peças soltas; caimento para a drenagem, sem poças.",
+"m": "Régua de 2 m; teste com água."
+},
+{
+"id": "n2",
+"et": "Entrega",
+"n": "Paginação e arremates",
+"c": "Fileiras retas; recortes justos junto a caixas, meio-fio e paredes; fulget sem fissuras nem manchas.",
+"m": "Linha / inspeção visual."
+},
+{
+"id": "n3",
+"et": "Entrega",
+"n": "Rampas, podotátil e meio-fio (onde houver)",
+"c": "Rampa com inclinação ≤ 8,33% e largura ≥ 1,20 m; podotátil contínuo e colado; meio-fio alinhado e rejuntado (NBR 9050).",
+"m": "Nível digital / trena / inspeção visual."
+},
+{
+"id": "qtd",
+"et": "Entrega",
+"n": "Quantidade executada x orçada",
+"c": "Quantidade executada no local confere com o orçamento/medição; diferença só com justificativa registrada.",
+"m": "Medir com trena / contar no local e comparar com a planilha orçamentária."
+},
+{
+"id": "acab",
+"et": "Entrega",
+"n": "Acabamento limpo e alinhado",
+"c": "Sem areia solta, resíduo de cimento, tinta ou entulho sobre o piso; juntas limpas.",
+"m": "Inspeção visual com luz rasante / passar a mão / régua ou nível."
+}
+]
+},
+{
+"id": "ext_grama",
+"n": "Grama e paisagismo",
+"ext": 1,
+"itens": [
+{
+"id": "p1",
+"et": "Pré-requisito",
+"n": "Terra vegetal",
+"c": "Terra vegetal espalhada, nivelada e sem entulho antes do plantio.",
+"m": "Inspeção visual."
+},
+{
+"id": "e1",
+"et": "Execução",
+"n": "Plantio das placas",
+"c": "Placas encostadas, sem frestas, assentadas e irrigadas após o plantio.",
+"m": "Inspeção visual."
+},
+{
+"id": "n1",
+"et": "Entrega",
+"n": "Pega da grama",
+"c": "Grama verde e enraizada, sem falhas maiores que 10 × 10 cm.",
+"m": "Inspeção visual / puxar placas ao acaso."
+},
+{
+"id": "n2",
+"et": "Entrega",
+"n": "Árvores (onde houver)",
+"c": "Mudas plantadas, tutoradas e com coroamento, conforme o projeto de paisagismo.",
+"m": "Inspeção visual / conferir com o projeto."
+},
+{
+"id": "qtd",
+"et": "Entrega",
+"n": "Quantidade executada x orçada",
+"c": "Quantidade executada no local confere com o orçamento/medição; diferença só com justificativa registrada.",
+"m": "Medir com trena / contar no local e comparar com a planilha orçamentária."
+},
+{
+"id": "acab",
+"et": "Entrega",
+"n": "Acabamento limpo e alinhado",
+"c": "Sem entulho, sacos ou terra sobre pisos, calçadas e meio-fio.",
+"m": "Inspeção visual com luz rasante / passar a mão / régua ou nível."
+}
+]
+},
+{
+"id": "ext_mastro",
+"n": "Mastro das bandeiras",
+"ext": 1,
+"itens": [
+{
+"id": "p1",
+"et": "Pré-requisito",
+"n": "Base e chumbação",
+"c": "Base de concreto curada e chumbadores conforme o projeto.",
+"m": "Inspeção visual / trena."
+},
+{
+"id": "n1",
+"et": "Entrega",
+"n": "Prumo e fixação",
+"c": "Mastros a prumo (desvio ≤ 5 mm por metro) e firmes na base.",
+"m": "Prumo / teste manual."
+},
+{
+"id": "n2",
+"et": "Entrega",
+"n": "Funcionamento",
+"c": "Roldanas e cordas içando as bandeiras sem travar; presilhas e cunhos instalados.",
+"m": "Teste de içamento."
+},
+{
+"id": "qtd",
+"et": "Entrega",
+"n": "Quantidade executada x orçada",
+"c": "Quantidade executada no local confere com o orçamento/medição; diferença só com justificativa registrada.",
+"m": "Medir com trena / contar no local e comparar com a planilha orçamentária."
+},
+{
+"id": "acab",
+"et": "Entrega",
+"n": "Acabamento limpo e alinhado",
+"c": "Sem respingos, ferrugem ou etiquetas; base e piso em volta limpos.",
+"m": "Inspeção visual com luz rasante / passar a mão / régua ou nível."
+}
+]
+},
+{
+"id": "ext_portao",
+"n": "Portões e acessos",
+"ext": 1,
+"itens": [
+{
+"id": "p1",
+"et": "Pré-requisito",
+"n": "Vão, colunas e trilho",
+"c": "Colunas a prumo e trilho/guia nivelado e chumbado antes da montagem.",
+"m": "Prumo / nível."
+},
+{
+"id": "e1",
+"et": "Execução",
+"n": "Fixação e ferragens",
+"c": "Dobradiças, roldanas, batentes e travas completos e bem fixados; soldas com proteção anticorrosiva.",
+"m": "Inspeção visual / teste manual."
+},
+{
+"id": "n1",
+"et": "Entrega",
+"n": "Funcionamento",
+"c": "Portões abrem e fecham sem esforço e sem raspar; trancas e cadeados funcionando.",
+"m": "Teste de abrir e fechar todos."
+},
+{
+"id": "n2",
+"et": "Entrega",
+"n": "Pintura",
+"c": "Fundo anticorrosivo e esmalte uniformes, sem escorrimentos, bolhas ou ferrugem.",
+"m": "Inspeção visual."
+},
+{
+"id": "qtd",
+"et": "Entrega",
+"n": "Quantidade executada x orçada",
+"c": "Quantidade executada no local confere com o orçamento/medição; diferença só com justificativa registrada.",
+"m": "Medir com trena / contar no local e comparar com a planilha orçamentária."
+},
+{
+"id": "acab",
+"et": "Entrega",
+"n": "Acabamento limpo e alinhado",
+"c": "Sem respingos, etiquetas ou restos de solda; trilhos limpos.",
+"m": "Inspeção visual com luz rasante / passar a mão / régua ou nível."
+}
+]
+},
+{
+"id": "ext_textura",
+"n": "Textura de muros e fachadas",
+"ext": 1,
+"itens": [
+{
+"id": "p1",
+"et": "Pré-requisito",
+"n": "Base pronta",
+"c": "Reboco curado, sem fissuras, umidade ou partes soltas; chapins e rufos instalados.",
+"m": "Inspeção visual e passar a mão."
+},
+{
+"id": "e1",
+"et": "Execução",
+"n": "Selador e fundo",
+"c": "Selador aplicado em toda a superfície antes da textura.",
+"m": "Inspeção visual."
+},
+{
+"id": "n1",
+"et": "Entrega",
+"n": "Uniformidade da textura",
+"c": "Textura e cor uniformes, sem emendas visíveis entre panos nem falhas.",
+"m": "Inspeção visual a 2 m."
+},
+{
+"id": "n2",
+"et": "Entrega",
+"n": "Encontros e arremates",
+"c": "Arremates retos junto a portões, chapins, pisos e esquadrias.",
+"m": "Inspeção visual."
+},
+{
+"id": "qtd",
+"et": "Entrega",
+"n": "Quantidade executada x orçada",
+"c": "Quantidade executada no local confere com o orçamento/medição; diferença só com justificativa registrada.",
+"m": "Medir com trena / contar no local e comparar com a planilha orçamentária."
+},
+{
+"id": "acab",
+"et": "Entrega",
+"n": "Acabamento limpo e alinhado",
+"c": "Sem respingos em pisos, portões, gradis e vegetação.",
+"m": "Inspeção visual com luz rasante / passar a mão / régua ou nível."
+}
+]
+},
+{
+"id": "ext_ilum",
+"n": "Iluminação externa e tomadas",
+"ext": 1,
+"itens": [
+{
+"id": "p1",
+"et": "Pré-requisito",
+"n": "Infraestrutura enterrada",
+"c": "Eletrodutos enterrados e caixas executados e testados antes dos pisos.",
+"m": "Conferir a FVS da infraestrutura."
+},
+{
+"id": "e1",
+"et": "Execução",
+"n": "Postes, refletores e luminárias",
+"c": "Postes a prumo e chumbados; refletores direcionados conforme o projeto.",
+"m": "Prumo / inspeção visual."
+},
+{
+"id": "n1",
+"et": "Entrega",
+"n": "Funcionamento",
+"c": "Todos os postes, refletores e luminárias acendem; relés fotoelétricos ligam ao escurecer (cobrir o sensor).",
+"m": "Teste de funcionamento à noite ou cobrindo o relé."
+},
+{
+"id": "n2",
+"et": "Entrega",
+"n": "Tomadas, quadros e eletrodutos aparentes",
+"c": "Tomadas energizadas; quadros identificados com DR testado; eletrodutos aparentes alinhados e fixados.",
+"m": "Testador de tomada; botão de teste do DR; inspeção visual."
+},
+{
+"id": "qtd",
+"et": "Entrega",
+"n": "Quantidade executada x orçada",
+"c": "Quantidade executada no local confere com o orçamento/medição; diferença só com justificativa registrada.",
+"m": "Medir com trena / contar no local e comparar com a planilha orçamentária."
+},
+{
+"id": "acab",
+"et": "Entrega",
+"n": "Acabamento limpo e alinhado",
+"c": "Sem fita isolante aparente, etiquetas ou respingos; espelhos e luminárias limpos.",
+"m": "Inspeção visual com luz rasante / passar a mão / régua ou nível."
+}
+]
+},
+{
+"id": "ext_caixas",
+"n": "Tampas de caixas no piso",
+"ext": 1,
+"itens": [
+{
+"id": "n1",
+"et": "Entrega",
+"n": "Nivelamento das tampas",
+"c": "Tampas niveladas com o piso acabado (desnível ≤ 5 mm).",
+"m": "Régua."
+},
+{
+"id": "n2",
+"et": "Entrega",
+"n": "Tampas e identificação",
+"c": "Todas as caixas com tampa inteira, removível e identificada (esgoto, pluvial, elétrica, telefonia).",
+"m": "Inspeção visual / teste de remoção."
+},
+{
+"id": "n3",
+"et": "Entrega",
+"n": "Caixas por dentro",
+"c": "Caixas limpas, sem entulho, com tubulação desobstruída.",
+"m": "Abrir 100% das caixas."
+},
+{
+"id": "n4",
+"et": "Entrega",
+"n": "Reservatório e boias (onde houver)",
+"c": "Boias cortam a entrada no nível máximo e acionam as bombas corretamente.",
+"m": "Teste de funcionamento."
+},
+{
+"id": "qtd",
+"et": "Entrega",
+"n": "Quantidade executada x orçada",
+"c": "Quantidade executada no local confere com o orçamento/medição; diferença só com justificativa registrada.",
+"m": "Medir com trena / contar no local e comparar com a planilha orçamentária."
+},
+{
+"id": "acab",
+"et": "Entrega",
+"n": "Acabamento limpo e alinhado",
+"c": "Tampas sem cimento ou terra por cima; arremate do piso em volta limpo.",
+"m": "Inspeção visual com luz rasante / passar a mão / régua ou nível."
+}
+]
+},
+{
+"id": "ext_cobert",
+"n": "Cobertura metálica e chapins",
+"ext": 1,
+"itens": [
+{
+"id": "p1",
+"et": "Pré-requisito",
+"n": "Estrutura metálica",
+"c": "Estrutura pintada, sem ferrugem, nivelada e fixada antes das telhas.",
+"m": "Inspeção visual / nível."
+},
+{
+"id": "e1",
+"et": "Execução",
+"n": "Fixação das telhas",
+"c": "Parafusos com arruela de vedação em todas as ondas previstas; recobrimentos corretos.",
+"m": "Inspeção na cobertura."
+},
+{
+"id": "n1",
+"et": "Entrega",
+"n": "Estanqueidade",
+"c": "Sem goteiras após chuva ou teste com mangueira por 15 min.",
+"m": "Teste com mangueira."
+},
+{
+"id": "n2",
+"et": "Entrega",
+"n": "Chapins",
+"c": "Chapins alinhados, com pingadeira e juntas rejuntadas, sem trincas.",
+"m": "Linha / inspeção visual."
+},
+{
+"id": "qtd",
+"et": "Entrega",
+"n": "Quantidade executada x orçada",
+"c": "Quantidade executada no local confere com o orçamento/medição; diferença só com justificativa registrada.",
+"m": "Medir com trena / contar no local e comparar com a planilha orçamentária."
+},
+{
+"id": "acab",
+"et": "Entrega",
+"n": "Acabamento limpo e alinhado",
+"c": "Cobertura e calhas sem entulho, parafusos soltos ou restos de material.",
+"m": "Inspeção visual com luz rasante / passar a mão / régua ou nível."
+}
+]
 }
 ],
 "setores": [
@@ -1174,10 +1584,373 @@ window.OBRA={
 "p": "1446,776 1507,776 1507,841 1446,841",
 "x": 1476,
 "y": 808
+},
+{
+"id": "externa-jardim-area-de-convivencia-222-44",
+"n": "Jardim — área de convivência",
+"a": 222.44,
+"v": "externa",
+"p": "3174,1707 3205,1682 3225,1645 3229,1603 3217,1564 3192,1531 3157,1510 3117,1504 3075,1512 3075,1329 3158,1329 3158,1222 3075,1222 3075,828 3228,828 3228,1016 3339,1016 3339,1402 3257,1402 3257,1707",
+"x": 3249,
+"y": 1276,
+"svc": [
+"ext_grama",
+"limpeza"
+]
+},
+{
+"id": "externa-fulget-lateral-da-casa-03-33-624",
+"n": "Fulget — lateral da Casa 03",
+"a": 33.62,
+"v": "externa",
+"p": "3262,809 3229,809 3229,449 3131,449 3131,416 3262,416",
+"x": 3246,
+"y": 630,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-jardim-fundos-da-casa-03-93-667",
+"n": "Jardim — fundos da Casa 03",
+"a": 93.67,
+"v": "externa",
+"p": "3263,958 3262,416 3131,416 3131,402 3075,402 3075,349 3129,291 3328,291 3328,870 3335,870 3335,959",
+"x": 3295,
+"y": 620,
+"svc": [
+"ext_grama",
+"limpeza"
+]
+},
+{
+"id": "externa-fulget-area-de-tem-51-695",
+"n": "Fulget — área de TEM",
+"a": 51.7,
+"v": "externa",
+"p": "3259,1707 3259,1504 3375,1504 3375,1517 3443,1517 3443,1499 3457,1499 3457,1707",
+"x": 3358,
+"y": 1609,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-intertravado-passagem-da-casa-02-12-173",
+"n": "Intertravado — passagem da Casa 02",
+"a": 12.17,
+"v": "externa",
+"p": "3617,1590 3573,1590 3573,1555 3457,1555 3457,1499 3579,1499 3580,1528 3615,1528 3617,1522",
+"x": 3538,
+"y": 1542,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-cobograma-lateral-sul-99-135",
+"n": "Cobograma — lateral sul",
+"a": 99.14,
+"v": "externa",
+"p": "4389,1707 3865,1707 3865,1633 3573,1633 3573,1590 3923,1590 3923,1628 3928,1590 3929,1633 4226,1633 4359,1629 4359,1586 4389,1586",
+"x": 4127,
+"y": 1671,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-estacionamento-em-cobograma-298-721",
+"n": "Estacionamento em cobograma",
+"a": 298.72,
+"v": "externa",
+"p": "4359,1586 4360,1149 4801,1150 4801,1291 4804,1150 4872,1150 4872,1291 4908,1291 4909,1150 4909,1444 4906,1585 4838,1585 4838,1444 4835,1585 4767,1585 4764,1444 4764,1585",
+"x": 4635,
+"y": 1368,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-circulacao-em-intertravado-acesso-de-pedestres-31-425",
+"n": "Circulação em intertravado — acesso de pedestres",
+"a": 31.43,
+"v": "externa",
+"p": "4909,1149 4855,1149 4855,680 4909,680",
+"x": 4882,
+"y": 915,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-cobograma-acesso-de-viaturas-398-107",
+"n": "Cobograma — acesso de viaturas",
+"a": 398.11,
+"v": "externa",
+"p": "3786,1057 3786,574 3621,574 3621,1057 3579,1057 3580,702 3565,699 3565,661 3387,661 3387,699 3374,699 3373,792 3335,792 3335,291 3343,291 3345,291 3338,315 3345,344 3360,362 3382,373 3407,375 3431,366 3449,349 3458,326 3458,389 3579,389 3579,291 3740,291 3737,317 3749,345 3772,363 3800,370 3828,364 3850,347 3864,319 3862,291 3867,291 3867,504 3977,506 4363,504 4363,291 4564,291 4564,582 4533,582 4533,520 4324,520 4324,574 3833,573 3834,680 3839,680 3839,690 3786,690",
+"x": 3593,
+"y": 671,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-jardim-acesso-de-pedestres-17-414",
+"n": "Jardim — acesso de pedestres",
+"a": 17.41,
+"v": "externa",
+"p": "4909,587 4838,587 4838,390 4909,390",
+"x": 4874,
+"y": 489,
+"svc": [
+"ext_grama",
+"limpeza"
+]
+},
+{
+"id": "externa-jardim-central-284-286",
+"n": "Jardim central",
+"a": 284.29,
+"v": "externa",
+"p": "3621,1057 3621,574 3786,574 3786,1057",
+"x": 3704,
+"y": 810,
+"svc": [
+"ext_grama",
+"limpeza"
+]
+},
+{
+"id": "externa-jardim-frente-sul-78-811",
+"n": "Jardim — frente sul",
+"a": 78.81,
+"v": "externa",
+"p": "4389,1707 4389,1586 4909,1586 4909,1707",
+"x": 4649,
+"y": 1644,
+"svc": [
+"ext_grama",
+"limpeza"
+]
+},
+{
+"id": "externa-jardim-frente-229-295",
+"n": "Jardim — frente",
+"a": 229.29,
+"v": "externa",
+"p": "4855,1149 4360,1149 4359,965 4529,965 4529,680 4855,680",
+"x": 4692,
+"y": 823,
+"svc": [
+"ext_grama",
+"limpeza"
+]
+},
+{
+"id": "externa-fulget-praca-das-bandeiras-102-246",
+"n": "Fulget — praça das bandeiras",
+"a": 102.25,
+"v": "externa",
+"p": "4564,584 4564,291 4838,291 4838,584",
+"x": 4701,
+"y": 423,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-fulget-passagem-sul-21-971",
+"n": "Fulget — passagem sul",
+"a": 21.97,
+"v": "externa",
+"p": "3457,1707 3457,1555 3573,1555 3573,1633 3564,1633 3564,1707",
+"x": 3515,
+"y": 1626,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-intertravado-acesso-casa-02-2-224",
+"n": "Intertravado — acesso Casa 02",
+"a": 2.22,
+"v": "externa",
+"p": "3617,1407 3615,1392 3580,1392 3579,1406 3579,1360 3617,1360",
+"x": 3599,
+"y": 1377,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-cobograma-passagem-da-casa-02-19-375",
+"n": "Cobograma — passagem da Casa 02",
+"a": 19.38,
+"v": "externa",
+"p": "3339,1370 3339,1016 3373,1016 3373,1097 3348,1098 3348,1126 3373,1127 3373,1370",
+"x": 3356,
+"y": 1248,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-intertravado-acesso-casa-03-9-556",
+"n": "Intertravado — acesso Casa 03",
+"a": 9.56,
+"v": "externa",
+"p": "3228,1016 3228,966 3260,967 3263,959 3335,959 3336,989 3373,989 3373,1016",
+"x": 3282,
+"y": 986,
+"svc": [
+"ext_piso",
+"ext_caixas",
+"limpeza"
+]
+},
+{
+"id": "externa-bandeiras-mastro-8-96",
+"n": "Bandeiras (mastro)",
+"a": 8.96,
+"v": "externa",
+"p": "4909,390 4838,390 4838,291 4909,291",
+"x": 4874,
+"y": 341,
+"svc": [
+"ext_mastro",
+"ext_piso"
+]
+},
+{
+"id": "externa-rampa-existente-31-3",
+"n": "Rampa existente",
+"a": 31.3,
+"v": "externa",
+"p": "4909,1149 4855,1149 4855,680 4909,680",
+"x": 4882,
+"y": 913,
+"svc": [
+"ext_piso",
+"limpeza"
+]
+},
+{
+"id": "externa-estacionamento-de-motos",
+"n": "Estacionamento de motos",
+"a": 0,
+"v": "externa",
+"x": 4431,
+"y": 366,
+"svc": [
+"ext_piso",
+"limpeza"
+]
+},
+{
+"id": "externa-portoes-de-acesso-de-viaturas",
+"n": "Portões de acesso de viaturas",
+"a": 0,
+"v": "externa",
+"x": 4147,
+"y": 236,
+"svc": [
+"ext_portao"
+]
+},
+{
+"id": "externa-portoes-de-pedestres-e-automoveis",
+"n": "Portões de pedestres e automóveis",
+"a": 0,
+"v": "externa",
+"x": 4924,
+"y": 1035,
+"svc": [
+"ext_portao"
+]
+},
+{
+"id": "externa-muros-e-fachadas-externas-textura-e-chapins",
+"n": "Muros e fachadas externas (textura e chapins)",
+"a": 0,
+"v": "externa",
+"x": 3047,
+"y": 695,
+"svc": [
+"ext_textura",
+"ext_cobert"
+]
+},
+{
+"id": "externa-iluminacao-externa-e-quadros",
+"n": "Iluminação externa e quadros",
+"a": 0,
+"v": "externa",
+"x": 4657,
+"y": 1007,
+"svc": [
+"ext_ilum"
+]
+},
+{
+"id": "externa-caixas-enterradas-do-patio",
+"n": "Caixas enterradas do pátio",
+"a": 0,
+"v": "externa",
+"x": 4657,
+"y": 1461,
+"svc": [
+"ext_caixas"
+]
+},
+{
+"id": "externa-casa-de-bombas-e-reservatorio-inferior",
+"n": "Casa de bombas e reservatório inferior",
+"a": 0,
+"v": "externa",
+"x": 3178,
+"y": 1330,
+"svc": [
+"ext_caixas",
+"ext_ilum"
+]
+},
+{
+"id": "externa-garagem-cobertura-metalica",
+"n": "Garagem — cobertura metálica",
+"a": 0,
+"v": "externa",
+"x": 4091,
+"y": 395,
+"svc": [
+"ext_cobert"
+]
 }
 ],
 "orcamento": {
-"fonte": "Proposta de preço nº 28 — Revisão Nunes 1 — data-base SINAPI 08/2025 e SICRO3 07/2025",
+"fonte": "Proposta de preço nº 28 — Revisão Nunes 1 — data-base SINAPI 08/2025 e SICRO3 07/2025 (quantidades conferidas com a planilha de licitação em 09/12/2026)",
 "cliente": "CEHAB",
 "obraNome": "Reforma e ampliação do Grupamento de Bombeiros Marítimo (GBMAR) — Jaboatão dos Guararapes/PE",
 "locais": [
@@ -1480,7 +2253,7 @@ window.OBRA={
 "s": 14,
 "sn": "Ar-condicionado, exaustão e grelhas",
 "n": "Grelhas e difusores",
-"q": 9.0,
+"q": 16,
 "u": "un",
 "app": "clima"
 },
@@ -1930,7 +2703,7 @@ window.OBRA={
 "s": 14,
 "sn": "Ar-condicionado, exaustão e grelhas",
 "n": "Grelhas e difusores",
-"q": 3.0,
+"q": 4,
 "u": "un",
 "app": "clima"
 },
@@ -2484,7 +3257,9 @@ window.OBRA={
 {
 "id": "areaexterna",
 "n": "Área Externa",
-"views": [],
+"views": [
+"externa"
+],
 "linhas": [
 {
 "s": 3,
@@ -2508,7 +3283,7 @@ window.OBRA={
 "n": "Textura",
 "q": 1225.56,
 "u": "m²",
-"app": null
+"app": "ext_textura"
 },
 {
 "s": 6,
@@ -2532,7 +3307,7 @@ window.OBRA={
 "n": "Podotátil",
 "q": 33.5,
 "u": "m",
-"app": null
+"app": "ext_piso"
 },
 {
 "s": 7,
@@ -2540,7 +3315,7 @@ window.OBRA={
 "n": "Rampa",
 "q": 59.96,
 "u": "m",
-"app": null
+"app": "ext_piso"
 },
 {
 "s": 7,
@@ -2548,7 +3323,7 @@ window.OBRA={
 "n": "Pisograma",
 "q": 829.61,
 "u": "m²",
-"app": null
+"app": "ext_piso"
 },
 {
 "s": 7,
@@ -2556,7 +3331,7 @@ window.OBRA={
 "n": "Intertravado",
 "q": 40.98,
 "u": "m²",
-"app": null
+"app": "ext_piso"
 },
 {
 "s": 7,
@@ -2564,7 +3339,7 @@ window.OBRA={
 "n": "Meio-fio",
 "q": 199.71,
 "u": "m",
-"app": null
+"app": "ext_piso"
 },
 {
 "s": 8,
@@ -2580,7 +3355,7 @@ window.OBRA={
 "n": "Portões",
 "q": 75.69,
 "u": "m²",
-"app": null
+"app": "ext_portao"
 },
 {
 "s": 10,
@@ -2588,7 +3363,7 @@ window.OBRA={
 "n": "Tomadas",
 "q": 3.0,
 "u": "un",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 10,
@@ -2596,7 +3371,7 @@ window.OBRA={
 "n": "Saídas de fio",
 "q": 6.0,
 "u": "un",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 10,
@@ -2604,7 +3379,7 @@ window.OBRA={
 "n": "Luminárias",
 "q": 72.0,
 "u": "un",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 10,
@@ -2612,7 +3387,7 @@ window.OBRA={
 "n": "Refletores",
 "q": 10.0,
 "u": "un",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 10,
@@ -2620,7 +3395,7 @@ window.OBRA={
 "n": "Interruptores",
 "q": 3.0,
 "u": "un",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 10,
@@ -2628,7 +3403,7 @@ window.OBRA={
 "n": "Relés fotoelétricos",
 "q": 6.0,
 "u": "un",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 10,
@@ -2636,7 +3411,7 @@ window.OBRA={
 "n": "Postes",
 "q": 22.0,
 "u": "un",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 11,
@@ -2644,7 +3419,7 @@ window.OBRA={
 "n": "Eletroduto aparente",
 "q": 42.4,
 "u": "m",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 12,
@@ -2652,7 +3427,7 @@ window.OBRA={
 "n": "Quadros",
 "q": 3.0,
 "u": "un",
-"app": null
+"app": "ext_ilum"
 },
 {
 "s": 13,
@@ -2716,7 +3491,7 @@ window.OBRA={
 "n": "Caixas",
 "q": 83.0,
 "u": "un",
-"app": null
+"app": "ext_caixas"
 },
 {
 "s": 18,
@@ -2724,7 +3499,7 @@ window.OBRA={
 "n": "Chaves de boia",
 "q": 1.0,
 "u": "un",
-"app": null
+"app": "ext_caixas"
 },
 {
 "s": 19,
@@ -2732,7 +3507,7 @@ window.OBRA={
 "n": "Telha termoacústica",
 "q": 159.08,
 "u": "m²",
-"app": null
+"app": "ext_cobert"
 },
 {
 "s": 19,
@@ -2740,7 +3515,7 @@ window.OBRA={
 "n": "Chapins",
 "q": 204.4,
 "u": "m",
-"app": null
+"app": "ext_cobert"
 },
 {
 "s": 20,
@@ -2748,7 +3523,7 @@ window.OBRA={
 "n": "Grama",
 "q": 1700.01,
 "u": "m²",
-"app": null
+"app": "ext_grama"
 },
 {
 "s": 20,
@@ -2756,7 +3531,7 @@ window.OBRA={
 "n": "Ipês",
 "q": 2.0,
 "u": "un",
-"app": null
+"app": "ext_grama"
 },
 {
 "s": 21,
@@ -2764,7 +3539,7 @@ window.OBRA={
 "n": "Mastro",
 "q": 1.0,
 "u": "un",
-"app": null
+"app": "ext_mastro"
 },
 {
 "s": 22,
@@ -2772,7 +3547,7 @@ window.OBRA={
 "n": "Limpeza",
 "q": 289.78,
 "u": "m²",
-"app": null
+"app": "limpeza"
 }
 ]
 }

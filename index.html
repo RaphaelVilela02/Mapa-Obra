@@ -248,6 +248,12 @@ h3{font-size:13px;color:var(--mute);margin:16px 18px 8px;font-weight:600}
 .rdraft{background:#fff3cd;color:#7a4b00;font-weight:700;text-align:center;padding:4px;border:1px dashed #e0a800;margin-bottom:6px;font-size:11px}
 .rt.med td.n{text-align:right;white-space:nowrap}
 #lbcap a{color:#9cc3ff}
+.mtot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}.mtot div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fafbfc}.mtot span{display:block;font-size:11px;color:var(--mute)}.mtot b{font-size:14px;color:#1F3864}.mtot .b{background:#eaf3ea;border-color:#b7d9b9}
+.medt tr.sg td{background:#f3f5f9;color:#41506b;font-weight:600;font-size:12px}
+.cronh{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:12px;align-items:end;margin-bottom:8px}.cronh label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+@media(max-width:700px){.cronh{grid-template-columns:1fr}}
+#cronFig{height:240px}#cronFig svg{width:100%;height:100%}
+.cront{width:100%;border-collapse:collapse;font-size:13px}.cront th{text-align:left;font-size:12px;color:var(--mute);padding:6px;border-bottom:1px solid var(--line)}.cront td{padding:6px;border-bottom:1px solid #eef0f3}.cront td.n{text-align:right;white-space:nowrap}.cront small{color:var(--mute)}.cront td.neg{color:var(--nc);font-weight:700}.cront td.pos{color:var(--c);font-weight:700}
 /* editor de foto */
 .ed{position:fixed;inset:0;background:#0b0b0b;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}.ed[hidden]{display:none}
 .edtop,.edbot{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}
@@ -516,11 +522,11 @@ body.app .nxt{display:block;margin:4px 10px 0;text-align:right}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612091103"></script>
+<script src="config.js?v=202612091517"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612091103"></script>
-<script src="app.js?v=202612091103"></script>
+<script src="obras.js?v=202612091517"></script>
+<script src="app.js?v=202612091517"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612091103"></script>
+<script type="module" src="vista3d.js?v=202612091517"></script>
 </body>
 </html>
