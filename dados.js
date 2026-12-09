@@ -1175,5 +1175,1607 @@ window.OBRA={
 "x": 1476,
 "y": 808
 }
+],
+"orcamento": {
+"fonte": "Proposta de preço nº 28 — Revisão Nunes 1 — data-base SINAPI 08/2025 e SICRO3 07/2025",
+"cliente": "CEHAB",
+"obraNome": "Reforma e ampliação do Grupamento de Bombeiros Marítimo (GBMAR) — Jaboatão dos Guararapes/PE",
+"locais": [
+{
+"id": "casa01",
+"n": "Casa 01",
+"views": [
+"casa01"
+],
+"linhas": [
+{
+"s": 1,
+"sn": "Forro de gesso (drywall) e forro mineral",
+"n": "Forro drywall",
+"q": 246.97,
+"u": "m²",
+"app": "forro"
+},
+{
+"s": 1,
+"sn": "Forro de gesso (drywall) e forro mineral",
+"n": "Forro mineral",
+"q": 67.86,
+"u": "m²",
+"app": "forro"
+},
+{
+"s": 2,
+"sn": "Divisórias de granito, drywall e vidro",
+"n": "Divisória de granito",
+"q": 25.67,
+"u": "m²",
+"app": null
+},
+{
+"s": 2,
+"sn": "Divisórias de granito, drywall e vidro",
+"n": "Drywall",
+"q": 50.79,
+"u": "m²",
+"app": null
+},
+{
+"s": 3,
+"sn": "Revestimento cerâmico de parede e pastilha de fachada",
+"n": "Cerâmica de parede",
+"q": 176.23,
+"u": "m²",
+"app": "revest"
+},
+{
+"s": 3,
+"sn": "Revestimento cerâmico de parede e pastilha de fachada",
+"n": "Pastilha de fachada",
+"q": 470.26,
+"u": "m²",
+"app": null
+},
+{
+"s": 4,
+"sn": "Brises metálicos",
+"n": "Brise",
+"q": 98.67,
+"u": "m²",
+"app": null
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Paredes",
+"q": 757.86,
+"u": "m²",
+"app": "pint"
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Textura",
+"q": 185.78,
+"u": "m²",
+"app": null
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Tetos",
+"q": 333.4,
+"u": "m²",
+"app": "pint"
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Esmalte em metal",
+"q": 230.93,
+"u": "m²",
+"app": null
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Esmalte em madeira",
+"q": 62.58,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 6,
+"sn": "Piso cerâmico, granilite e soleiras",
+"n": "Piso cerâmico",
+"q": 506.5,
+"u": "m²",
+"app": "piso"
+},
+{
+"s": 6,
+"sn": "Piso cerâmico, granilite e soleiras",
+"n": "Granilite",
+"q": 62.75,
+"u": "m²",
+"app": "piso"
+},
+{
+"s": 6,
+"sn": "Piso cerâmico, granilite e soleiras",
+"n": "Soleiras",
+"q": 3.38,
+"u": "m²",
+"app": "piso"
+},
+{
+"s": 7,
+"sn": "Piso externo intertravado",
+"n": "Intertravado",
+"q": 119.08,
+"u": "m²",
+"app": null
+},
+{
+"s": 8,
+"sn": "Janelas e vidros",
+"n": "Janelas",
+"q": 33.38,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 8,
+"sn": "Janelas e vidros",
+"n": "Vidros fumê",
+"q": 13.35,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Portas",
+"q": 22.0,
+"u": "un",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Fechaduras",
+"q": 18.0,
+"u": "un",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Portas veneziana",
+"q": 8.64,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Tomadas",
+"q": 83.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Interruptores",
+"q": 33.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Saídas de fio",
+"q": 12.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Luminárias",
+"q": 63.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 11,
+"sn": "Eletrodutos e eletrocalhas aparentes",
+"n": "Eletroduto aparente",
+"q": 68.31,
+"u": "m",
+"app": "elet"
+},
+{
+"s": 11,
+"sn": "Eletrodutos e eletrocalhas aparentes",
+"n": "Eletrocalha",
+"q": 67.31,
+"u": "m",
+"app": "elet"
+},
+{
+"s": 12,
+"sn": "Quadros elétricos",
+"n": "Quadros",
+"q": 2.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 13,
+"sn": "Pontos de rede e câmeras",
+"n": "Pontos de rede",
+"q": 12.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 13,
+"sn": "Pontos de rede e câmeras",
+"n": "Câmeras",
+"q": 13.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Caixas de dreno",
+"q": 9.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Splits",
+"q": 12.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Insufladores",
+"q": 5.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Exaustores",
+"q": 4.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Caixas de ventilação",
+"q": 3.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Venezianas",
+"q": 1.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Grelhas e difusores",
+"q": 9.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Vasos",
+"q": 9.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Cubas",
+"q": 10.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Barras de apoio",
+"q": 4.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Bancadas",
+"q": 7.11,
+"u": "m²",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Dispensers",
+"q": 13.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Mictórios",
+"q": 4.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Chuveiros",
+"q": 9.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Torneiras",
+"q": 11.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Placas",
+"q": 22.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Blocos de emergência",
+"q": 20.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Extintores",
+"q": 3.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Sinalizadores",
+"q": 2.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Acionadores",
+"q": 2.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Abrigos de hidrante",
+"q": 2.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Válvulas de hidrante",
+"q": 3.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 18,
+"sn": "Tampas de caixas no piso",
+"n": "Chaves de boia",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 18,
+"sn": "Tampas de caixas no piso",
+"n": "Caixas",
+"q": 2.0,
+"u": "un",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Cumeeira",
+"q": 34.93,
+"u": "m",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Telha de fibrocimento",
+"q": 480.95,
+"u": "m²",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Rufos",
+"q": 99.1,
+"u": "m",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Telha termoacústica",
+"q": 27.3,
+"u": "m²",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Chapins",
+"q": 165.59,
+"u": "m",
+"app": null
+},
+{
+"s": 22,
+"sn": "Limpeza final e entrega",
+"n": "Limpeza",
+"q": 610.53,
+"u": "m²",
+"app": "limpeza"
+}
 ]
+},
+{
+"id": "casa02",
+"n": "Casa 02",
+"views": [
+"casa02t",
+"casa02p1"
+],
+"linhas": [
+{
+"s": 1,
+"sn": "Forro de gesso (drywall) e forro mineral",
+"n": "Forro drywall",
+"q": 213.18,
+"u": "m²",
+"app": "forro"
+},
+{
+"s": 2,
+"sn": "Divisórias de granito, drywall e vidro",
+"n": "Divisória de granito",
+"q": 11.32,
+"u": "m²",
+"app": null
+},
+{
+"s": 3,
+"sn": "Revestimento cerâmico de parede e pastilha de fachada",
+"n": "Cerâmica de parede",
+"q": 172.8,
+"u": "m²",
+"app": "revest"
+},
+{
+"s": 3,
+"sn": "Revestimento cerâmico de parede e pastilha de fachada",
+"n": "Pastilha de fachada",
+"q": 508.26,
+"u": "m²",
+"app": null
+},
+{
+"s": 4,
+"sn": "Brises metálicos",
+"n": "Brise",
+"q": 116.58,
+"u": "m²",
+"app": null
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Paredes",
+"q": 614.02,
+"u": "m²",
+"app": "pint"
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Textura",
+"q": 22.23,
+"u": "m²",
+"app": null
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Tetos",
+"q": 219.34,
+"u": "m²",
+"app": "pint"
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Esmalte em metal",
+"q": 329.26,
+"u": "m²",
+"app": null
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Esmalte em madeira",
+"q": 50.82,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 6,
+"sn": "Piso cerâmico, granilite e soleiras",
+"n": "Piso cerâmico",
+"q": 283.25,
+"u": "m²",
+"app": "piso"
+},
+{
+"s": 6,
+"sn": "Piso cerâmico, granilite e soleiras",
+"n": "Granilite",
+"q": 31.23,
+"u": "m²",
+"app": "piso"
+},
+{
+"s": 6,
+"sn": "Piso cerâmico, granilite e soleiras",
+"n": "Soleiras",
+"q": 2.4,
+"u": "m²",
+"app": "piso"
+},
+{
+"s": 7,
+"sn": "Piso externo intertravado",
+"n": "Intertravado",
+"q": 14.42,
+"u": "m²",
+"app": null
+},
+{
+"s": 8,
+"sn": "Janelas e vidros",
+"n": "Janelas",
+"q": 46.87,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 8,
+"sn": "Janelas e vidros",
+"n": "Vidros fumê",
+"q": 3.77,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Portas",
+"q": 18.0,
+"u": "un",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Fechaduras",
+"q": 15.0,
+"u": "un",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Portas veneziana",
+"q": 6.48,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Tomadas",
+"q": 80.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Interruptores",
+"q": 23.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Saídas de fio",
+"q": 8.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Luminárias",
+"q": 45.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 11,
+"sn": "Eletrodutos e eletrocalhas aparentes",
+"n": "Eletroduto aparente",
+"q": 64.74,
+"u": "m",
+"app": "elet"
+},
+{
+"s": 11,
+"sn": "Eletrodutos e eletrocalhas aparentes",
+"n": "Eletrocalha",
+"q": 75.54,
+"u": "m",
+"app": "elet"
+},
+{
+"s": 12,
+"sn": "Quadros elétricos",
+"n": "Quadros",
+"q": 3.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 13,
+"sn": "Pontos de rede e câmeras",
+"n": "Pontos de rede",
+"q": 9.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 13,
+"sn": "Pontos de rede e câmeras",
+"n": "Câmeras",
+"q": 4.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Caixas de dreno",
+"q": 8.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Splits",
+"q": 8.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Exaustores",
+"q": 2.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Grelhas e difusores",
+"q": 3.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Insufladores",
+"q": 9.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Caixas de ventilação",
+"q": 1.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Vasos",
+"q": 5.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Cubas",
+"q": 6.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Barras de apoio",
+"q": 11.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Torneiras",
+"q": 8.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Bancadas",
+"q": 13.32,
+"u": "m²",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Chuveiros",
+"q": 4.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Mictórios",
+"q": 1.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Lavatórios",
+"q": 2.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Tanques",
+"q": 2.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 16,
+"sn": "Plataforma de acessibilidade",
+"n": "Plataforma",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Placas",
+"q": 19.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Blocos de emergência",
+"q": 14.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Extintores",
+"q": 5.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Sinalizadores",
+"q": 2.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Acionadores",
+"q": 2.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Abrigos de hidrante",
+"q": 2.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Válvulas de hidrante",
+"q": 2.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 18,
+"sn": "Tampas de caixas no piso",
+"n": "Chaves de boia",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Cumeeira",
+"q": 19.9,
+"u": "m",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Telha de fibrocimento",
+"q": 123.3,
+"u": "m²",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Rufos",
+"q": 36.27,
+"u": "m",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Telha termoacústica",
+"q": 38.6,
+"u": "m²",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Chapins",
+"q": 79.29,
+"u": "m",
+"app": null
+},
+{
+"s": 22,
+"sn": "Limpeza final e entrega",
+"n": "Limpeza",
+"q": 337.29,
+"u": "m²",
+"app": "limpeza"
+}
+]
+},
+{
+"id": "casa03",
+"n": "Casa 03",
+"views": [
+"casa03"
+],
+"linhas": [
+{
+"s": 2,
+"sn": "Divisórias de granito, drywall e vidro",
+"n": "Drywall",
+"q": 3.77,
+"u": "m²",
+"app": null
+},
+{
+"s": 2,
+"sn": "Divisórias de granito, drywall e vidro",
+"n": "Divisória de vidro",
+"q": 11.61,
+"u": "m²",
+"app": null
+},
+{
+"s": 3,
+"sn": "Revestimento cerâmico de parede e pastilha de fachada",
+"n": "Cerâmica de parede",
+"q": 34.9,
+"u": "m²",
+"app": "revest"
+},
+{
+"s": 3,
+"sn": "Revestimento cerâmico de parede e pastilha de fachada",
+"n": "Pastilha de fachada",
+"q": 97.63,
+"u": "m²",
+"app": null
+},
+{
+"s": 4,
+"sn": "Brises metálicos",
+"n": "Brise",
+"q": 14.58,
+"u": "m²",
+"app": null
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Paredes",
+"q": 85.3,
+"u": "m²",
+"app": "pint"
+},
+{
+"s": 5,
+"sn": "Pintura",
+"n": "Esmalte em madeira",
+"q": 16.8,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 6,
+"sn": "Piso cerâmico, granilite e soleiras",
+"n": "Piso cerâmico",
+"q": 56.37,
+"u": "m²",
+"app": "piso"
+},
+{
+"s": 6,
+"sn": "Piso cerâmico, granilite e soleiras",
+"n": "Soleiras",
+"q": 0.51,
+"u": "m²",
+"app": "piso"
+},
+{
+"s": 8,
+"sn": "Janelas e vidros",
+"n": "Janelas",
+"q": 8.23,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Portas",
+"q": 5.0,
+"u": "un",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Fechaduras",
+"q": 5.0,
+"u": "un",
+"app": "esq"
+},
+{
+"s": 9,
+"sn": "Portas e fechaduras",
+"n": "Portas veneziana",
+"q": 1.79,
+"u": "m²",
+"app": "esq"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Tomadas",
+"q": 12.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Luminárias",
+"q": 11.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 10,
+"sn": "Tomadas, interruptores e luminárias",
+"n": "Interruptores",
+"q": 8.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 11,
+"sn": "Eletrodutos e eletrocalhas aparentes",
+"n": "Eletroduto aparente",
+"q": 37.33,
+"u": "m",
+"app": "elet"
+},
+{
+"s": 12,
+"sn": "Quadros elétricos",
+"n": "Quadros",
+"q": 1.0,
+"u": "un",
+"app": "elet"
+},
+{
+"s": 13,
+"sn": "Pontos de rede e câmeras",
+"n": "Pontos de rede",
+"q": 1.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 13,
+"sn": "Pontos de rede e câmeras",
+"n": "Câmeras",
+"q": 1.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Caixas de dreno",
+"q": 2.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Splits",
+"q": 2.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 14,
+"sn": "Ar-condicionado, exaustão e grelhas",
+"n": "Insufladores",
+"q": 2.0,
+"u": "un",
+"app": "clima"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Vasos",
+"q": 1.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Cubas",
+"q": 3.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Torneiras",
+"q": 4.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Bancadas",
+"q": 3.23,
+"u": "m²",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Chuveiros",
+"q": 1.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Dispensers",
+"q": 3.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 15,
+"sn": "Louças, metais, bancadas e acessórios",
+"n": "Tanques",
+"q": 1.0,
+"u": "un",
+"app": "loucas"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Placas",
+"q": 4.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Blocos de emergência",
+"q": 1.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Extintores",
+"q": 1.0,
+"u": "un",
+"app": "incendio"
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Demarcação",
+"q": 1.0,
+"u": "m²",
+"app": "incendio"
+},
+{
+"s": 18,
+"sn": "Tampas de caixas no piso",
+"n": "Chaves de boia",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 18,
+"sn": "Tampas de caixas no piso",
+"n": "Caixa d'água",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Cumeeira",
+"q": 9.86,
+"u": "m",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Telha de fibrocimento",
+"q": 53.69,
+"u": "m²",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Rufos",
+"q": 15.38,
+"u": "m",
+"app": null
+},
+{
+"s": 19,
+"sn": "Telhado, rufos e chapins",
+"n": "Chapins",
+"q": 36.1,
+"u": "m",
+"app": null
+},
+{
+"s": 22,
+"sn": "Limpeza final e entrega",
+"n": "Limpeza",
+"q": 60.46,
+"u": "m²",
+"app": "limpeza"
+}
+]
+},
+{
+"id": "areaexterna",
+"n": "Área Externa",
+"views": [],
+"linhas": [
+{
+"s": 3,
+"sn": "Revestimento cerâmico de parede e pastilha de fachada",
+"n": "Pastilha de fachada",
+"q": 20.1,
+"u": "m²",
+"app": null
+},
+{
+"s": 4,
+"sn": "Brises metálicos",
+"n": "Brise",
+"q": 14.03,
+"u": "m²",
+"app": null
+},
+{
+"s": 5,
+"sn": "Textura de muros e fachadas",
+"n": "Textura",
+"q": 1225.56,
+"u": "m²",
+"app": null
+},
+{
+"s": 6,
+"sn": "Piso cerâmico e granilite",
+"n": "Piso cerâmico",
+"q": 19.07,
+"u": "m²",
+"app": null
+},
+{
+"s": 6,
+"sn": "Piso cerâmico e granilite",
+"n": "Granilite",
+"q": 251.12,
+"u": "m²",
+"app": null
+},
+{
+"s": 7,
+"sn": "Piso intertravado, pisograma, rampa e meio-fio",
+"n": "Podotátil",
+"q": 33.5,
+"u": "m",
+"app": null
+},
+{
+"s": 7,
+"sn": "Piso intertravado, pisograma, rampa e meio-fio",
+"n": "Rampa",
+"q": 59.96,
+"u": "m",
+"app": null
+},
+{
+"s": 7,
+"sn": "Piso intertravado, pisograma, rampa e meio-fio",
+"n": "Pisograma",
+"q": 829.61,
+"u": "m²",
+"app": null
+},
+{
+"s": 7,
+"sn": "Piso intertravado, pisograma, rampa e meio-fio",
+"n": "Intertravado",
+"q": 40.98,
+"u": "m²",
+"app": null
+},
+{
+"s": 7,
+"sn": "Piso intertravado, pisograma, rampa e meio-fio",
+"n": "Meio-fio",
+"q": 199.71,
+"u": "m",
+"app": null
+},
+{
+"s": 8,
+"sn": "Venezianas",
+"n": "Venezianas",
+"q": 3.28,
+"u": "m²",
+"app": null
+},
+{
+"s": 9,
+"sn": "Portões",
+"n": "Portões",
+"q": 75.69,
+"u": "m²",
+"app": null
+},
+{
+"s": 10,
+"sn": "Iluminação externa e tomadas",
+"n": "Tomadas",
+"q": 3.0,
+"u": "un",
+"app": null
+},
+{
+"s": 10,
+"sn": "Iluminação externa e tomadas",
+"n": "Saídas de fio",
+"q": 6.0,
+"u": "un",
+"app": null
+},
+{
+"s": 10,
+"sn": "Iluminação externa e tomadas",
+"n": "Luminárias",
+"q": 72.0,
+"u": "un",
+"app": null
+},
+{
+"s": 10,
+"sn": "Iluminação externa e tomadas",
+"n": "Refletores",
+"q": 10.0,
+"u": "un",
+"app": null
+},
+{
+"s": 10,
+"sn": "Iluminação externa e tomadas",
+"n": "Interruptores",
+"q": 3.0,
+"u": "un",
+"app": null
+},
+{
+"s": 10,
+"sn": "Iluminação externa e tomadas",
+"n": "Relés fotoelétricos",
+"q": 6.0,
+"u": "un",
+"app": null
+},
+{
+"s": 10,
+"sn": "Iluminação externa e tomadas",
+"n": "Postes",
+"q": 22.0,
+"u": "un",
+"app": null
+},
+{
+"s": 11,
+"sn": "Eletrodutos e eletrocalhas aparentes",
+"n": "Eletroduto aparente",
+"q": 42.4,
+"u": "m",
+"app": null
+},
+{
+"s": 12,
+"sn": "Quadros elétricos e quadro de bombas",
+"n": "Quadros",
+"q": 3.0,
+"u": "un",
+"app": null
+},
+{
+"s": 13,
+"sn": "Certificação da rede",
+"n": "Pontos certificados",
+"q": 64.0,
+"u": "un",
+"app": null
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Placas",
+"q": 9.0,
+"u": "un",
+"app": null
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Blocos de emergência",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Extintores",
+"q": 3.0,
+"u": "un",
+"app": null
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Sinalizadores",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Acionadores",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 17,
+"sn": "Sinalização e equipamentos de incêndio",
+"n": "Demarcação",
+"q": 2.0,
+"u": "m²",
+"app": null
+},
+{
+"s": 18,
+"sn": "Tampas de caixas no piso",
+"n": "Caixas",
+"q": 83.0,
+"u": "un",
+"app": null
+},
+{
+"s": 18,
+"sn": "Tampas de caixas no piso",
+"n": "Chaves de boia",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 19,
+"sn": "Cobertura metálica e chapins",
+"n": "Telha termoacústica",
+"q": 159.08,
+"u": "m²",
+"app": null
+},
+{
+"s": 19,
+"sn": "Cobertura metálica e chapins",
+"n": "Chapins",
+"q": 204.4,
+"u": "m",
+"app": null
+},
+{
+"s": 20,
+"sn": "Grama e paisagismo",
+"n": "Grama",
+"q": 1700.01,
+"u": "m²",
+"app": null
+},
+{
+"s": 20,
+"sn": "Grama e paisagismo",
+"n": "Ipês",
+"q": 2.0,
+"u": "un",
+"app": null
+},
+{
+"s": 21,
+"sn": "Mastro da entrada",
+"n": "Mastro",
+"q": 1.0,
+"u": "un",
+"app": null
+},
+{
+"s": 22,
+"sn": "Limpeza final e entrega",
+"n": "Limpeza",
+"q": 289.78,
+"u": "m²",
+"app": null
+}
+]
+}
+]
+}
 };
