@@ -538,6 +538,12 @@ h2.late{color:var(--nc)}h2.soon{color:#a86f00}
 .aef{display:grid;gap:8px;align-content:start;overflow:auto}.aef label{display:grid;gap:3px;font-size:13.5px}.aef h3{margin:0;font-size:16px}.aesv{border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;gap:3px;font-size:13px;max-height:38vh;overflow:auto}
 .aesv label{flex:none;align-items:flex-start!important;line-height:1.3}
 @media(max-width:800px){.aewrap{grid-template-columns:1fr;grid-template-rows:60vh auto}}
+
+/* setores em linha (redes) e rótulos */
+#map .ln{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.95;pointer-events:none}#map .ln.ini{stroke:#7d8fa8!important;stroke-opacity:.85}
+#map .ln.sel{stroke-opacity:1;filter:drop-shadow(0 0 2px #0f1d33)}#map .ln.dim{stroke-opacity:.2}
+#map .lnh{fill:none;stroke:transparent;cursor:pointer;stroke-linecap:round;stroke-linejoin:round}#map .lnh:hover+.ln{stroke-opacity:1;filter:drop-shadow(0 0 2px #1d4f91)}
+#map .slab{fill:#0f1d33;font-weight:700;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:.35em;stroke-linejoin:round;pointer-events:none;font-family:Archivo,system-ui,sans-serif}#map .slab.on{fill:#1d4f91}
 </style>
 </head>
 <body>
@@ -606,11 +612,11 @@ h2.late{color:var(--nc)}h2.soon{color:#a86f00}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612111038"></script>
+<script src="config.js?v=202612111104"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612111038"></script>
-<script src="app.js?v=202612111038"></script>
+<script src="obras.js?v=202612111104"></script>
+<script src="app.js?v=202612111104"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612111038"></script>
+<script type="module" src="vista3d.js?v=202612111104"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Dados da obra de Itaquitinga (PRSLOT3): plantas geradas dos PDFs do kit licitante, ambientes/frentes de serviço e checklists de infraestrutura.
+// Dados da obra de Itaquitinga (PRSLOT3): plantas limpas geradas das camadas dos PDFs do kit licitante, frentes de serviço (áreas, redes em linha e muralhas) e checklists de infraestrutura.
 // Nunca altere o "id" de setor, serviço ou item já usado: as liberações gravadas no banco apontam para eles.
 window.OBRA={
 "id": "itq",
@@ -7,7 +7,7 @@ window.OBRA={
 "etiquetas": [
 "Infraestrutura e saneamento",
 "Contenção da voçoroca",
-"ETE · Rede de água · Esgoto",
+"ETE · Água · Esgoto",
 "SEPE · SEAP"
 ],
 "subtitulo": "Mapa de liberação dos serviços — kit licitante PRSLOT3 (ITQ)",
@@ -16,7 +16,41 @@ window.OBRA={
 -35.1
 ],
 "empreiteira": "",
+"rotulos": true,
 "plantas": [
+{
+"id": "itq-norte",
+"n": "Implantação norte — PIT-03, PIT-04, PIT-05 e ETE",
+"b": [
+0,
+0,
+1860,
+860
+],
+"img": "itq-norte.webp",
+"links": [
+{
+"n": "Área da ETE",
+"to": "itq-ete",
+"p": "120,125 225,125 225,395 120,395",
+"c": [
+172,
+78
+]
+}
+]
+},
+{
+"id": "itq-sul",
+"n": "Implantação sul — PIT-01, PIT-02, ADM geral e casa de bombas",
+"b": [
+0,
+0,
+1200,
+965
+],
+"img": "itq-sul.webp"
+},
 {
 "id": "itq-voc",
 "n": "Contenção da voçoroca",
@@ -26,52 +60,7 @@ window.OBRA={
 1060,
 895
 ],
-"img": "itq-voc.webp",
-"opaco": true
-},
-{
-"id": "itq-agua-a",
-"n": "Rede de água — Parte A (PIT-01, PIT-02 e casa de bombas)",
-"b": [
-0,
-0,
-1070,
-1270
-],
-"img": "itq-agua-a.webp"
-},
-{
-"id": "itq-agua-b",
-"n": "Rede de água — Parte B (PIT-03, PIT-04 e PIT-05)",
-"b": [
-0,
-0,
-1800,
-660
-],
-"img": "itq-agua-b.webp"
-},
-{
-"id": "itq-esg-a",
-"n": "Rede de esgoto — PIT-03, PIT-04, PIT-05 e área da ETE",
-"b": [
-0,
-0,
-1860,
-860
-],
-"img": "itq-esg-a.webp"
-},
-{
-"id": "itq-esg-b",
-"n": "Rede de esgoto — PIT-01, PIT-02 e ADM geral",
-"b": [
-0,
-0,
-1200,
-965
-],
-"img": "itq-esg-b.webp"
+"img": "itq-voc.webp"
 },
 {
 "id": "itq-dren",
@@ -86,7 +75,7 @@ window.OBRA={
 },
 {
 "id": "itq-ete",
-"n": "Área da ETE (muro, bases e bloco ADM)",
+"n": "Área da ETE",
 "b": [
 0,
 0,
@@ -101,7 +90,7 @@ window.OBRA={
 "p": "368,890 422,890 422,940 368,940",
 "c": [
 395.0,
-907.0
+885.0
 ]
 }
 ]
@@ -116,20 +105,9 @@ window.OBRA={
 345
 ],
 "img": "itq-adm.webp"
-},
-{
-"id": "itq-ele",
-"n": "Iluminação da muralha (elétrica externa)",
-"b": [
-0,
-0,
-2210,
-1200
-],
-"img": "itq-ele.webp"
 }
 ],
-"areasMolhadas": "WC|BWC|Lavabo|Vestiário|Cozinha|Copa",
+"areasMolhadas": "WC|BWC",
 "servicos": [
 {
 "id": "i_terra",
@@ -1484,189 +1462,297 @@ window.OBRA={
 ],
 "setores": [
 {
-"id": "itq-voc-talude-so-estacas-5-10-a-8-10",
-"n": "Talude SO — estacas 5+10 a 8+10",
-"v": "itq-voc",
-"p": "80,225 240,68 430,267 215,395",
-"x": 241.2,
-"y": 238.8,
+"id": "itq-norte-pit-03",
+"n": "PIT-03",
+"v": "itq-norte",
 "svc": [
-"i_terra",
-"i_prot",
-"i_dreno",
-"i_canal"
-]
+"i_banc",
+"i_painel",
+"limpeza"
+],
+"r": "PIT-03",
+"p": "272,220 706,220 706,600 272,600",
+"x": 489.0,
+"y": 410.0
 },
 {
-"id": "itq-voc-talude-so-estacas-3-00-a-5-10-solo-g",
-"n": "Talude SO — estacas 3+00 a 5+10 (solo grampeado)",
-"v": "itq-voc",
-"p": "215,395 430,267 525,435 325,585",
-"x": 373.8,
-"y": 420.5,
+"id": "itq-norte-pit-04",
+"n": "PIT-04",
+"v": "itq-norte",
 "svc": [
-"i_terra",
-"i_prot",
-"i_dreno",
-"i_canal",
-"i_grampo"
-]
+"i_banc",
+"i_painel",
+"limpeza"
+],
+"r": "PIT-04",
+"p": "858,218 1294,218 1294,600 858,600",
+"x": 1076.0,
+"y": 409.0
 },
 {
-"id": "itq-voc-talude-ne-estacas-5-10-a-8-10",
-"n": "Talude NE — estacas 5+10 a 8+10",
-"v": "itq-voc",
-"p": "240,68 500,35 600,160 430,267",
-"x": 442.5,
-"y": 132.5,
+"id": "itq-norte-pit-05",
+"n": "PIT-05",
+"v": "itq-norte",
 "svc": [
-"i_terra",
-"i_prot",
-"i_dreno",
-"i_canal"
-]
+"i_banc",
+"i_painel",
+"limpeza"
+],
+"r": "PIT-05",
+"p": "1445,216 1858,216 1858,600 1445,600",
+"x": 1651.5,
+"y": 408.0
 },
 {
-"id": "itq-voc-talude-ne-estacas-3-00-a-5-10-solo-g",
-"n": "Talude NE — estacas 3+00 a 5+10 (solo grampeado)",
-"v": "itq-voc",
-"p": "430,267 600,160 790,270 680,430 525,435",
-"x": 605.0,
-"y": 312.4,
+"id": "itq-norte-castelo-d-agua-e-caixa-de-registro-pit-03",
+"n": "Castelo d’água e caixa de registro — PIT-03",
+"v": "itq-norte",
 "svc": [
-"i_terra",
-"i_prot",
-"i_dreno",
-"i_canal",
-"i_grampo"
-]
+"i_estr",
+"i_agua"
+],
+"r": "Castelo PIT-03",
+"p": "600,632 690,632 690,662 600,662",
+"x": 645.0,
+"y": 647.0
 },
 {
-"id": "itq-voc-trecho-0-00-a-3-00-retaludamento-do-",
-"n": "Trecho 0+00 a 3+00 — retaludamento do fundo",
-"v": "itq-voc",
-"p": "525,440 680,435 795,400 795,580 660,625 520,590",
-"x": 662.5,
-"y": 511.7,
+"id": "itq-norte-castelo-d-agua-e-caixa-de-registro-pit-04",
+"n": "Castelo d’água e caixa de registro — PIT-04",
+"v": "itq-norte",
 "svc": [
-"i_terra",
-"i_prot",
-"i_dreno",
-"i_canal"
-]
+"i_estr",
+"i_agua"
+],
+"r": "Castelo PIT-04",
+"p": "1186,630 1274,630 1274,660 1186,660",
+"x": 1230.0,
+"y": 645.0
 },
 {
-"id": "itq-voc-descida-d-agua-em-degraus-eixo",
-"n": "Descida d’água em degraus (eixo)",
-"v": "itq-voc",
-"p": "520.6,444.0 675.0,444.0 675.0,426.0 529.4,426.0 247.1,62.5 232.9,73.5",
-"x": 428.5,
-"y": 310.7,
+"id": "itq-norte-castelo-d-agua-e-caixa-de-registro-pit-05",
+"n": "Castelo d’água e caixa de registro — PIT-05",
+"v": "itq-norte",
 "svc": [
-"i_canal"
-]
+"i_estr",
+"i_agua"
+],
+"r": "Castelo PIT-05",
+"p": "1772,628 1858,628 1858,658 1772,658",
+"x": 1815.0,
+"y": 643.0
 },
 {
-"id": "itq-voc-area-de-aterro-material-da-contencao",
-"n": "Área de aterro (material da contenção)",
-"v": "itq-voc",
-"p": "795,550 875,590 830,835 775,820",
-"x": 818.8,
-"y": 698.8,
+"id": "itq-norte-coletor-norte-pv-36-a-pv-41",
+"n": "Coletor norte — PV-36 a PV-41",
+"v": "itq-norte",
 "svc": [
-"i_terra"
-]
+"i_esg"
+],
+"r": "PV-36 a 41",
+"l": "258,208 425,208 558,207 648,207 756,208 881,207",
+"x": 569.5,
+"y": 207.0,
+"ly": 198.0
 },
 {
-"id": "itq-agua-a-pit-02",
+"id": "itq-norte-coletor-norte-pv-41-a-pv-48",
+"n": "Coletor norte — PV-41 a PV-48",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"r": "PV-41 a 48",
+"l": "881,207 1007,205 1136,205 1309,204 1365,204 1424,204 1576,203 1729,202 1858,201",
+"x": 1369.5,
+"y": 204.0,
+"ly": 195,
+"lx": 1160
+},
+{
+"id": "itq-norte-coletor-oeste-pit-03-pv-36-a-pv-04",
+"n": "Coletor oeste PIT-03 — PV-36 a PV-04",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"r": "PV-36 a 04",
+"l": "258,208 259,280 260,375 262,524 265,641",
+"x": 260.7,
+"y": 424.5,
+"ly": 415.5
+},
+{
+"id": "itq-norte-coletor-sul-pit-03-pv-04-a-pv-08",
+"n": "Coletor sul PIT-03 — PV-04 a PV-08",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"r": "PV-04 a 08",
+"l": "265,641 388,641 562,641 680,640 803,641",
+"x": 534.0,
+"y": 641.0,
+"ly": 622,
+"lx": 420
+},
+{
+"id": "itq-norte-emissario-pv-08-a-pv-09",
+"n": "Emissário — PV-08 a PV-09",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"r": "PV-08 a 09",
+"l": "803,641 900,803 925,858",
+"x": 867.0,
+"y": 747.9,
+"ly": 738.9
+},
+{
+"id": "itq-norte-adutora-rotula-ate-pit-03",
+"n": "Adutora — rótula até PIT-03",
+"v": "itq-norte",
+"svc": [
+"i_agua"
+],
+"r": "Adutora",
+"l": "1395,858 1395,720 1380,690 680,688 680,662",
+"x": 1102.8,
+"y": 689.2,
+"ly": 680.2
+},
+{
+"id": "itq-norte-adutora-ramal-pit-04",
+"n": "Adutora — ramal PIT-04",
+"v": "itq-norte",
+"svc": [
+"i_agua"
+],
+"r": "Ramal",
+"l": "1268,689 1268,660",
+"x": 1268.0,
+"y": 674.5,
+"ly": 690,
+"lx": 1305
+},
+{
+"id": "itq-norte-adutora-ramal-pit-05",
+"n": "Adutora — ramal PIT-05",
+"v": "itq-norte",
+"svc": [
+"i_agua"
+],
+"r": "Ramal",
+"l": "1410,690 1855,686 1855,658",
+"x": 1646.5,
+"y": 687.9,
+"ly": 690,
+"lx": 1700
+},
+{
+"id": "itq-norte-iluminacao-da-muralha-c-pit-03",
+"n": "Iluminação da muralha C (PIT-03)",
+"v": "itq-norte",
+"svc": [
+"i_ele"
+],
+"r": "Muralha C",
+"l": "240,165 778,165 778,668 240,668 240,165",
+"x": 778.0,
+"y": 668.0,
+"ring": 1,
+"lx": 300,
+"ly": 179
+},
+{
+"id": "itq-norte-iluminacao-da-muralha-d-pit-04",
+"n": "Iluminação da muralha D (PIT-04)",
+"v": "itq-norte",
+"svc": [
+"i_ele"
+],
+"r": "Muralha D",
+"l": "790,163 1372,163 1372,668 790,668 790,163",
+"x": 1372.0,
+"y": 668.0,
+"ring": 1,
+"lx": 850,
+"ly": 177
+},
+{
+"id": "itq-norte-iluminacao-da-muralha-e-pit-05",
+"n": "Iluminação da muralha E (PIT-05)",
+"v": "itq-norte",
+"svc": [
+"i_ele"
+],
+"r": "Muralha E",
+"l": "1388,162 1858,162 1858,668 1388,668 1388,162",
+"x": 1858.0,
+"y": 668.0,
+"ring": 1,
+"lx": 1448,
+"ly": 176
+},
+{
+"id": "itq-sul-pit-02",
 "n": "PIT-02",
-"v": "itq-agua-a",
-"p": "22,25 448,25 448,468 22,468",
-"x": 235.0,
-"y": 246.5,
+"v": "itq-sul",
 "svc": [
 "i_banc",
 "i_painel",
 "limpeza"
-]
+],
+"r": "PIT-02",
+"p": "152,32 570,32 604,152 202,246",
+"x": 376.5,
+"y": 92.0
 },
 {
-"id": "itq-agua-a-castelo-d-agua-pit-02",
-"n": "Castelo d’água — PIT-02",
-"v": "itq-agua-a",
-"p": "365,432 432,432 432,480 365,480",
-"x": 398.5,
-"y": 456.0,
-"svc": [
-"i_estr",
-"i_agua"
-]
-},
-{
-"id": "itq-agua-a-pit-01",
+"id": "itq-sul-pit-01",
 "n": "PIT-01",
-"v": "itq-agua-a",
-"p": "22,585 448,585 448,1025 22,1025",
-"x": 235.0,
-"y": 805.0,
+"v": "itq-sul",
 "svc": [
 "i_banc",
 "i_painel",
 "limpeza"
-]
+],
+"r": "PIT-01",
+"p": "218,358 654,264 728,698 312,790",
+"x": 477.0,
+"y": 528.0
 },
 {
-"id": "itq-agua-a-castelo-d-agua-pit-01",
-"n": "Castelo d’água — PIT-01",
-"v": "itq-agua-a",
-"p": "365,988 442,988 442,1032 365,1032",
-"x": 403.5,
-"y": 1010.0,
+"id": "itq-sul-castelo-d-agua-pit-02",
+"n": "Castelo d’água — PIT-02",
+"v": "itq-sul",
 "svc": [
 "i_estr",
 "i_agua"
-]
+],
+"r": "Castelo PIT-02",
+"p": "560,150 610,150 610,178 560,178",
+"x": 585.0,
+"y": 164.0
 },
 {
-"id": "itq-agua-a-adutora-reservatorio-ate-pit-01",
-"n": "Adutora — reservatório até PIT-01",
-"v": "itq-agua-a",
-"p": "693.0,937.0 533.0,937.0 408.3,1002.9 415.7,1017.1 537.0,953.0 677.0,953.0 677.0,1075.0 693.0,1075.0",
-"x": 605.4,
-"y": 945.0,
+"id": "itq-sul-castelo-d-agua-pit-01",
+"n": "Castelo d’água — PIT-01",
+"v": "itq-sul",
 "svc": [
+"i_estr",
 "i_agua"
-]
+],
+"r": "Castelo PIT-01",
+"p": "664,686 714,686 714,714 664,714",
+"x": 689.0,
+"y": 700.0
 },
 {
-"id": "itq-agua-a-adutora-pit-01-ate-pit-02",
-"n": "Adutora — PIT-01 até PIT-02",
-"v": "itq-agua-a",
-"p": "540.0,452.0 410.0,452.0 410.0,468.0 524.0,468.0 524.0,945.0 540.0,945.0",
-"x": 532.0,
-"y": 641.5,
-"svc": [
-"i_agua"
-]
-},
-{
-"id": "itq-agua-a-adutora-ramal-para-os-pits-03-04-",
-"n": "Adutora — ramal para os PITs 03, 04 e 05",
-"v": "itq-agua-a",
-"p": "540.0,25.0 524.0,25.0 524.0,460.0 540.0,460.0",
-"x": 532.0,
-"y": 242.5,
-"svc": [
-"i_agua"
-]
-},
-{
-"id": "itq-agua-a-casa-de-bombas-e-reservatorio",
+"id": "itq-sul-casa-de-bombas-e-reservatorio",
 "n": "Casa de bombas e reservatório",
-"v": "itq-agua-a",
-"p": "720,1052 826,1052 826,1140 720,1140",
-"x": 773.0,
-"y": 1096.0,
+"v": "itq-sul",
 "svc": [
 "i_estr",
 "i_vedac",
@@ -1675,383 +1761,432 @@ window.OBRA={
 "esq",
 "i_agua",
 "i_ele"
-]
+],
+"r": "Casa de bombas",
+"p": "1010,636 1115,636 1115,722 1010,722",
+"x": 1062.5,
+"y": 679.0
 },
 {
-"id": "itq-agua-b-pit-03",
-"n": "PIT-03",
-"v": "itq-agua-b",
-"p": "85,70 530,70 530,468 85,468",
-"x": 307.5,
-"y": 269.0,
-"svc": [
-"i_banc",
-"i_painel",
-"limpeza"
-]
-},
-{
-"id": "itq-agua-b-castelo-d-agua-e-caixa-de-registr",
-"n": "Castelo d’água e caixa de registro — PIT-03",
-"v": "itq-agua-b",
-"p": "410,472 540,472 540,518 410,518",
-"x": 475.0,
-"y": 495.0,
-"svc": [
-"i_estr",
-"i_agua"
-]
-},
-{
-"id": "itq-agua-b-pit-04",
-"n": "PIT-04",
-"v": "itq-agua-b",
-"p": "672,70 1118,70 1118,468 672,468",
-"x": 895.0,
-"y": 269.0,
-"svc": [
-"i_banc",
-"i_painel",
-"limpeza"
-]
-},
-{
-"id": "itq-agua-b-castelo-d-agua-e-caixa-de-registr-2",
-"n": "Castelo d’água e caixa de registro — PIT-04",
-"v": "itq-agua-b",
-"p": "995,472 1125,472 1125,518 995,518",
-"x": 1060.0,
-"y": 495.0,
-"svc": [
-"i_estr",
-"i_agua"
-]
-},
-{
-"id": "itq-agua-b-pit-05",
-"n": "PIT-05",
-"v": "itq-agua-b",
-"p": "1262,73 1705,73 1705,470 1262,470",
-"x": 1483.5,
-"y": 271.5,
-"svc": [
-"i_banc",
-"i_painel",
-"limpeza"
-]
-},
-{
-"id": "itq-agua-b-castelo-d-agua-e-caixa-de-registr-2-3",
-"n": "Castelo d’água e caixa de registro — PIT-05",
-"v": "itq-agua-b",
-"p": "1585,475 1710,475 1710,520 1585,520",
-"x": 1647.5,
-"y": 497.5,
-"svc": [
-"i_estr",
-"i_agua"
-]
-},
-{
-"id": "itq-agua-b-adutora-tronco-sul-pit-05-a-pit-0",
-"n": "Adutora — tronco sul (PIT-05 a PIT-03)",
-"v": "itq-agua-b",
-"p": "1220.6,547.0 518.0,542.1 518.0,515.0 502.0,515.0 502.0,557.9 1209.4,563.0 1227.5,612.7 1242.5,607.3",
-"x": 874.3,
-"y": 552.6,
-"svc": [
-"i_agua"
-]
-},
-{
-"id": "itq-agua-b-adutora-ramal-pit-04",
-"n": "Adutora — ramal PIT-04",
-"v": "itq-agua-b",
-"p": "1108.0,515.0 1092.0,515.0 1092.0,550.0 1108.0,550.0",
-"x": 1100.0,
-"y": 532.5,
-"svc": [
-"i_agua"
-]
-},
-{
-"id": "itq-agua-b-adutora-ramal-pit-05",
-"n": "Adutora — ramal PIT-05",
-"v": "itq-agua-b",
-"p": "1326.8,533.0 1690.0,533.0 1690.0,517.0 1323.2,517.0 1226.6,562.8 1233.4,577.2",
-"x": 1454.9,
-"y": 525.0,
-"svc": [
-"i_agua"
-]
-},
-{
-"id": "itq-esg-a-area-reservada-para-a-ete",
-"n": "Área reservada para a ETE",
-"v": "itq-esg-a",
-"p": "60,95 165,95 165,365 60,365",
-"x": 112.5,
-"y": 230.0,
-"svc": [
-"i_ete"
-]
-},
-{
-"id": "itq-esg-a-coletor-norte-pv-36-a-pv-41",
-"n": "Coletor norte — PV-36 a PV-41",
-"v": "itq-esg-a",
-"p": "820.0,187.0 820.0,169.0 200.0,169.0 200.0,187.0",
-"x": 510.0,
-"y": 178.0,
+"id": "itq-sul-coletor-oeste-pit-02-e-pit-01-pv-11-a-pv-29",
+"n": "Coletor oeste PIT-02 e PIT-01 — PV-11 a PV-29",
+"v": "itq-sul",
 "svc": [
 "i_esg"
-]
+],
+"r": "PV-11 a 29",
+"l": "155,88 188,246 225,380 257,506 285,633 318,786",
+"x": 239.3,
+"y": 436.3,
+"ly": 427.3
 },
 {
-"id": "itq-esg-a-coletor-norte-pv-41-a-pv-49",
-"n": "Coletor norte — PV-41 a PV-49",
-"v": "itq-esg-a",
-"p": "1750.0,184.0 1750.0,166.0 820.0,169.0 820.0,187.0",
-"x": 1285.0,
-"y": 176.5,
-"svc": [
-"i_esg"
-]
-},
-{
-"id": "itq-esg-a-coletor-oeste-pit-03-pv-36-a-pv-04",
-"n": "Coletor oeste PIT-03 — PV-36 a PV-04",
-"v": "itq-esg-a",
-"p": "191.0,610.0 209.0,610.0 209.0,178.0 191.0,178.0",
-"x": 200.0,
-"y": 394.0,
-"svc": [
-"i_esg"
-]
-},
-{
-"id": "itq-esg-a-coletor-sul-pit-03-pv-04-a-pv-08",
-"n": "Coletor sul PIT-03 — PV-04 a PV-08",
-"v": "itq-esg-a",
-"p": "740.0,619.0 740.0,601.0 200.0,601.0 200.0,619.0",
-"x": 470.0,
-"y": 610.0,
-"svc": [
-"i_esg"
-]
-},
-{
-"id": "itq-esg-a-emissario-pv-08-a-pv-10",
-"n": "Emissário — PV-08 a PV-10",
-"v": "itq-esg-a",
-"p": "831.7,778.7 876.4,927.6 893.6,922.4 848.3,771.3 747.7,605.3 732.3,614.7",
-"x": 830.6,
-"y": 759.5,
-"svc": [
-"i_esg"
-]
-},
-{
-"id": "itq-esg-b-coletor-pit-02-pv-12-a-pv-16",
+"id": "itq-sul-coletor-pit-02-pv-12-a-pv-16",
 "n": "Coletor PIT-02 — PV-12 a PV-16",
-"v": "itq-esg-b",
-"p": "277.1,178.8 421.9,145.8 550.3,118.6 568.2,195.1 585.8,190.9 563.7,97.4 418.1,128.2 272.9,161.2 125.9,197.3 130.1,214.7",
-"x": 384.6,
-"y": 145.1,
+"v": "itq-sul",
 "svc": [
 "i_esg"
-]
+],
+"r": "PV-12 a 16",
+"l": "188,246 335,212 478,178 617,148 637,234",
+"x": 445.2,
+"y": 185.8,
+"ly": 176.8
 },
 {
-"id": "itq-esg-b-coletor-oeste-pit-01-pv-26-a-pv-29",
-"n": "Coletor oeste PIT-01 — PV-26 a PV-29",
-"v": "itq-esg-b",
-"p": "188.2,468.1 216.2,593.9 248.2,747.8 265.8,744.2 233.8,590.1 205.8,463.9 173.7,335.8 156.3,340.2",
-"x": 213.7,
-"y": 541.4,
-"svc": [
-"i_esg"
-]
-},
-{
-"id": "itq-esg-b-coletor-leste-pit-01-pv-16-a-pv-18",
+"id": "itq-sul-coletor-leste-pit-01-pv-16-a-pv-18",
 "n": "Coletor leste PIT-01 — PV-16 a PV-18",
-"v": "itq-esg-b",
-"p": "604.2,350.1 648.3,532.1 665.7,527.9 621.8,345.9 585.8,191.0 568.2,195.0",
-"x": 616.3,
-"y": 361.7,
+"v": "itq-sul",
 "svc": [
 "i_esg"
-]
+],
+"r": "PV-16 a 18",
+"l": "637,234 673,388 717,571",
+"x": 676.5,
+"y": 402.6,
+"ly": 393.6
 },
 {
-"id": "itq-esg-b-coletor-sul-pv-29-a-pv-34",
+"id": "itq-sul-coletor-sul-pv-29-a-pv-34",
 "n": "Coletor sul — PV-29 a PV-34",
-"v": "itq-esg-b",
-"p": "400.1,723.7 419.9,817.4 563.3,915.7 747.2,868.7 742.8,851.3 566.7,896.3 436.1,806.6 413.9,702.3 255.1,737.2 258.9,754.8",
-"x": 468.1,
-"y": 839.5,
+"v": "itq-sul",
 "svc": [
 "i_esg"
-]
+],
+"r": "PV-29 a 34",
+"l": "318,786 465,752 490,853 625,945 805,898",
+"x": 529.0,
+"y": 879.6,
+"ly": 870.6
 },
 {
-"id": "itq-esg-b-coletor-adm-geral-pv-18-a-pv-25",
+"id": "itq-sul-coletor-adm-geral-pv-18-a-pv-25",
 "n": "Coletor ADM geral — PV-18 a PV-25",
-"v": "itq-esg-b",
-"p": "745.7,547.1 892.0,510.8 1016.7,483.6 1036.3,550.2 1051.2,624.0 1069.2,697.1 1084.2,761.1 1101.8,756.9 1086.8,692.9 1068.8,620.0 1053.7,545.8 1029.3,462.4 888.0,493.2 744.3,528.9 657.8,521.0 656.2,539.0",
-"x": 984.3,
-"y": 481.4,
+"v": "itq-sul",
 "svc": [
 "i_esg"
-]
+],
+"r": "PV-18 a 25",
+"l": "717,571 803,579 950,543 1082,513 1105,590 1120,663 1137,735 1155,800",
+"x": 1044.6,
+"y": 521.5,
+"ly": 512.5
+},
+{
+"id": "itq-sul-adutora-casa-de-bombas-ate-a-via-principal",
+"n": "Adutora — casa de bombas até a via principal",
+"v": "itq-sul",
+"svc": [
+"i_agua"
+],
+"r": "Adutora",
+"l": "1040,650 1013,523 866,555",
+"x": 1002.9,
+"y": 525.2,
+"ly": 548,
+"lx": 925
+},
+{
+"id": "itq-sul-adutora-ramal-pit-01",
+"n": "Adutora — ramal PIT-01",
+"v": "itq-sul",
+"svc": [
+"i_agua"
+],
+"r": "Ramal",
+"l": "866,555 689,700",
+"x": 777.5,
+"y": 627.5,
+"ly": 618.5
+},
+{
+"id": "itq-sul-adutora-tronco-norte-pit-02-e-pits-03-04-05",
+"n": "Adutora — tronco norte (PIT-02 e PITs 03/04/05)",
+"v": "itq-sul",
+"svc": [
+"i_agua"
+],
+"r": "Adutora",
+"l": "866,555 764,81 752,2",
+"x": 806.6,
+"y": 278.9,
+"ly": 269.9
+},
+{
+"id": "itq-sul-adutora-ramal-pit-02",
+"n": "Adutora — ramal PIT-02",
+"v": "itq-sul",
+"svc": [
+"i_agua"
+],
+"r": "Ramal",
+"l": "774,128 585,164",
+"x": 679.5,
+"y": 146.0,
+"ly": 137.0
+},
+{
+"id": "itq-sul-iluminacao-da-muralha-a-pit-01",
+"n": "Iluminação da muralha A (PIT-01)",
+"v": "itq-sul",
+"svc": [
+"i_ele"
+],
+"r": "Muralha A",
+"l": "200,350 662,250 742,706 298,806 200,350",
+"x": 740.8,
+"y": 699.0,
+"ring": 1,
+"lx": 260,
+"ly": 364
+},
+{
+"id": "itq-sul-iluminacao-da-muralha-b-pit-02",
+"n": "Iluminação da muralha B (PIT-02)",
+"v": "itq-sul",
+"svc": [
+"i_ele"
+],
+"r": "Muralha B",
+"l": "140,4 586,4 622,156 194,262 140,4",
+"x": 572.3,
+"y": 168.3,
+"ring": 1,
+"lx": 200,
+"ly": 18
+},
+{
+"id": "itq-sul-iluminacao-da-muralha-f-adm-geral",
+"n": "Iluminação da muralha F (ADM geral)",
+"v": "itq-sul",
+"svc": [
+"i_ele"
+],
+"r": "Muralha F",
+"l": "940,470 1196,470 1196,862 940,862 940,470",
+"x": 1196.0,
+"y": 862.0,
+"ring": 1,
+"lx": 1000,
+"ly": 484
+},
+{
+"id": "itq-voc-trecho-0-00-a-3-00-talude-ne-retaludamento-e",
+"n": "Trecho 0+00 a 3+00 — talude NE (retaludamento e geomanta)",
+"v": "itq-voc",
+"svc": [
+"i_terra",
+"i_prot",
+"i_dreno",
+"i_canal"
+],
+"r": "0+00 a 3+00",
+"p": "340,110 500,30 800,260 700,395 635,380 550,385 450,250",
+"x": 545.3,
+"y": 180.0
+},
+{
+"id": "itq-voc-trecho-3-00-a-5-10-solo-grampeado",
+"n": "Trecho 3+00 a 5+10 — solo grampeado",
+"v": "itq-voc",
+"svc": [
+"i_terra",
+"i_prot",
+"i_dreno",
+"i_canal",
+"i_grampo"
+],
+"r": "3+00 a 5+10 · grampeado",
+"p": "495,450 550,385 635,380 700,395 745,375 795,440 785,520 720,595 600,620 530,580 460,490",
+"x": 629.3,
+"y": 505.0
+},
+{
+"id": "itq-voc-trecho-5-10-a-8-10-talude-so-retaludamento-e",
+"n": "Trecho 5+10 a 8+10 — talude SO (retaludamento e geomanta)",
+"v": "itq-voc",
+"svc": [
+"i_terra",
+"i_prot",
+"i_dreno",
+"i_canal"
+],
+"r": "5+10 a 8+10",
+"p": "65,240 200,105 280,185 385,240 465,345 495,415 500,455 320,590 250,500 150,400",
+"x": 306.1,
+"y": 372.5
+},
+{
+"id": "itq-voc-fundo-da-vocoroca-canal-e-drenos",
+"n": "Fundo da voçoroca — canal e drenos",
+"v": "itq-voc",
+"svc": [
+"i_terra",
+"i_dreno",
+"i_canal"
+],
+"r": "Fundo",
+"p": "200,105 340,115 450,250 550,385 495,415 465,345 385,240 280,185",
+"x": 457.0,
+"y": 297.5
+},
+{
+"id": "itq-voc-canaleta-de-crista-lado-so",
+"n": "Canaleta de crista — lado SO",
+"v": "itq-voc",
+"svc": [
+"i_canal"
+],
+"r": "Canaleta",
+"l": "322,586 500,452",
+"x": 411.0,
+"y": 519.0,
+"ly": 510.0
+},
+{
+"id": "itq-voc-canaleta-de-crista-lado-ne",
+"n": "Canaleta de crista — lado NE",
+"v": "itq-voc",
+"svc": [
+"i_canal"
+],
+"r": "Canaleta",
+"l": "704,396 798,262",
+"x": 751.0,
+"y": 329.0,
+"ly": 320.0
+},
+{
+"id": "itq-voc-area-de-aterro-material-da-contencao",
+"n": "Área de aterro (material da contenção)",
+"v": "itq-voc",
+"svc": [
+"i_terra"
+],
+"r": "Aterro",
+"p": "795,550 875,590 830,835 775,820",
+"x": 818.7,
+"y": 705.0
 },
 {
 "id": "itq-dren-drenagem-1-1-trecho-reto",
 "n": "Drenagem 1.1 — trecho reto",
 "v": "itq-dren",
-"p": "50.2,165.0 1015.0,165.0 1015.0,145.0 69.8,145.0 67.0,19.8 47.0,20.2",
-"x": 470.0,
-"y": 155.0,
 "svc": [
 "i_dren"
-]
+],
+"r": "1.1 reto",
+"l": "57,20 60,155 1015,155",
+"x": 470.0,
+"y": 155.0,
+"ly": 146.0
 },
 {
 "id": "itq-dren-drenagem-1-1-curva-ate-o-lancamento",
 "n": "Drenagem 1.1 — curva até o lançamento",
 "v": "itq-dren",
-"p": "515.7,189.9 590.8,264.9 610.2,362.0 629.8,358.0 609.2,255.1 524.3,170.1 360.3,165.0 359.7,185.0",
-"x": 539.5,
-"y": 199.5,
 "svc": [
 "i_dren"
-]
+],
+"r": "1.1 lançamento",
+"l": "360,175 520,180 600,260 620,360",
+"x": 539.5,
+"y": 199.5,
+"ly": 190.5
 },
 {
 "id": "itq-dren-drenagem-1-2-trecho-norte",
 "n": "Drenagem 1.2 — trecho norte",
 "v": "itq-dren",
-"p": "1060.0,495.0 1060.0,475.0 285.0,475.0 285.0,495.0",
-"x": 672.5,
-"y": 485.0,
 "svc": [
 "i_dren"
-]
+],
+"r": "1.2 norte",
+"l": "285,485 1060,485",
+"x": 672.5,
+"y": 485.0,
+"ly": 476.0
 },
 {
 "id": "itq-dren-drenagem-1-2-trecho-oeste-ete",
 "n": "Drenagem 1.2 — trecho oeste (ETE)",
 "v": "itq-dren",
-"p": "172.0,440.7 172.0,707.7 265.3,732.7 270.0,875.3 290.0,874.7 284.7,717.3 192.0,692.3 192.0,439.3 182.9,378.5 163.1,381.5",
-"x": 182.0,
-"y": 662.9,
 "svc": [
 "i_dren"
-]
+],
+"r": "1.2 oeste",
+"l": "173,380 182,440 182,700 275,725 280,875",
+"x": 182.0,
+"y": 662.9,
+"ly": 653.9
 },
 {
 "id": "itq-dren-drenagem-1-2-trecho-sul",
 "n": "Drenagem 1.2 — trecho sul",
 "v": "itq-dren",
-"p": "1060.0,885.0 1060.0,865.0 280.0,865.0 280.0,885.0",
-"x": 670.0,
-"y": 875.0,
 "svc": [
 "i_dren"
-]
+],
+"r": "1.2 sul",
+"l": "280,875 1060,875",
+"x": 670.0,
+"y": 875.0,
+"ly": 866.0
 },
 {
 "id": "itq-ete-muro-da-ete-lado-oeste",
 "n": "Muro da ETE — lado oeste",
 "v": "itq-ete",
-"p": "76,38 102,38 102,1062 76,1062",
-"x": 89.0,
-"y": 550.0,
 "svc": [
 "i_estr",
 "i_vedac",
 "pint",
 "i_conc"
-]
+],
+"r": "Muro oeste",
+"p": "76,38 102,38 102,1062 76,1062",
+"x": 89.0,
+"y": 550.0
 },
 {
 "id": "itq-ete-muro-da-ete-lado-norte",
 "n": "Muro da ETE — lado norte",
 "v": "itq-ete",
-"p": "76,32 498,32 498,60 76,60",
-"x": 287.0,
-"y": 46.0,
 "svc": [
 "i_estr",
 "i_vedac",
 "pint",
 "i_conc"
-]
+],
+"r": "Muro norte",
+"p": "76,32 498,32 498,60 76,60",
+"x": 287.0,
+"y": 46.0
 },
 {
 "id": "itq-ete-muro-da-ete-lado-leste",
 "n": "Muro da ETE — lado leste",
 "v": "itq-ete",
-"p": "478,32 506,32 506,1062 478,1062",
-"x": 492.0,
-"y": 547.0,
 "svc": [
 "i_estr",
 "i_vedac",
 "pint",
 "i_conc"
-]
+],
+"r": "Muro leste",
+"p": "478,32 506,32 506,1062 478,1062",
+"x": 492.0,
+"y": 547.0
 },
 {
 "id": "itq-ete-muro-da-ete-lado-sul-e-portoes",
 "n": "Muro da ETE — lado sul e portões",
 "v": "itq-ete",
-"p": "76,1038 506,1038 506,1072 76,1072",
-"x": 291.0,
-"y": 1055.0,
 "svc": [
 "i_estr",
 "i_vedac",
 "pint",
 "esq",
 "i_conc"
-]
+],
+"r": "Muro sul e portões",
+"p": "76,1038 506,1038 506,1072 76,1072",
+"x": 291.0,
+"y": 1055.0
 },
 {
-"id": "itq-ete-area-interna-bases-da-ete-elevatoria",
+"id": "itq-ete-area-interna-bases-da-ete-elevatoria-e-abrig",
 "n": "Área interna — bases da ETE, elevatória e abrigo do soprador",
 "v": "itq-ete",
-"p": "106,66 474,66 474,860 106,860",
-"x": 290.0,
-"y": 463.0,
 "svc": [
 "i_terra",
 "i_estr",
 "i_ete",
 "i_esg",
 "i_ele"
-]
+],
+"r": "Bases da ETE, elevatória e soprador",
+"p": "106,66 474,66 474,860 106,860",
+"x": 290.0,
+"y": 463.0
 },
 {
 "id": "itq-ete-calcadas-e-passeios",
 "n": "Calçadas e passeios",
 "v": "itq-ete",
-"p": "106,980 474,980 474,1032 106,1032",
-"x": 290.0,
-"y": 1006.0,
 "svc": [
 "piso",
 "limpeza"
-]
+],
+"r": "Calçadas",
+"p": "106,980 474,980 474,1032 106,1032",
+"x": 290.0,
+"y": 1006.0
 },
 {
 "id": "itq-adm-wc",
 "n": "WC",
 "v": "itq-adm",
-"p": "75,55 163,55 163,153 75,153",
-"x": 119.0,
-"y": 104.0,
 "svc": [
 "i_vedac",
 "piso",
@@ -2061,15 +2196,16 @@ window.OBRA={
 "loucas",
 "pint",
 "limpeza"
-]
+],
+"r": "WC",
+"p": "75,55 163,55 163,153 75,153",
+"x": 119.0,
+"y": 104.0
 },
 {
 "id": "itq-adm-vivencia",
 "n": "Vivência",
 "v": "itq-adm",
-"p": "170,55 277,55 277,153 170,153",
-"x": 223.5,
-"y": 104.0,
 "svc": [
 "i_vedac",
 "piso",
@@ -2077,29 +2213,31 @@ window.OBRA={
 "elet",
 "pint",
 "limpeza"
-]
+],
+"r": "Vivência",
+"p": "170,55 277,55 277,153 170,153",
+"x": 223.5,
+"y": 104.0
 },
 {
 "id": "itq-adm-sacada",
 "n": "Sacada",
 "v": "itq-adm",
-"p": "285,55 353,55 353,153 285,153",
-"x": 319.0,
-"y": 104.0,
 "svc": [
 "i_vedac",
 "piso",
 "pint",
 "limpeza"
-]
+],
+"r": "Sacada",
+"p": "285,55 353,55 353,153 285,153",
+"x": 319.0,
+"y": 104.0
 },
 {
 "id": "itq-adm-abrigo-dos-cmps",
 "n": "Abrigo dos CMPs",
 "v": "itq-adm",
-"p": "58,163 160,163 160,300 58,300",
-"x": 109.0,
-"y": 231.5,
 "svc": [
 "i_vedac",
 "piso",
@@ -2107,15 +2245,16 @@ window.OBRA={
 "elet",
 "pint",
 "limpeza"
-]
+],
+"r": "Abrigo dos CMPs",
+"p": "58,163 160,163 160,300 58,300",
+"x": 109.0,
+"y": 231.5
 },
 {
 "id": "itq-adm-abrigo-do-soprador",
 "n": "Abrigo do soprador",
 "v": "itq-adm",
-"p": "167,163 353,163 353,300 167,300",
-"x": 260.0,
-"y": 231.5,
 "svc": [
 "i_vedac",
 "piso",
@@ -2123,73 +2262,11 @@ window.OBRA={
 "elet",
 "pint",
 "limpeza"
-]
-},
-{
-"id": "itq-ele-muralha-a",
-"n": "Muralha A",
-"v": "itq-ele",
-"p": "542,575 1085,575 1085,1100 542,1100",
-"x": 813.5,
-"y": 837.5,
-"svc": [
-"i_ele"
-]
-},
-{
-"id": "itq-ele-muralha-b",
-"n": "Muralha B",
-"v": "itq-ele",
-"p": "585,15 1065,15 1065,510 585,510",
-"x": 825.0,
-"y": 262.5,
-"svc": [
-"i_ele"
-]
-},
-{
-"id": "itq-ele-muralha-c-com-subestacao",
-"n": "Muralha C (com subestação)",
-"v": "itq-ele",
-"p": "20,15 530,15 530,540 20,540",
-"x": 275.0,
-"y": 277.5,
-"svc": [
-"i_ele"
-]
-},
-{
-"id": "itq-ele-muralha-d",
-"n": "Muralha D",
-"v": "itq-ele",
-"p": "30,575 508,575 508,1095 30,1095",
-"x": 269.0,
-"y": 835.0,
-"svc": [
-"i_ele"
-]
-},
-{
-"id": "itq-ele-muralha-e",
-"n": "Muralha E",
-"v": "itq-ele",
-"p": "1125,20 1660,20 1660,835 1125,835",
-"x": 1392.5,
-"y": 427.5,
-"svc": [
-"i_ele"
-]
-},
-{
-"id": "itq-ele-muralha-f",
-"n": "Muralha F",
-"v": "itq-ele",
-"p": "1740,28 2175,28 2175,825 1740,825",
-"x": 1957.5,
-"y": 426.5,
-"svc": [
-"i_ele"
-]
+],
+"r": "Abrigo do soprador",
+"p": "167,163 353,163 353,300 167,300",
+"x": 260.0,
+"y": 231.5
 }
 ],
 "licitacao": true,
@@ -2203,25 +2280,23 @@ window.OBRA={
 ],
 "ete": [
 "itq-ete",
-"itq-adm",
-"itq-esg-a"
+"itq-adm"
 ],
 "agua": [
-"itq-agua-a",
-"itq-agua-b"
+"itq-norte",
+"itq-sul"
 ],
 "esgoto": [
-"itq-esg-a",
-"itq-esg-b"
+"itq-norte",
+"itq-sul"
 ],
 "ele": [
-"itq-ele",
-"itq-agua-a",
-"itq-ete"
+"itq-norte",
+"itq-sul"
 ],
 "pit": [
-"itq-agua-a",
-"itq-agua-b"
+"itq-norte",
+"itq-sul"
 ],
 "geral": null
 },
@@ -2230,19 +2305,16 @@ window.OBRA={
 "itq-dren": "dren",
 "itq-ete": "ete",
 "itq-adm": "ete",
-"itq-agua-a": "agua",
-"itq-agua-b": "agua",
-"itq-esg-a": "esgoto",
-"itq-esg-b": "esgoto",
-"itq-ele": "ele"
+"itq-norte": "agua",
+"itq-sul": "agua"
 },
 "locn": {
 "voc": "Contenção da voçoroca",
 "dren": "Drenagem",
 "ete": "ETE e edificações de apoio",
-"agua": "Rede de água e PITs",
+"agua": "Rede de água, castelos e casa de bombas",
 "esgoto": "Rede de esgoto",
-"ele": "Elétrica externa",
+"ele": "Elétrica externa e iluminação da muralha",
 "pit": "PITs (bancadas e painéis)",
 "geral": "Obra toda"
 }
