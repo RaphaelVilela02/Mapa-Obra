@@ -523,6 +523,21 @@ h2.late{color:var(--nc)}h2.soon{color:#a86f00}
 .wx{display:grid;gap:8px}.wxn{display:flex;gap:10px;align-items:center}.wxi{font-size:34px}.wxd{display:grid;grid-template-columns:80px 1fr auto;gap:8px;border-top:1px solid var(--line);padding-top:6px;font-size:14px}
 .pgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.pgal .th{position:relative;aspect-ratio:4/3;border:0;padding:0;border-radius:8px;overflow:hidden;cursor:pointer;background:#ddd}.pgal img{width:100%;height:100%;object-fit:cover;display:block}.pgal .th span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000a);color:#fff;font-size:11.5px;padding:10px 6px 4px;text-align:left}
 .secchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.secchips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-size:14px;color:var(--ink)}.secchips button[aria-pressed=true]{background:#1F3864;color:#fff;border-color:#1F3864}
+
+/* histórico, equipe e cadastro de obra */
+.audl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.aud{display:flex;gap:12px;padding:7px 10px;border-left:4px solid #9fb0c8;background:var(--soft);border-radius:6px;font-size:13.5px}
+.aud.insert{border-left-color:var(--c)}.aud.delete{border-left-color:var(--nc)}.aud.update{border-left-color:#d99a00}
+.audw{display:grid;min-width:150px}.audw b{font-size:13px}.audw small{color:var(--mute);font-size:11.5px;word-break:break-all}.audt{flex:1}.audch{font-size:12px;color:var(--mute);margin-top:2px}
+.svgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px;font-size:13.5px}
+.plprev{border:1px dashed var(--line);border-radius:10px;padding:8px;min-height:120px;display:grid;gap:6px;place-items:center}
+.plbox{position:relative;max-width:100%;cursor:crosshair;touch-action:none;user-select:none}.plbox img{display:block;max-width:100%;max-height:55vh}.plsel{position:absolute;border:2px solid #1d4f91;background:#1d4f9122}
+.dbox.full{width:min(1400px,100%);height:calc(100vh - 24px)}.dbox.full .dbody{height:calc(100% - 130px)}
+.aewrap{display:grid;grid-template-columns:1fr 300px;gap:12px;height:100%;min-height:60vh}#aeSvg{width:100%;height:100%;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair;user-select:none}
+#aeSvg rect{fill:#1d4f9133;stroke:#1d4f91;stroke-width:2;vector-effect:non-scaling-stroke}#aeSvg g{cursor:pointer}#aeSvg g.on rect{fill:#d99a0055;stroke:#a86f00;stroke-width:3}#aeSvg rect.dr{fill:#2e7d3233;stroke:#2e7d32;stroke-dasharray:6 4}
+#aeSvg text{text-anchor:middle;dominant-baseline:middle;fill:#0f1d33;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+.aef{display:grid;gap:8px;align-content:start;overflow:auto}.aef label{display:grid;gap:3px;font-size:13.5px}.aef h3{margin:0;font-size:16px}.aesv{border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;gap:3px;font-size:13px;max-height:38vh;overflow:auto}
+.aesv label{flex:none;align-items:flex-start!important;line-height:1.3}
+@media(max-width:800px){.aewrap{grid-template-columns:1fr;grid-template-rows:60vh auto}}
 </style>
 </head>
 <body>
@@ -591,11 +606,11 @@ h2.late{color:var(--nc)}h2.soon{color:#a86f00}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612110912"></script>
+<script src="config.js?v=202612110938"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612110912"></script>
-<script src="app.js?v=202612110912"></script>
+<script src="obras.js?v=202612110938"></script>
+<script src="app.js?v=202612110938"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612110912"></script>
+<script type="module" src="vista3d.js?v=202612110938"></script>
 </body>
 </html>
