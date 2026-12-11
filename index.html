@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mapa da Obra</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1F3864">
+<meta name="theme-color" content="#0f2747">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="icon" href="icone-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -563,6 +563,30 @@ h2.late{color:var(--nc)}h2.soon{color:#a86f00}
 #map .ln.sel{stroke-opacity:1;filter:drop-shadow(0 0 2px #0f1d33)}#map .ln.dim{stroke-opacity:.2}
 #map .lnh{fill:none;stroke:transparent;cursor:pointer;stroke-linecap:round;stroke-linejoin:round}#map .lnh:hover+.ln{stroke-opacity:1;filter:drop-shadow(0 0 2px #1d4f91)}
 #map .slab{fill:#0f1d33;font-weight:700;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:.35em;stroke-linejoin:round;pointer-events:none;font-family:Archivo,system-ui,sans-serif}#map .slab.on{fill:#1d4f91}
+
+/* ===== Tema azul (11/12/2026): azul em camadas + laranja da logo só nos destaques. Cores de status (C/NC/andamento) não mudam. ===== */
+:root{--bg:light-dark(#f3f7fc,#0f1113);--line:light-dark(#dbe4f0,#2a2f36);--soft:light-dark(#eef3fa,#1e2227);--mute:light-dark(#5a6b82,#97a0ad);--acc:light-dark(#1d4f91,#9db8ea);--accb:light-dark(#1d4f91,#2f5597);--navy:#0f2747;--blue:#1d4f91;--orange:#f28c28}
+header{background:linear-gradient(90deg,var(--navy) 0 70%,var(--blue) 70% 90%,var(--orange) 90%) top/100% 5px no-repeat,#fff}
+header h1,header h2,header b{color:var(--navy)}
+.pcard{border-color:var(--line);box-shadow:0 1px 2px rgba(15,39,71,.05)}
+.pcard h2,.shead h2{color:var(--navy)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.pri:hover{background:#163f75;border-color:#163f75}
+.btn:not(.pri):hover{border-color:#b8c8e0}
+a,.lnk{color:var(--blue)}
+.kpi{border-left-color:var(--blue)}
+#snav{background:var(--navy)}
+.sng{color:#8fa9d4}
+.sni:hover{background:#1a3a66}
+.sni[aria-current=true]{background:#fff;color:var(--navy);box-shadow:inset 4px 0 0 var(--orange)}
+.logo{background:var(--navy)}
+#apptop{background:var(--navy)}
+#appnav button[aria-current=true]{color:var(--blue)}
+#appnav button[aria-current=true]::before{background:var(--orange)}
+#updbar{background:var(--navy)}
+.obc.cur{border-color:var(--blue)}
+
+.dt th{color:#4f6280}
+input:focus,select:focus,textarea:focus{outline:2px solid #9cbbe6;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -631,11 +655,11 @@ h2.late{color:var(--nc)}h2.soon{color:#a86f00}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612111511"></script>
+<script src="config.js?v=202612111556"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612111511"></script>
-<script src="app.js?v=202612111511"></script>
+<script src="obras.js?v=202612111556"></script>
+<script src="app.js?v=202612111556"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="vista3d.js?v=202612111511"></script>
+<script type="module" src="vista3d.js?v=202612111556"></script>
 </body>
 </html>
