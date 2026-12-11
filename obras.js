@@ -3,7 +3,8 @@
 // (Cadastro da obra) vêm do banco (tabela "obras") e são acrescentadas automaticamente.
 // "pre" é o começo dos códigos dos ambientes (usado para abrir links diretos de um ambiente na obra certa).
 window.OBRAS=[
- {id:'gbm',n:'GBM Jaboatão',d:'Reforma do Grupamento do Corpo de Bombeiros — Jaboatão dos Guararapes',f:'dados.js',pre:'casa0'}
+ {id:'gbm',n:'GBM Jaboatão',d:'Reforma do Grupamento do Corpo de Bombeiros — Jaboatão dos Guararapes',f:'dados.js',pre:'casa0'},
+ {id:'itq',n:'Itaquitinga (PRSLOT3)',d:'Complexo Prisional de Itaquitinga — infraestrutura, saneamento e contenção da voçoroca',f:'dados-itq.js',pre:'itq-'}
 ];
 (function(){
   const C=window.SUPABASE_CONFIG||{},v=(document.currentScript&&document.currentScript.src.split('?v=')[1])||'';

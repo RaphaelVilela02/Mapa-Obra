@@ -199,10 +199,10 @@ function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabl
    ${r.at||ph.length||resolved.length?`<div class="who">${r.at&&r.st?`${esc(r.st)} · ${esc(r.by||'')} ${fmt(r.at)}`:''}${ph.length?` <button class="lnk" data-pf="${v.id}|${it.id}">${ph.length} foto${ph.length>1?'s':''}</button>`:''}${resolved.length?` · ${resolved.length} NC resolvida${resolved.length>1?'s':''}`:''}</div>`:''}</div>`}
 function pfMatch(c){if(!pf)return true;if(pf==='geral')return !c.v;if(pf==='nc')return !!c.fase;const[v,i]=pf.split('|');return c.v===v&&(!i||c.i===i)}
 // itens da planilha de licitação ligados ao serviço, no local (casa) do ambiente
-const VLOC={casa01:'casa01',casa02t:'casa02',casa02p1:'casa02',casa03:'casa03',externa:'areaexterna'};
+const VLOC=O.vloc||{casa01:'casa01',casa02t:'casa02',casa02p1:'casa02',casa03:'casa03',externa:'areaexterna'};
 function licitHtml(s,v){if(!HASLIC)return '';if(!window.LICIT){if(!licitHtml.p)licitHtml.p=needLicit().then(ok=>{if(ok)renderSide()});return '<div class="licit meta">Carregando itens da planilha de licitação…</div>'}
   const loc=VLOC[s.v],L=itensAtuais().filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));
-  const locN={casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa'}[loc]||'';
+  const locN=(O.locn||{casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa'})[loc]||'';
   if(!L.length)return `<div class="licit meta">Nenhum item da planilha de licitação ligado a ${esc(v.n)} na ${esc(locN)}.</div>`;
   const tot=L.reduce((a,x)=>a+x[7],0);
   return `<details class="licit"><summary>Itens da planilha de licitação — ${L.some(x=>x[8]==='geral')?'obra toda':esc(locN)} (${L.length} · ${brl(tot)})</summary>
@@ -989,9 +989,9 @@ function repRdo(r){const d0=new Date(r.data+'T00:00').getTime(),ph=CMS.filter(c=
 // ---------- boletim de medição (planilha de licitação, em R$) ----------
 const HASLIC=OID==='gbm'||!!O.licitacao;
 const APPV=(document.querySelector('script[src*="app.js"]')?.src.split('?v=')[1])||'';
-async function needLicit(){if(window.LICIT)return true;if(!HASLIC)return false;try{await loadJs('licitacao.js'+(APPV?'?v='+APPV:''));return !!window.LICIT}catch(e){banner('Não foi possível carregar a planilha de licitação (licitacao.js).');return false}}
+async function needLicit(){if(window.LICIT)return true;if(!HASLIC)return false;try{await loadJs((O.licitacaoArq||'licitacao.js')+(APPV?'?v='+APPV:''));return !!window.LICIT}catch(e){banner('Não foi possível carregar a planilha de licitação (licitacao.js).');return false}}
 const brl=x=>x==null||isNaN(x)?'—':Number(x).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const LV={casa01:['casa01'],casa02:['casa02t','casa02p1'],casa03:['casa03'],geral:null,areaexterna:['externa']};
+const LV=O.lv||{casa01:['casa01'],casa02:['casa02t','casa02p1'],casa03:['casa03'],geral:null,areaexterna:['externa']};
 function pctOf(loc,app,cache){const k=loc+'|'+app;if(k in cache)return cache[k];const v=svcById[app];if(!v)return cache[k]=null;
   const vs=LV[loc],secs=SECTORS.filter(s=>(!vs||vs.includes(s.v))&&svcsOf(s).includes(v));let A=0,ok=0;
   const wa=secs.filter(s=>s.a>0),mean=wa.length?wa.reduce((t,s)=>t+s.a,0)/wa.length:1,w=s=>s.a>0?s.a:mean;
@@ -1059,7 +1059,7 @@ function adtResumo(list){const T0=LICIT.total;let acr=0,sup=0,dias=0;
   (list||adtAprov()).forEach(a=>{dias+=+a.dias||0;(a.linhas||[]).forEach(l=>{const v=(+l.dq||0)*(+l.pu||0);if(v>0)acr+=v;else sup-=v})});
   const lim=+(CFG.limite_acrescimo||25);return{T0,acr:r2(acr),sup:r2(sup),dias,lim,TA:r2(T0+acr-sup),pa:acr/T0,ps:sup/T0}}
 // ---------- valor retido por NC ----------
-const VLOC2={casa01:'casa01',casa02t:'casa02',casa02p1:'casa02',casa03:'casa03',externa:'areaexterna'};
+const VLOC2=VLOC;
 function ncValor(n){if(!window.LICIT)return null;const s=byId[n.setor],v=svcById[n.servico];if(!s||!v)return null;const loc=VLOC2[s.v];
   const its=itensAtuais().filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));if(!its.length)return 0;
   const vs=its.some(x=>x[8]==='geral')?null:LV[loc],secs=SECTORS.filter(x=>(!vs||vs.includes(x.v))&&svcsOf(x).includes(v));
@@ -1216,7 +1216,7 @@ async function renderCron(){const box=$('cronBox');if(!box)return;if(!await need
   box.innerHTML=`<div class="cronh"><label>Início da obra (ordem de serviço)<input type="date" id="cIni" value="${esc(ini)}" ${canWrite?'':'disabled'}></label>
      <div class="mtot">${[['Contrato',brl(T)],['Previsto até hoje',P?brl(prevTot)+` (${(prevTot/T*100).toFixed(1).replace('.',',')}%)`:'informe o início'],['Medido (boletins)',ROLE?brl(medTot)+` (${(medTot/T*100).toFixed(1).replace('.',',')}%)`:'só para a equipe'],['Liberado no mapa',brl(lib)+` (${(lib/T*100).toFixed(1).replace('.',',')}%)`]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>
    <div class="fig" id="cronFig"><svg></svg></div>
-   <p class="meta">Linha azul: curva prevista no cronograma da licitação (30 a 180 dias). Degraus verdes: valor medido nos boletins fechados. Ponto laranja: valor dos itens com FVS liberada no mapa hoje (só serviços que têm FVS: acabamentos das casas).</p>
+   <p class="meta">Linha azul: curva prevista no cronograma da licitação (${LICIT.cron.per.length} períodos de 30 dias). Degraus verdes: valor medido nos boletins fechados. Ponto laranja: valor dos itens com FVS liberada no mapa hoje (só os itens ligados a um serviço do mapa).</p>
    <div class="mx"><table class="cront"><thead><tr><th>Etapa</th><th>Contrato</th><th>Previsto até hoje</th><th>Medido</th><th>Liberado no mapa</th><th>Medido − previsto</th></tr></thead><tbody>
    ${LICIT.cron.lin.map(([it,n,tot])=>{const pf=P?P.find(x=>x.it===it).f*tot:null,mv=medMac[it]||0,lv=libMac[it]||0,dv=pf==null?null:mv-pf;
      return `<tr><td><b>${it}.</b> ${esc(n)}</td><td class="n">${brl(tot)}</td><td class="n">${pf==null?'—':brl(pf)+` <small>${(pf/tot*100).toFixed(0)}%</small>`}</td><td class="n">${ROLE?brl(mv)+` <small>${(mv/tot*100).toFixed(0)}%</small>`:'—'}</td><td class="n">${lv?brl(lv)+` <small>${(lv/tot*100).toFixed(0)}%</small>`:'—'}</td><td class="n ${dv!=null&&ROLE?(dv<-0.005*tot?'neg':'pos'):''}">${dv==null||!ROLE?'—':brl(dv)}</td></tr>`}).join('')}</tbody></table></div>`;
