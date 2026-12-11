@@ -326,7 +326,7 @@ const nRow=r=>({...r,aberta_em:+r.aberta_em,resolvida_em:r.resolvida_em?+r.resol
 async function load(){
   try{const recCols=canWrite?'*':'setor,fiscal_nome,emp_nome,data,obs,por,em';
     const [a,b,c,d]=await Promise.all([qO(sb.from('liberacoes').select('*').not('item','is',null),'liberacoes'),qO(sb.from('comentarios').select('*'),'comentarios').order('em',{ascending:false}).limit(20000),qO(sb.from('ncs').select('*'),'ncs'),qO(sb.from('recebimentos').select(recCols),'recebimentos')]);
-    const er=a.error||b.error||c.error||d.error;if(er)throw er;
+    const er=a.error||b.error||c.error;if(er)throw er;if(d.error){console.warn('recebimentos:',d.error.message);d.data=[]}
     const o={};for(const r of a.data)if(byId[r.setor])o[r.id]=fromRow(r);LIB=o;
     const local=CMS.filter(x=>localImg[x.f]);CMS=b.data.map(cRow).concat(local.filter(x=>!b.data.some(r=>r.id===x.id)));
     NCS=Object.fromEntries(c.data.map(r=>[r.id,nRow(r)]));REC=Object.fromEntries(d.data.map(r=>[r.setor,r]));
