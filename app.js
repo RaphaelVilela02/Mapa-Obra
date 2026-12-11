@@ -114,12 +114,13 @@ function pushpin(late){const g='pp'+(++PPN),c=late==='fix'?['#ffd27a','#f09a00',
   return `<defs><radialGradient id="${g}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient><linearGradient id="${g}n" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".5" stop-color="#e6e9ec"/><stop offset="1" stop-color="#6b7178"/></linearGradient></defs>`+
   `<ellipse cx="0" cy="0" rx="4.5" ry="1.6" fill="#000" opacity=".28"/><path d="M-.9-13 L.9-13 L.15 0 L-.15 0Z" fill="url(#${g}n)"/>`+
   `<circle cx="0" cy="-21" r="9.5" fill="url(#${g})" stroke="${c[2]}" stroke-width=".6"/><ellipse cx="-3" cy="-25" rx="3.2" ry="2.1" fill="#fff" opacity=".75" transform="rotate(-30 -3 -25)"/>`}
-// no computador, a planta cabe na parte visível da tela (sem precisar rolar a página para ver o resto)
-function fitWrap(){const w=document.querySelector('.mapwrap');if(!w)return;if(innerWidth<=900||document.body.classList.contains('app')){w.style.height='';return}
-  const t=w.getBoundingClientRect().top+scrollY;w.style.height=Math.max(420,innerHeight-t-8)+'px'}
-addEventListener('resize',()=>{const h=document.querySelector('.mapwrap')?.style.height;fitWrap()});
+// enquadramento inicial: a planta inteira na parte do mapa que está visível na tela (sem encolher o mapa)
+function fitVb(V){const r=$("map").getBoundingClientRect();if(!r.width||!r.height)return[...V.b];
+  const top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight),visH=bot-top;if(visH<=0||visH>=r.height*.92)return[...V.b];
+  const sc=Math.max(V.b[2]/r.width,V.b[3]/visH)*1.04,cx=V.b[0]+V.b[2]/2,cy=V.b[1]+V.b[3]/2;
+  return[cx-r.width*sc/2,cy-((top+bot)/2-r.top)*sc,r.width*sc,r.height*sc]}
 function renderMap(){
-  const V=VIEWS.find(v=>v.id===view);if(!vb){fitWrap();vb=[...V.b]}
+  const V=VIEWS.find(v=>v.id===view);if(!vb)vb=fitVb(V);
   $('map').setAttribute('viewBox',vb.join(' '));
   $('map').innerHTML=(V.opaco?`<image href="${V.img}" x="${V.b[0]}" y="${V.b[1]}" width="${V.b[2]}" height="${V.b[3]}" preserveAspectRatio="none"/>`:'')+SECTORS.filter(s=>s.v===view&&!s.l).map(s=>{const c=colorOf(s),cls='sec'+(c==='var(--ini)'?' ini':'')+(s.id===sel?' sel':'')+(passFilter(s)?'':' dim');const tt=`<title>${esc(s.n)} — ${SIT[info(s).sit][0]}</title>`;
     return s.p?`<polygon class="${cls}" data-id="${s.id}" points="${s.p}" fill="${c}" stroke="${c==='transparent'?'#999':c}">${tt}</polygon>`:
@@ -811,7 +812,7 @@ function toSvg(cx,cy){const r=svg.getBoundingClientRect();const sc=Math.max(vb[2
 function clampVb(){const V=VIEWS.find(v=>v.id===view),r=svg.getBoundingClientRect();if(!vb||!r.width||!r.height)return;
   const sc=Math.max(vb[2]/r.width,vb[3]/r.height),W=r.width*sc,H=r.height*sc,ox=(W-vb[2])/2,oy=(H-vb[3])/2,m=Math.max(V.b[2],V.b[3])*0.08;
   const x0=V.b[0]-m,x1=V.b[0]+V.b[2]+m,y0=V.b[1]-m,y1=V.b[1]+V.b[3]+m;
-  const fx=x=>W>=x1-x0?(x0+x1-W)/2:Math.min(Math.max(x,x0),x1-W),fy=y=>H>=y1-y0?(y0+y1-H)/2:Math.min(Math.max(y,y0),y1-H);
+  const fx=x=>W>=x1-x0?Math.min(Math.max(x,x1-W),x0):Math.min(Math.max(x,x0),x1-W),fy=y=>H>=y1-y0?Math.min(Math.max(y,y1-H),y0):Math.min(Math.max(y,y0),y1-H);
   vb[0]=fx(vb[0]-ox)+ox;vb[1]=fy(vb[1]-oy)+oy}
 function zoomAt(cx,cy,f){const[x,y]=toSvg(cx,cy);const V=VIEWS.find(v=>v.id===view);
   const nw=Math.min(Math.max(vb[2]*f,V.b[2]/30),V.b[2]*1.6);f=nw/vb[2];
