@@ -1470,7 +1470,6 @@ window.OBRA={
 "i_painel",
 "limpeza"
 ],
-"r": "PIT-03",
 "p": "272,220 706,220 706,600 272,600",
 "x": 489.0,
 "y": 410.0
@@ -1484,7 +1483,6 @@ window.OBRA={
 "i_painel",
 "limpeza"
 ],
-"r": "PIT-04",
 "p": "858,218 1294,218 1294,600 858,600",
 "x": 1076.0,
 "y": 409.0
@@ -1498,7 +1496,6 @@ window.OBRA={
 "i_painel",
 "limpeza"
 ],
-"r": "PIT-05",
 "p": "1445,216 1858,216 1858,600 1445,600",
 "x": 1651.5,
 "y": 408.0
@@ -1543,58 +1540,298 @@ window.OBRA={
 "y": 643.0
 },
 {
-"id": "itq-norte-coletor-norte-pv-36-a-pv-41",
-"n": "Coletor norte — PV-36 a PV-41",
+"id": "itq-norte-coletor-norte-pv-36-a-pv-37",
+"n": "Coletor norte — PV-36 a PV-37",
 "v": "itq-norte",
 "svc": [
 "i_esg"
 ],
-"r": "PV-36 a 41",
-"l": "258,208 425,208 558,207 648,207 756,208 881,207",
-"x": 569.5,
+"l": "258,208 425,208",
+"x": 341.5,
+"y": 208.0,
+"ly": 199.0,
+"m": 79.6,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-37-a-pv-38",
+"n": "Coletor norte — PV-37 a PV-38",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "425,208 558,207",
+"x": 491.5,
+"y": 207.5,
+"ly": 198.5,
+"m": 63.4,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-38-a-pv-39",
+"n": "Coletor norte — PV-38 a PV-39",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "558,207 648,207",
+"x": 603.0,
 "y": 207.0,
-"ly": 198.0
+"ly": 198.0,
+"m": 42.9,
+"grupo": "Coletor norte"
 },
 {
-"id": "itq-norte-coletor-norte-pv-41-a-pv-48",
-"n": "Coletor norte — PV-41 a PV-48",
+"id": "itq-norte-coletor-norte-pv-39-a-pv-40",
+"n": "Coletor norte — PV-39 a PV-40",
 "v": "itq-norte",
 "svc": [
 "i_esg"
 ],
-"r": "PV-41 a 48",
-"l": "881,207 1007,205 1136,205 1309,204 1365,204 1424,204 1576,203 1729,202 1858,201",
-"x": 1369.5,
+"l": "648,207 756,208",
+"x": 702.0,
+"y": 207.5,
+"ly": 198.5,
+"m": 51.5,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-40-a-pv-41",
+"n": "Coletor norte — PV-40 a PV-41",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "756,208 881,207",
+"x": 818.5,
+"y": 207.5,
+"ly": 198.5,
+"m": 59.6,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-41-a-pv-42",
+"n": "Coletor norte — PV-41 a PV-42",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "881,207 1007,205",
+"x": 944.0,
+"y": 206.0,
+"ly": 197.0,
+"m": 60.0,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-42-a-pv-43",
+"n": "Coletor norte — PV-42 a PV-43",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "1007,205 1136,205",
+"x": 1071.5,
+"y": 205.0,
+"ly": 196.0,
+"m": 61.5,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-43-a-pv-44",
+"n": "Coletor norte — PV-43 a PV-44",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "1136,205 1309,204",
+"x": 1222.5,
+"y": 204.5,
+"ly": 195.5,
+"m": 82.4,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-44-a-pv-45",
+"n": "Coletor norte — PV-44 a PV-45",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "1309,204 1365,204",
+"x": 1337.0,
 "y": 204.0,
-"ly": 195,
-"lx": 1160
+"ly": 195.0,
+"m": 26.7,
+"grupo": "Coletor norte"
 },
 {
-"id": "itq-norte-coletor-oeste-pit-03-pv-36-a-pv-04",
-"n": "Coletor oeste PIT-03 — PV-36 a PV-04",
+"id": "itq-norte-coletor-norte-pv-45-a-pv-46",
+"n": "Coletor norte — PV-45 a PV-46",
 "v": "itq-norte",
 "svc": [
 "i_esg"
 ],
-"r": "PV-36 a 04",
-"l": "258,208 259,280 260,375 262,524 265,641",
-"x": 260.7,
-"y": 424.5,
-"ly": 415.5
+"l": "1365,204 1424,204",
+"x": 1394.5,
+"y": 204.0,
+"ly": 195.0,
+"m": 28.1,
+"grupo": "Coletor norte"
 },
 {
-"id": "itq-norte-coletor-sul-pit-03-pv-04-a-pv-08",
-"n": "Coletor sul PIT-03 — PV-04 a PV-08",
+"id": "itq-norte-coletor-norte-pv-46-a-pv-47",
+"n": "Coletor norte — PV-46 a PV-47",
 "v": "itq-norte",
 "svc": [
 "i_esg"
 ],
-"r": "PV-04 a 08",
-"l": "265,641 388,641 562,641 680,640 803,641",
-"x": 534.0,
+"l": "1424,204 1576,203",
+"x": 1500.0,
+"y": 203.5,
+"ly": 194.5,
+"m": 72.4,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-47-a-pv-48",
+"n": "Coletor norte — PV-47 a PV-48",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "1576,203 1729,202",
+"x": 1652.5,
+"y": 202.5,
+"ly": 193.5,
+"m": 72.9,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-norte-pv-48-a-limite-da-prancha",
+"n": "Coletor norte — PV-48 a limite da prancha",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "1729,202 1858,201",
+"x": 1793.5,
+"y": 201.5,
+"ly": 192.5,
+"m": 61.5,
+"grupo": "Coletor norte"
+},
+{
+"id": "itq-norte-coletor-oeste-pit-03-pv-36-a-novo-executar",
+"n": "Coletor oeste PIT-03 — PV-36 a novo (executar)",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "258,208 259,280",
+"x": 258.5,
+"y": 244.0,
+"ly": 235.0,
+"m": 34.3,
+"grupo": "Coletor oeste PIT-03"
+},
+{
+"id": "itq-norte-coletor-oeste-pit-03-novo-executar-a-pv-35",
+"n": "Coletor oeste PIT-03 — novo (executar) a PV-35",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "259,280 260,375",
+"x": 259.5,
+"y": 327.5,
+"ly": 318.5,
+"m": 45.3,
+"grupo": "Coletor oeste PIT-03"
+},
+{
+"id": "itq-norte-coletor-oeste-pit-03-pv-35-a-pv-03",
+"n": "Coletor oeste PIT-03 — PV-35 a PV-03",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "260,375 262,524",
+"x": 261.0,
+"y": 449.5,
+"ly": 440.5,
+"m": 71.0,
+"grupo": "Coletor oeste PIT-03"
+},
+{
+"id": "itq-norte-coletor-oeste-pit-03-pv-03-a-pv-04",
+"n": "Coletor oeste PIT-03 — PV-03 a PV-04",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "262,524 265,641",
+"x": 263.5,
+"y": 582.5,
+"ly": 573.5,
+"m": 55.8,
+"grupo": "Coletor oeste PIT-03"
+},
+{
+"id": "itq-norte-coletor-sul-pit-03-pv-04-a-pv-05",
+"n": "Coletor sul PIT-03 — PV-04 a PV-05",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "265,641 388,641",
+"x": 326.5,
 "y": 641.0,
-"ly": 622,
-"lx": 420
+"ly": 632.0,
+"m": 58.6,
+"grupo": "Coletor sul PIT-03"
+},
+{
+"id": "itq-norte-coletor-sul-pit-03-pv-05-a-pv-06",
+"n": "Coletor sul PIT-03 — PV-05 a PV-06",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "388,641 562,641",
+"x": 475.0,
+"y": 641.0,
+"ly": 632.0,
+"m": 82.9,
+"grupo": "Coletor sul PIT-03"
+},
+{
+"id": "itq-norte-coletor-sul-pit-03-pv-06-a-pv-07",
+"n": "Coletor sul PIT-03 — PV-06 a PV-07",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "562,641 680,640",
+"x": 621.0,
+"y": 640.5,
+"ly": 631.5,
+"m": 56.2,
+"grupo": "Coletor sul PIT-03"
+},
+{
+"id": "itq-norte-coletor-sul-pit-03-pv-07-a-pv-08",
+"n": "Coletor sul PIT-03 — PV-07 a PV-08",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "680,640 803,641",
+"x": 741.5,
+"y": 640.5,
+"ly": 631.5,
+"m": 58.6,
+"grupo": "Coletor sul PIT-03"
 },
 {
 "id": "itq-norte-emissario-pv-08-a-pv-09",
@@ -1603,11 +1840,26 @@ window.OBRA={
 "svc": [
 "i_esg"
 ],
-"r": "PV-08 a 09",
-"l": "803,641 900,803 925,858",
-"x": 867.0,
-"y": 747.9,
-"ly": 738.9
+"l": "803,641 900,803",
+"x": 851.5,
+"y": 722.0,
+"ly": 713.0,
+"m": 90.0,
+"grupo": "Emissário"
+},
+{
+"id": "itq-norte-emissario-pv-09-a-limite-da-prancha",
+"n": "Emissário — PV-09 a limite da prancha",
+"v": "itq-norte",
+"svc": [
+"i_esg"
+],
+"l": "900,803 925,858",
+"x": 912.5,
+"y": 830.5,
+"ly": 821.5,
+"m": 28.8,
+"grupo": "Emissário"
 },
 {
 "id": "itq-norte-adutora-rotula-ate-pit-03",
@@ -1620,7 +1872,8 @@ window.OBRA={
 "l": "1395,858 1395,720 1380,690 680,688 680,662",
 "x": 1102.8,
 "y": 689.2,
-"ly": 680.2
+"ly": 680.2,
+"m": 427.6
 },
 {
 "id": "itq-norte-adutora-ramal-pit-04",
@@ -1634,6 +1887,7 @@ window.OBRA={
 "x": 1268.0,
 "y": 674.5,
 "ly": 690,
+"m": 13.8,
 "lx": 1305
 },
 {
@@ -1648,6 +1902,7 @@ window.OBRA={
 "x": 1646.5,
 "y": 687.9,
 "ly": 690,
+"m": 225.3,
 "lx": 1700
 },
 {
@@ -1663,7 +1918,8 @@ window.OBRA={
 "y": 668.0,
 "ring": 1,
 "lx": 300,
-"ly": 179
+"ly": 179,
+"m": 991.9
 },
 {
 "id": "itq-norte-iluminacao-da-muralha-d-pit-04",
@@ -1678,7 +1934,8 @@ window.OBRA={
 "y": 668.0,
 "ring": 1,
 "lx": 850,
-"ly": 177
+"ly": 177,
+"m": 1035.7
 },
 {
 "id": "itq-norte-iluminacao-da-muralha-e-pit-05",
@@ -1693,7 +1950,8 @@ window.OBRA={
 "y": 668.0,
 "ring": 1,
 "lx": 1448,
-"ly": 176
+"ly": 176,
+"m": 929.9
 },
 {
 "id": "itq-sul-pit-02",
@@ -1704,7 +1962,6 @@ window.OBRA={
 "i_painel",
 "limpeza"
 ],
-"r": "PIT-02",
 "p": "152,32 570,32 604,152 202,246",
 "x": 376.5,
 "y": 92.0
@@ -1718,7 +1975,6 @@ window.OBRA={
 "i_painel",
 "limpeza"
 ],
-"r": "PIT-01",
 "p": "218,358 654,264 728,698 312,790",
 "x": 477.0,
 "y": 528.0
@@ -1768,69 +2024,298 @@ window.OBRA={
 "y": 679.0
 },
 {
-"id": "itq-sul-coletor-oeste-pit-02-e-pit-01-pv-11-a-pv-29",
-"n": "Coletor oeste PIT-02 e PIT-01 — PV-11 a PV-29",
+"id": "itq-sul-coletor-oeste-pit-02-e-pit-01-pv-11-a-pv-12",
+"n": "Coletor oeste PIT-02 e PIT-01 — PV-11 a PV-12",
 "v": "itq-sul",
 "svc": [
 "i_esg"
 ],
-"r": "PV-11 a 29",
-"l": "155,88 188,246 225,380 257,506 285,633 318,786",
-"x": 239.3,
-"y": 436.3,
-"ly": 427.3
+"l": "155,88 188,246",
+"x": 171.5,
+"y": 167.0,
+"ly": 158.0,
+"m": 78.0,
+"grupo": "Coletor oeste PIT-02 e PIT-01"
 },
 {
-"id": "itq-sul-coletor-pit-02-pv-12-a-pv-16",
-"n": "Coletor PIT-02 — PV-12 a PV-16",
+"id": "itq-sul-coletor-oeste-pit-02-e-pit-01-pv-12-a-pv-26",
+"n": "Coletor oeste PIT-02 e PIT-01 — PV-12 a PV-26",
 "v": "itq-sul",
 "svc": [
 "i_esg"
 ],
-"r": "PV-12 a 16",
-"l": "188,246 335,212 478,178 617,148 637,234",
-"x": 445.2,
-"y": 185.8,
-"ly": 176.8
+"l": "188,246 225,380",
+"x": 206.5,
+"y": 313.0,
+"ly": 304.0,
+"m": 67.1,
+"grupo": "Coletor oeste PIT-02 e PIT-01"
 },
 {
-"id": "itq-sul-coletor-leste-pit-01-pv-16-a-pv-18",
-"n": "Coletor leste PIT-01 — PV-16 a PV-18",
+"id": "itq-sul-coletor-oeste-pit-02-e-pit-01-pv-26-a-pv-27",
+"n": "Coletor oeste PIT-02 e PIT-01 — PV-26 a PV-27",
 "v": "itq-sul",
 "svc": [
 "i_esg"
 ],
-"r": "PV-16 a 18",
-"l": "637,234 673,388 717,571",
-"x": 676.5,
-"y": 402.6,
-"ly": 393.6
+"l": "225,380 257,506",
+"x": 241.0,
+"y": 443.0,
+"ly": 434.0,
+"m": 62.8,
+"grupo": "Coletor oeste PIT-02 e PIT-01"
 },
 {
-"id": "itq-sul-coletor-sul-pv-29-a-pv-34",
-"n": "Coletor sul — PV-29 a PV-34",
+"id": "itq-sul-coletor-oeste-pit-02-e-pit-01-pv-27-a-pv-28",
+"n": "Coletor oeste PIT-02 e PIT-01 — PV-27 a PV-28",
 "v": "itq-sul",
 "svc": [
 "i_esg"
 ],
-"r": "PV-29 a 34",
-"l": "318,786 465,752 490,853 625,945 805,898",
-"x": 529.0,
-"y": 879.6,
-"ly": 870.6
+"l": "257,506 285,633",
+"x": 271.0,
+"y": 569.5,
+"ly": 560.5,
+"m": 62.8,
+"grupo": "Coletor oeste PIT-02 e PIT-01"
 },
 {
-"id": "itq-sul-coletor-adm-geral-pv-18-a-pv-25",
-"n": "Coletor ADM geral — PV-18 a PV-25",
+"id": "itq-sul-coletor-oeste-pit-02-e-pit-01-pv-28-a-pv-29",
+"n": "Coletor oeste PIT-02 e PIT-01 — PV-28 a PV-29",
 "v": "itq-sul",
 "svc": [
 "i_esg"
 ],
-"r": "PV-18 a 25",
-"l": "717,571 803,579 950,543 1082,513 1105,590 1120,663 1137,735 1155,800",
-"x": 1044.6,
-"y": 521.5,
-"ly": 512.5
+"l": "285,633 318,786",
+"x": 301.5,
+"y": 709.5,
+"ly": 700.5,
+"m": 75.6,
+"grupo": "Coletor oeste PIT-02 e PIT-01"
+},
+{
+"id": "itq-sul-coletor-pit-02-pv-12-a-pv-13",
+"n": "Coletor PIT-02 — PV-12 a PV-13",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "188,246 335,212",
+"x": 261.5,
+"y": 229.0,
+"ly": 220.0,
+"m": 72.9,
+"grupo": "Coletor PIT-02"
+},
+{
+"id": "itq-sul-coletor-pit-02-pv-13-a-pv-14",
+"n": "Coletor PIT-02 — PV-13 a PV-14",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "335,212 478,178",
+"x": 406.5,
+"y": 195.0,
+"ly": 186.0,
+"m": 71.0,
+"grupo": "Coletor PIT-02"
+},
+{
+"id": "itq-sul-coletor-pit-02-pv-14-a-pv-15",
+"n": "Coletor PIT-02 — PV-14 a PV-15",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "478,178 617,148",
+"x": 547.5,
+"y": 163.0,
+"ly": 154.0,
+"m": 68.7,
+"grupo": "Coletor PIT-02"
+},
+{
+"id": "itq-sul-coletor-pit-02-pv-15-a-pv-16",
+"n": "Coletor PIT-02 — PV-15 a PV-16",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "617,148 637,234",
+"x": 627.0,
+"y": 191.0,
+"ly": 182.0,
+"m": 42.6,
+"grupo": "Coletor PIT-02"
+},
+{
+"id": "itq-sul-coletor-leste-pit-01-pv-16-a-pv-17",
+"n": "Coletor leste PIT-01 — PV-16 a PV-17",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "637,234 673,388",
+"x": 655.0,
+"y": 311.0,
+"ly": 302.0,
+"m": 76.4,
+"grupo": "Coletor leste PIT-01"
+},
+{
+"id": "itq-sul-coletor-leste-pit-01-pv-17-a-pv-18",
+"n": "Coletor leste PIT-01 — PV-17 a PV-18",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "673,388 717,571",
+"x": 695.0,
+"y": 479.5,
+"ly": 470.5,
+"m": 90.9,
+"grupo": "Coletor leste PIT-01"
+},
+{
+"id": "itq-sul-coletor-sul-pv-29-a-pv-30",
+"n": "Coletor sul — PV-29 a PV-30",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "318,786 465,752",
+"x": 391.5,
+"y": 769.0,
+"ly": 760.0,
+"m": 72.9,
+"grupo": "Coletor sul"
+},
+{
+"id": "itq-sul-coletor-sul-pv-30-a-pv-31",
+"n": "Coletor sul — PV-30 a PV-31",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "465,752 490,853",
+"x": 477.5,
+"y": 802.5,
+"ly": 793.5,
+"m": 50.3,
+"grupo": "Coletor sul"
+},
+{
+"id": "itq-sul-coletor-sul-pv-31-a-pv-34",
+"n": "Coletor sul — PV-31 a PV-34",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "490,853 625,945 805,898",
+"x": 636.0,
+"y": 942.1,
+"ly": 933.1,
+"m": 168.8,
+"grupo": "Coletor sul"
+},
+{
+"id": "itq-sul-coletor-adm-geral-pv-18-a-pv-19",
+"n": "Coletor ADM geral — PV-18 a PV-19",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "717,571 803,579",
+"x": 760.0,
+"y": 575.0,
+"ly": 566.0,
+"m": 41.7,
+"grupo": "Coletor ADM geral"
+},
+{
+"id": "itq-sul-coletor-adm-geral-pv-19-a-pv-20",
+"n": "Coletor ADM geral — PV-19 a PV-20",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "803,579 950,543",
+"x": 876.5,
+"y": 561.0,
+"ly": 552.0,
+"m": 73.1,
+"grupo": "Coletor ADM geral"
+},
+{
+"id": "itq-sul-coletor-adm-geral-pv-20-a-pv-21",
+"n": "Coletor ADM geral — PV-20 a PV-21",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "950,543 1082,513",
+"x": 1016.0,
+"y": 528.0,
+"ly": 519.0,
+"m": 65.4,
+"grupo": "Coletor ADM geral"
+},
+{
+"id": "itq-sul-coletor-adm-geral-pv-21-a-pv-22",
+"n": "Coletor ADM geral — PV-21 a PV-22",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "1082,513 1105,590",
+"x": 1093.5,
+"y": 551.5,
+"ly": 542.5,
+"m": 38.8,
+"grupo": "Coletor ADM geral"
+},
+{
+"id": "itq-sul-coletor-adm-geral-pv-22-a-pv-23",
+"n": "Coletor ADM geral — PV-22 a PV-23",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "1105,590 1120,663",
+"x": 1112.5,
+"y": 626.5,
+"ly": 617.5,
+"m": 36.0,
+"grupo": "Coletor ADM geral"
+},
+{
+"id": "itq-sul-coletor-adm-geral-pv-23-a-pv-24",
+"n": "Coletor ADM geral — PV-23 a PV-24",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "1120,663 1137,735",
+"x": 1128.5,
+"y": 699.0,
+"ly": 690.0,
+"m": 35.7,
+"grupo": "Coletor ADM geral"
+},
+{
+"id": "itq-sul-coletor-adm-geral-pv-24-a-pv-25",
+"n": "Coletor ADM geral — PV-24 a PV-25",
+"v": "itq-sul",
+"svc": [
+"i_esg"
+],
+"l": "1137,735 1155,800",
+"x": 1146.0,
+"y": 767.5,
+"ly": 758.5,
+"m": 32.6,
+"grupo": "Coletor ADM geral"
 },
 {
 "id": "itq-sul-adutora-casa-de-bombas-ate-a-via-principal",
@@ -1844,6 +2329,7 @@ window.OBRA={
 "x": 1002.9,
 "y": 525.2,
 "ly": 548,
+"m": 135.4,
 "lx": 925
 },
 {
@@ -1857,7 +2343,8 @@ window.OBRA={
 "l": "866,555 689,700",
 "x": 777.5,
 "y": 627.5,
-"ly": 618.5
+"ly": 618.5,
+"m": 110.5
 },
 {
 "id": "itq-sul-adutora-tronco-norte-pit-02-e-pits-03-04-05",
@@ -1870,7 +2357,8 @@ window.OBRA={
 "l": "866,555 764,81 752,2",
 "x": 806.6,
 "y": 278.9,
-"ly": 269.9
+"ly": 269.9,
+"m": 272.8
 },
 {
 "id": "itq-sul-adutora-ramal-pit-02",
@@ -1883,7 +2371,8 @@ window.OBRA={
 "l": "774,128 585,164",
 "x": 679.5,
 "y": 146.0,
-"ly": 137.0
+"ly": 137.0,
+"m": 92.9
 },
 {
 "id": "itq-sul-iluminacao-da-muralha-a-pit-01",
@@ -1898,7 +2387,8 @@ window.OBRA={
 "y": 699.0,
 "ring": 1,
 "lx": 260,
-"ly": 364
+"ly": 364,
+"m": 897.0
 },
 {
 "id": "itq-sul-iluminacao-da-muralha-b-pit-02",
@@ -1913,7 +2403,8 @@ window.OBRA={
 "y": 168.3,
 "ring": 1,
 "lx": 200,
-"ly": 18
+"ly": 18,
+"m": 631.1
 },
 {
 "id": "itq-sul-iluminacao-da-muralha-f-adm-geral",
@@ -1928,7 +2419,8 @@ window.OBRA={
 "y": 862.0,
 "ring": 1,
 "lx": 1000,
-"ly": 484
+"ly": 484,
+"m": 626.0
 },
 {
 "id": "itq-voc-trecho-0-00-a-3-00-talude-ne-retaludamento-e",
@@ -2001,7 +2493,8 @@ window.OBRA={
 "l": "322,586 500,452",
 "x": 411.0,
 "y": 519.0,
-"ly": 510.0
+"ly": 510.0,
+"m": 28.3
 },
 {
 "id": "itq-voc-canaleta-de-crista-lado-ne",
@@ -2014,7 +2507,8 @@ window.OBRA={
 "l": "704,396 798,262",
 "x": 751.0,
 "y": 329.0,
-"ly": 320.0
+"ly": 320.0,
+"m": 20.8
 },
 {
 "id": "itq-voc-area-de-aterro-material-da-contencao",
@@ -2039,7 +2533,8 @@ window.OBRA={
 "l": "57,20 60,155 1015,155",
 "x": 470.0,
 "y": 155.0,
-"ly": 146.0
+"ly": 146.0,
+"m": 699.8
 },
 {
 "id": "itq-dren-drenagem-1-1-curva-ate-o-lancamento",
@@ -2052,7 +2547,8 @@ window.OBRA={
 "l": "360,175 520,180 600,260 620,360",
 "x": 539.5,
 "y": 199.5,
-"ly": 190.5
+"ly": 190.5,
+"m": 240.9
 },
 {
 "id": "itq-dren-drenagem-1-2-trecho-norte",
@@ -2065,7 +2561,8 @@ window.OBRA={
 "l": "285,485 1060,485",
 "x": 672.5,
 "y": 485.0,
-"ly": 476.0
+"ly": 476.0,
+"m": 497.6
 },
 {
 "id": "itq-dren-drenagem-1-2-trecho-oeste-ete",
@@ -2078,7 +2575,8 @@ window.OBRA={
 "l": "173,380 182,440 182,700 275,725 280,875",
 "x": 182.0,
 "y": 662.9,
-"ly": 653.9
+"ly": 653.9,
+"m": 364.1
 },
 {
 "id": "itq-dren-drenagem-1-2-trecho-sul",
@@ -2091,7 +2589,8 @@ window.OBRA={
 "l": "280,875 1060,875",
 "x": 670.0,
 "y": 875.0,
-"ly": 866.0
+"ly": 866.0,
+"m": 500.8
 },
 {
 "id": "itq-ete-muro-da-ete-lado-oeste",
@@ -2441,6 +2940,21 @@ window.OBRA={
 "arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ORC_UNI_LIC.xlsx",
 "obs": "Kit licitante PRSLOT3"
 }
+],
+"equipamentos": [
+"Escavadeira hidráulica",
+"Retroescavadeira",
+"Pá carregadeira",
+"Motoniveladora",
+"Rolo compactador",
+"Compactador de placa / sapo",
+"Caminhão basculante",
+"Caminhão pipa",
+"Caminhão munck",
+"Perfuratriz (grampos e drenos)",
+"Bomba de concreto / projeção",
+"Betoneira",
+"Gerador"
 ],
 "licitacao": true,
 "licitacaoArq": "licitacao-itq.js",
