@@ -294,7 +294,7 @@ const obDel=k=>tx('outbox','readwrite',s=>s.delete(k));
 const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
 const kvGet=k=>tx('kv','readonly',s=>s.get(k));
 const isNet=e=>!navigator.onLine||!e||/fetch|network|load failed|timeout/i.test(e.message||String(e))||e.status===0;
-const OBT=new Set(['liberacoes','comentarios','ncs','recebimentos','rdo','medicoes','termos','aditivos','config','projetos','ensaios','comunicacoes','prazos']);let HASOBRA=false;
+const OBT=new Set(['liberacoes','comentarios','ncs','recebimentos','rdo','medicoes','termos','aditivos','config','projetos','ensaios','comunicacoes','prazos','aditivos_ctrl']);let HASOBRA=false;
 const tagO=(tb,r)=>HASOBRA&&OBT.has(tb)&&r&&r.obra==null?{...r,obra:OID}:r;
 const qO=(q,tb)=>HASOBRA&&OBT.has(tb)?q.eq('obra',OID):q;
 async function exec(op){let r;
@@ -1523,14 +1523,14 @@ const SECS=[
  {id:'cadastro',n:'Cadastro da obra',ic:'gear',g:'',m:1},
  {id:'equipe',n:'Equipe e acessos',ic:'people',g:'',m:1}];
 const ico=k=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${IC[k]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-let PRJ=null,ENS=null,COM=null,PRZ=null,MEDS=null,RDOS=null,MEMB=null,SQLFALTA=false,SECLOAD=null,PSEC='inicio';
+let ADC=null,PRJ=null,ENS=null,COM=null,PRZ=null,MEDS=null,RDOS=null,MEMB=null,SQLFALTA=false,SECLOAD=null,PSEC='inicio';
 const dDays=d=>d?Math.round((new Date(String(d).slice(0,10)+'T12:00')-new Date(today()+'T12:00'))/864e5):null;
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+Math.round(n));return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
 const isMissing=e=>/relation|does not exist|schema cache|Could not find/i.test(e&&e.message||'');
 async function qList(tb,order,asc){if(!ROLE)return[];try{let q=qO(sb.from(tb).select('*'),tb);const {data,error}=await q.order(order||'em',{ascending:asc!==false});if(error)throw error;return data||[]}
   catch(e){if(isMissing(e))SQLFALTA=true;else console.error(e);return[]}}
 async function loadSec(force){if(SECLOAD&&!force)return SECLOAD;
-  SECLOAD=(async()=>{SQLFALTA=false;[PRJ,ENS,COM,PRZ,MEDS,RDOS]=await Promise.all([qList('projetos','data',false),qList('ensaios','data',false),qList('comunicacoes','numero',false),qList('prazos','data'),qList('medicoes','numero'),qList('rdo','data',false)]);{const db=PRJ||[];PRJ=[...(O.projetos||[]).filter(f=>!db.some(r=>r.codigo&&r.codigo===f.codigo)),...db]}})();
+  SECLOAD=(async()=>{SQLFALTA=false;[PRJ,ENS,COM,PRZ,MEDS,RDOS]=await Promise.all([qList('projetos','data',false),qList('ensaios','data',false),qList('comunicacoes','numero',false),qList('prazos','data'),qList('medicoes','numero'),qList('rdo','data',false)]);ADC=await qList('aditivos_ctrl','data_solicitacao',false);adcAviso();{const db=PRJ||[];PRJ=[...(O.projetos||[]).filter(f=>!db.some(r=>r.codigo&&r.codigo===f.codigo)),...db]}})();
   return SECLOAD}
 async function dbSave(tb,row,isNew){try{const r=isNew?await sb.from(tb).insert(row):await sb.from(tb).update(row).eq('id',row.id);if(r.error)throw r.error;return true}
   catch(e){banner(isMissing(e)?'Esta seção ainda não foi ativada no banco: rode o arquivo SQL-painel-secoes.sql no Supabase.':'Não foi possível salvar: '+(e.message||'sem internet'));return false}}
@@ -1581,17 +1581,19 @@ function agenda(){const L=[];const add=(d,t,k,go,extra)=>{if(d)L.push({d:String(
   (COM||[]).filter(c=>c.status==='Aberta'&&c.prazo).forEach(c=>add(c.prazo,`${c.tipo} nº ${c.numero} — prazo de resposta · ${c.assunto}`,'Comunicação','sec:comunic'));
   (ENS||[]).filter(x=>x.validade).forEach(x=>add(x.validade,`Validade: ${x.tipo}${x.local?' · '+x.local:''}`,'Ensaio/laudo','sec:ensaios'));
   (PRZ||[]).filter(x=>!x.feito).forEach(x=>add(x.data,x.titulo,x.tipo||'Prazo','prz:'+x.id,{man:x}));
+  (ADC||[]).filter(adcAberto).forEach(x=>{if(x.prazo_envio)add(x.prazo_envio,`${adcNome(x)} — prazo limite para envio${x.objeto?' · '+x.objeto:''}`,'Aditivo','adc:'+x.id,{aviso:x.aviso_dias||7})});
   const fim=contractEnd();if(fim)add(fim,'Término do prazo contratual (com aditivos aprovados)','Contrato','sec:financeiro');
   if(CFG.inicio){const n=Math.floor(Math.max(0,dDays(CFG.inicio)*-1)/30)+1;add(addDays(CFG.inicio,n*30),`Medição nº ${n} (fim do ${n}º período de 30 dias)`,'Medição','sec:financeiro')}
   return L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
-function alertCount(){return agenda().filter(a=>{const d=dDays(a.d);return d<=7}).length}
-function agRow(a){const d=dDays(a.d),cls=d<0?'late':d<=7?'soon':'';const w=d<0?`venceu há ${-d} dia${d===-1?'':'s'}`:d===0?'hoje':`em ${d} dia${d===1?'':'s'}`;
+function alertCount(){return agenda().filter(a=>{const d=dDays(a.d);return d<=(a.aviso||7)}).length}
+function agRow(a){const d=dDays(a.d),cls=d<0?'late':d<=(a.aviso||7)?'soon':'';const w=d<0?`venceu há ${-d} dia${d===-1?'':'s'}`:d===0?'hoje':`em ${d} dia${d===1?'':'s'}`;
   return `<li class="ag ${cls}"><button data-go="${esc(a.go)}"><span class="agd"><b>${fmtD(a.d).slice(0,5)}</b><small>${w}</small></span><span class="agt"><span class="agk">${esc(a.k)}</span>${esc(a.t)}</span></button>${a.man&&canWrite?`<button class="btn sm" data-przok="${a.man.id}" title="Marcar como feito">✓ Feito</button>`:''}</li>`}
 $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');
-  if(g){const[k,v]=g.dataset.go.split(/:(.*)/);if(k==='sec'){APP?(PSEC=v,setAt('painel')):setTab(v)}else if(k==='nc'){const[a,b,c]=v.split('|');if(!APP)setTab('mapa');goItem(a,b,c)}else if(k==='prz'){editPrazo((PRZ||[]).find(x=>x.id===v))}else if(k==='view'){view=v;vb=null;APP?setAt('mapa'):setTab('mapa')}else if(k==='amb'&&byId[v]){if(!APP)setTab('mapa');select(v,false);if(APP)setAt('amb')}return}
+  if(g){const[k,v]=g.dataset.go.split(/:(.*)/);if(k==='sec'){APP?(PSEC=v,setAt('painel')):setTab(v)}else if(k==='nc'){const[a,b,c]=v.split('|');if(!APP)setTab('mapa');goItem(a,b,c)}else if(k==='prz'){editPrazo((PRZ||[]).find(x=>x.id===v))}else if(k==='view'){view=v;vb=null;APP?setAt('mapa'):setTab('mapa')}else if(k==='amb'&&byId[v]){if(!APP)setTab('mapa');select(v,false);if(APP)setAt('amb')}else if(k==='adc'){editAdc((ADC||[]).find(x=>x.id===v))}return}
   const ok=e.target.closest('[data-przok]');if(ok){const x=(PRZ||[]).find(r=>r.id===ok.dataset.przok);if(x&&await dbSave('prazos',{id:x.id,feito:true,por:ME,em:Date.now()}))refreshSec();return}
   const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act,id=a.dataset.id;
   if(k==='prjMig'){migPrj(a);return}
+  if(k==='adcN'){editAdc(null);return}if(k==='adcE'){editAdc((ADC||[]).find(x=>x.id===a.dataset.id));return}
   ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(r)repRdo(r)},
     med:()=>openMed(),adt:()=>openAdt(),ter:()=>openTermo(),xls:()=>exportFVS(),prj:()=>editPrj(null),prjR:()=>editPrj((PRJ||[]).find(x=>x.id===id),true),prjE:()=>editPrj((PRJ||[]).find(x=>x.id===id)),
     ens:()=>editEns(null),ensE:()=>editEns((ENS||[]).find(x=>x.id===id)),com:()=>editCom(null),comE:()=>editCom((COM||[]).find(x=>x.id===id)),comR:()=>respCom((COM||[]).find(x=>x.id===id)),comP:()=>repCom((COM||[]).find(x=>x.id===id)),
@@ -1621,6 +1623,51 @@ function metros(){const L=SECTORS.filter(x=>x.m>0);if(!L.length)return'';
   const rows=SVC.map(v=>{let t=0,ok=0,nc=0;L.forEach(x=>{if(!svcsOf(x).includes(v))return;const st=svcStat(x,v);if(st.st==='NA')return;t+=x.m;if(st.st==='C')ok+=x.m;else if(st.nc)nc+=x.m});return{v,t,ok,nc}}).filter(r=>r.t);
   const f=n=>Math.round(n).toLocaleString('pt-BR');
   return `<div class="pcard"><h2>Andamento em metros</h2><p class="meta">Redes, canaletas e iluminação medidas pelo comprimento dos trechos no projeto. Conta como liberado o trecho com o serviço todo em C.</p><table class="svt mt"><tbody>${rows.map(r=>{const p=r.ok/r.t*100;return `<tr><td>${ixOf(r.v)}. ${esc(r.v.n)}</td><td class="svb"><div class="mini"><span style="width:${p.toFixed(1)}%;background:var(--c)"></span><span style="width:${(r.nc/r.t*100).toFixed(1)}%;background:var(--nc)"></span></div></td><td class="num"><b>${f(r.ok)}</b> de ${f(r.t)} m</td><td class="num">${Math.round(p)}%</td></tr>`}).join('')}</tbody></table></div>`}
+// ---------- controle de aditivos (solicitação → aprovação → envio) ----------
+const ADST=['Solicitado','Aprovado','Enviado','Indeferido'];
+const adcAberto=x=>x.status!=='Enviado'&&x.status!=='Indeferido';
+const adcNome=x=>`Aditivo de ${x.tipo==='custo'?'custo':'prazo'}${x.numero?' nº '+x.numero:''}`;
+function adcFalta(x){if(!adcAberto(x)||!x.prazo_envio)return null;return dDays(x.prazo_envio)}
+function adcAviso(){if(adcAviso.feito||!ROLE||isEmp())return;const L=(ADC||[]).filter(x=>{const d=adcFalta(x);return d!=null&&d<=(x.aviso_dias||7)});if(!L.length)return;adcAviso.feito=1;
+  const x=L.sort((a,b)=>a.prazo_envio.localeCompare(b.prazo_envio))[0],d=adcFalta(x);
+  banner(`⚠ ${adcNome(x)}: ${d<0?`prazo para envio venceu há ${-d} dia(s)`:d===0?'o prazo para envio termina hoje':`faltam ${d} dia(s) para o prazo de envio`} (${fmtD(x.prazo_envio)})${L.length>1?` · mais ${L.length-1} aditivo(s) perto do prazo`:''}.`)}
+function adcCard(){if(!ROLE)return'';const L=(ADC||[]).slice().sort((a,b)=>(adcAberto(b)-adcAberto(a))||String(a.prazo_envio||'9').localeCompare(String(b.prazo_envio||'9')));
+  const ab=L.filter(adcAberto),perto=ab.filter(x=>{const d=adcFalta(x);return d!=null&&d<=(x.aviso_dias||7)});
+  const vS=L.filter(x=>x.tipo==='custo'&&x.status!=='Indeferido').reduce((t,x)=>t+(+x.valor_solicitado||0),0),vA=L.filter(x=>x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')).reduce((t,x)=>t+(+(x.valor_aprovado??x.valor_solicitado)||0),0);
+  const dA=L.filter(x=>x.tipo==='prazo'&&(x.status==='Aprovado'||x.status==='Enviado')).reduce((t,x)=>t+(+(x.dias_aprovados??x.dias_solicitados)||0),0);
+  const falta=x=>{const d=adcFalta(x);if(d==null)return x.status==='Enviado'?`<span class="tag tok">enviado${x.data_envio?' '+fmtD(x.data_envio):''}</span>`:'<span class="meta">—</span>';
+    const cl=d<0?'late':d<=(x.aviso_dias||7)?'soon':'';return `<b>${fmtD(x.prazo_envio)}</b><div class="adf ${cl}">${d<0?`venceu há ${-d} dia${d===-1?'':'s'}`:d===0?'termina hoje':`faltam ${d} dia${d===1?'':'s'}`}</div>`};
+  return `<div class="pcard adc"><div class="adh"><h2>Controle de aditivos</h2>${canWrite?'<button class="btn pri sm" data-act="adcN">+ Novo aditivo</button>':''}</div>
+   ${perto.length?`<div class="adal">⚠ <b>${perto.length} aditivo${perto.length>1?'s':''}</b> perto do prazo limite para envio: ${perto.map(x=>`${esc(adcNome(x))} (${fmtD(x.prazo_envio)})`).join(', ')}.</div>`:''}
+   <div class="mtot"><div><span>Em andamento</span><b>${ab.length}</b></div><div><span>Custo solicitado</span><b>${brl(vS)}</b></div><div><span>Custo aprovado</span><b>${brl(vA)}</b></div><div><span>Prazo aprovado</span><b>${dA} dias</b></div></div>
+   ${L.length?`<div class="tw"><table class="dt adt"><thead><tr><th>Aditivo</th><th>Tipo</th><th>Solicitação</th><th>Solicitado</th><th>Aprovação</th><th>Aprovado</th><th>Prazo p/ envio</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr class="rowlink ${adcAberto(x)?'':'obs'}" data-act="adcE" data-id="${x.id}"><td><b>${esc(x.numero?'Nº '+x.numero:'—')}</b>${x.objeto?`<div class="meta">${esc(x.objeto)}</div>`:''}</td><td><span class="adk ${x.tipo}">${x.tipo==='custo'?'Custo':'Prazo'}</span></td><td>${fmtD(x.data_solicitacao)||'—'}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados!=null?x.dias_solicitados+' dias':'—')}</td><td>${fmtD(x.data_aprovacao)||'—'}</td><td>${x.tipo==='custo'?(x.valor_aprovado!=null?brl(x.valor_aprovado):'—'):(x.dias_aprovados!=null?x.dias_aprovados+' dias':'—')}</td><td>${falta(x)}</td><td><span class="ads ${x.status.toLowerCase()}">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>`
+     :`<p class="meta">Nenhum aditivo registrado.${canWrite?' Use “+ Novo aditivo” para acompanhar a solicitação, a aprovação e o prazo limite para envio.':''}</p>`}
+   <p class="meta">O aviso aparece aqui, em Prazos e alertas e no topo do painel alguns dias antes do prazo limite para envio (padrão: 7 dias; dá para mudar em cada aditivo).</p></div>`}
+function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solicitado',aviso_dias:7,numero:((ADC||[]).reduce((m,r)=>Math.max(m,r.numero||0),0)+1)};
+  const f=(id,lab,type,val,extra)=>`<label ${extra||''}>${lab}<input type="${type}" id="${id}" value="${esc(val??'')}" ${type==='number'?'step="0.01" min="0"':''}></label>`;
+  openDlg(x?'Editar aditivo':'Novo aditivo',`<div class="fgrid">
+    <label>Tipo<select id="adT"><option value="custo" ${b.tipo==='custo'?'selected':''}>Custo (valor)</option><option value="prazo" ${b.tipo==='prazo'?'selected':''}>Prazo (dias)</option></select></label>
+    ${f('adN','Número do aditivo','number',b.numero)}
+    <label class="w2">Objeto / motivo<input type="text" id="adO" value="${esc(b.objeto||'')}" placeholder="Ex.: acréscimo de rede de esgoto no PIT-02"></label>
+    ${f('adDs','Data da solicitação','date',b.data_solicitacao)}
+    <span class="adc-c">${f('adVs','Valor solicitado (R$)','number',b.valor_solicitado)}</span><span class="adc-p">${f('adPs','Dias solicitados','number',b.dias_solicitados)}</span>
+    ${f('adDa','Data da aprovação','date',b.data_aprovacao)}
+    <span class="adc-c">${f('adVa','Valor aprovado (R$)','number',b.valor_aprovado)}</span><span class="adc-p">${f('adPa','Dias aprovados','number',b.dias_aprovados)}</span>
+    ${f('adPe','Prazo limite para envio','date',b.prazo_envio)}
+    ${f('adAv','Avisar com quantos dias de antecedência','number',b.aviso_dias??7)}
+    <label>Status<select id="adS">${ADST.map(t=>`<option ${t===b.status?'selected':''}>${t}</option>`).join('')}</select></label>
+    ${f('adDe','Data do envio','date',b.data_envio)}
+    <label class="w2">Observação<input type="text" id="adX" value="${esc(b.obs||'')}"></label></div>
+    <p class="meta">Este quadro acompanha o andamento do pedido. Os itens e quantidades que mudam o contrato continuam em Financeiro › Aditivos e alterações.</p>`,
+   `${x?'<button class="btn del" id="adDel">Excluir</button><span class="sp"></span>':''}<button class="btn" id="adC">Cancelar</button><button class="btn pri" id="adOk">Salvar</button>`);
+  const tg=()=>{const c=$('adT').value==='custo';$('dbox').querySelectorAll('.adc-c').forEach(e=>e.hidden=!c);$('dbox').querySelectorAll('.adc-p').forEach(e=>e.hidden=c)};$('adT').onchange=tg;tg();
+  $('adS').onchange=()=>{if($('adS').value==='Enviado'&&!$('adDe').value)$('adDe').value=today();if($('adS').value==='Aprovado'&&!$('adDa').value)$('adDa').value=today()};
+  $('adC').onclick=closeDlg;if($('adDel'))$('adDel').onclick=async()=>{if(!confirmDel($('adDel')))return;if(await dbDel('aditivos_ctrl',x.id)){closeDlg();refreshSec()}};
+  $('adOk').onclick=async()=>{const t=$('adT').value,num=v=>v===''?null:+v,ds=$('adDs').value;if(!ds){banner('Informe a data da solicitação.');return}
+    const row={tipo:t,numero:num($('adN').value),objeto:$('adO').value.trim(),data_solicitacao:ds,valor_solicitado:t==='custo'?num($('adVs').value):null,dias_solicitados:t==='prazo'?num($('adPs').value):null,
+      data_aprovacao:$('adDa').value||null,valor_aprovado:t==='custo'?num($('adVa').value):null,dias_aprovados:t==='prazo'?num($('adPa').value):null,prazo_envio:$('adPe').value||null,aviso_dias:num($('adAv').value)??7,
+      status:$('adS').value,data_envio:$('adDe').value||null,obs:$('adX').value.trim(),por:ME,em:Date.now(),obra:OID};
+    if(await dbSave('aditivos_ctrl',x?{...row,id:x.id}:{...row,id:uuid()},!x)){closeDlg();refreshSec()}}}
 function secInicio(){const ab=ncList().filter(ncIsOpen),ag=agenda().filter(a=>dDays(a.d)<=15).slice(0,8);let lib=0;SECTORS.forEach(s=>{const i=info(s);if(i.sit==='lib'||i.sit==='rec')lib++});
   let t=0,ok=0;SECTORS.forEach(s=>{const I=info(s);t+=I.t;ok+=I.c+I.na});const pct=t?Math.round(ok/t*100):0,fim=contractEnd();
   const med=(MEDS||[]).reduce((a,m)=>a+(+m.valor||(m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0)),0);
@@ -1632,7 +1679,7 @@ function secInicio(){const ab=ncList().filter(ncIsOpen),ag=agenda().filter(a=>dD
         :`<div class="obk"><div><b data-ncobra="${o.id}">…</b><span>NCs abertas</span></div></div><p class="meta obup">Abra a obra uma vez para ver o andamento aqui.</p>`}</a>`)(obRes(o.id));
   try{localStorage.setItem('res_'+OID,JSON.stringify({pct,lib,n:SECTORS.length,nc:ab.length,fim:fim||null,at:Date.now()}))}catch(e){}
   setTimeout(ncOutras,0);
-  return shead('Início',`${esc(O.titulo)}`)+sqlWarn()+paraVoce()+metros()+
+  return shead('Início',`${esc(O.titulo)}`)+sqlWarn()+paraVoce()+adcCard()+metros()+
    `<div class="pgrid"><div class="pcard"><h2>Obras${isAdm()&&HASOBRA?' <button class="btn sm" data-act="obraN" style="float:right">+ Nova obra</button>':''}</h2><p class="meta">${OBRAS.length>1?'Toque numa obra para abrir.':'Quando houver outras obras cadastradas, elas aparecem aqui lado a lado.'}</p><div class="obgrid">${OBRAS.map(card).join('')}</div></div>
     <div class="pcard"><h2>Alertas dos próximos 15 dias</h2>${!ROLE?'<p class="meta">Entre para ver prazos e alertas.</p>':ag.length?`<ul class="agl">${ag.map(agRow).join('')}</ul><button class="lnk" data-go="sec:prazos">Ver agenda completa ›</button>`:'<p class="meta">Nenhum prazo nos próximos 15 dias.</p>'}</div></div>
    <div class="pgrid"><div class="pcard"><h2>Andamento por área</h2><ul class="arl">${VIEWS.map(v=>{const st=viewStat(v.id);return `<li><button data-go="view:${v.id}"><span><b>${esc(v.n)}</b><small>${st.lib}/${st.n} ambientes liberados${st.nc?` · <em>${st.nc} NC</em>`:''}</small></span><span class="arp">${st.pct}%</span><span class="pbar"><i style="width:${st.pct}%"></i></span></button></li>`}).join('')}</ul></div>
