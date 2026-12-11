@@ -911,8 +911,8 @@ $('inst').onclick=async()=>{
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---------- várias obras ----------
-function openObras(){openDlg('Escolher obra',`<div class="obl">${OBRAS.map(o=>`<a class="obi${o.id===OID?' cur':''}" href="?obra=${o.id}" data-obra="${o.id}"><b>${esc(o.n)}</b><span>${esc(o.d||'')}</span>${o.id===OID?'<em>aberta</em>':''}</a>`).join('')}</div>`,`<button class="btn" id="obx">Fechar</button>`);
-  $('obx').onclick=closeDlg;$('dbox').querySelectorAll('[data-obra]').forEach(a=>a.onclick=()=>{try{localStorage.setItem('obra',a.dataset.obra)}catch(e){}})}
+function openObras(){openDlg('Escolher obra',`<div class="obl">${OBRAS.map(o=>`<a class="obi${o.id===OID?' cur':''}" href="?obra=${o.id}" data-obra="${o.id}"><b>${esc(o.n)}</b><span>${esc(o.d||'')}</span>${o.id===OID?'<em>aberta</em>':''}</a>`).join('')}</div>`,`<button class="btn" id="obFx">Fechar</button>`);
+  $("obFx").onclick=closeDlg;$("dbox").querySelectorAll('[data-obra]').forEach(a=>a.onclick=()=>{try{localStorage.setItem('obra',a.dataset.obra)}catch(e){}})}
 $('obrasw').hidden=OBRAS.length<2;$('obrasw').onclick=openObras;
 // ponte para a vista 3D (vista3d.js)
 window.MAPA={O,SECTORS,byId,colorOf,info,SIT,COL,passFilter,esc,get sel(){return sel},get app(){return APP},

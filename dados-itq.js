@@ -2273,7 +2273,7 @@ window.OBRA={
 "titulo": "Implantação geral e área da ETE",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ARQ-GERL-E-000.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ARQ-GERL-E-000.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2284,7 +2284,7 @@ window.OBRA={
 "titulo": "Administrativo da ETE — planta de coberta, planta baixa, cortes e fachadas",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ARQ-ADMI-E-000.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ARQ-ADMI-E-000.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2295,7 +2295,7 @@ window.OBRA={
 "titulo": "Casa de bombas",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ARQ-CBOM-E-000.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ARQ-CBOM-E-000.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2306,7 +2306,7 @@ window.OBRA={
 "titulo": "Levantamento topográfico — folha 1",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-TOP-GERL-E-000.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-TOP-GERL-E-000.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2317,7 +2317,7 @@ window.OBRA={
 "titulo": "Levantamento topográfico — folha 2",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-TOP-GERL-E-001.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-TOP-GERL-E-001.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2328,7 +2328,7 @@ window.OBRA={
 "titulo": "Contenção da voçoroca e terraplenagem",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-CON-GERL-E-001.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-CON-GERL-E-001.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2339,7 +2339,7 @@ window.OBRA={
 "titulo": "Drenagem — destino final",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-DRE-GERL-E-001.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-DRE-GERL-E-001.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2350,7 +2350,7 @@ window.OBRA={
 "titulo": "Rede de água — parte A (PIT-01, PIT-02 e casa de bombas)",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-HID-IMPL-E-001.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-HID-IMPL-E-001.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2361,7 +2361,7 @@ window.OBRA={
 "titulo": "Rede de água — parte B (PIT-03, PIT-04 e PIT-05)",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-HID-IMPL-E-002.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-HID-IMPL-E-002.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2372,7 +2372,7 @@ window.OBRA={
 "titulo": "Rede de esgoto — PIT-03, PIT-04, PIT-05 e área da ETE",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-RED-IMPL-E-001.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-RED-IMPL-E-001.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2383,7 +2383,7 @@ window.OBRA={
 "titulo": "Rede de esgoto — PIT-01, PIT-02 e ADM geral",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-RED-IMPL-E-002.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-RED-IMPL-E-002.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2394,7 +2394,7 @@ window.OBRA={
 "titulo": "Elétrica — implantação",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ELE-IMPL-E-001.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ELE-IMPL-E-001.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2405,7 +2405,7 @@ window.OBRA={
 "titulo": "Iluminação da muralha",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ELE-MURO-E-001.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ELE-MURO-E-001.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2416,7 +2416,7 @@ window.OBRA={
 "titulo": "Planilha orçamentária sintética (sem desoneração)",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ORC_SIN_SEM.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ORC_SIN_SEM.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2427,7 +2427,7 @@ window.OBRA={
 "titulo": "Cronograma físico-financeiro",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ORC_CFF_SER.pdf",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ORC_CFF_SER.pdf",
 "obs": "Kit licitante PRSLOT3"
 },
 {
@@ -2438,7 +2438,7 @@ window.OBRA={
 "titulo": "Planilha modelo do licitante (Excel)",
 "revisao": "R00",
 "data": null,
-"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ORC_UNI_LIC.xlsx",
+"arquivo": "site/GOVPE-SPE-ITQ-PRSLOT3-ORC_UNI_LIC.xlsx",
 "obs": "Kit licitante PRSLOT3"
 }
 ],
