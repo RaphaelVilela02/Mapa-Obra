@@ -2197,7 +2197,6 @@ window.OBRA={
 "pint",
 "limpeza"
 ],
-"r": "WC",
 "p": "75,55 163,55 163,153 75,153",
 "x": 119.0,
 "y": 104.0
@@ -2214,7 +2213,6 @@ window.OBRA={
 "pint",
 "limpeza"
 ],
-"r": "Vivência",
 "p": "170,55 277,55 277,153 170,153",
 "x": 223.5,
 "y": 104.0
@@ -2229,7 +2227,6 @@ window.OBRA={
 "pint",
 "limpeza"
 ],
-"r": "Sacada",
 "p": "285,55 353,55 353,153 285,153",
 "x": 319.0,
 "y": 104.0
@@ -2246,7 +2243,6 @@ window.OBRA={
 "pint",
 "limpeza"
 ],
-"r": "Abrigo dos CMPs",
 "p": "58,163 160,163 160,300 58,300",
 "x": 109.0,
 "y": 231.5
@@ -2263,10 +2259,187 @@ window.OBRA={
 "pint",
 "limpeza"
 ],
-"r": "Abrigo do soprador",
 "p": "167,163 353,163 353,300 167,300",
 "x": 260.0,
 "y": 231.5
+}
+],
+"projetos": [
+{
+"id": "itq-prj-01",
+"fixo": 1,
+"disciplina": "Arquitetura",
+"codigo": "ARQ-GERL-E-000",
+"titulo": "Implantação geral e área da ETE",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ARQ-GERL-E-000.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-02",
+"fixo": 1,
+"disciplina": "Arquitetura",
+"codigo": "ARQ-ADMI-E-000",
+"titulo": "Administrativo da ETE — planta de coberta, planta baixa, cortes e fachadas",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ARQ-ADMI-E-000.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-03",
+"fixo": 1,
+"disciplina": "Arquitetura",
+"codigo": "ARQ-CBOM-E-000",
+"titulo": "Casa de bombas",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ARQ-CBOM-E-000.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-04",
+"fixo": 1,
+"disciplina": "Outros",
+"codigo": "TOP-GERL-E-000",
+"titulo": "Levantamento topográfico — folha 1",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-TOP-GERL-E-000.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-05",
+"fixo": 1,
+"disciplina": "Outros",
+"codigo": "TOP-GERL-E-001",
+"titulo": "Levantamento topográfico — folha 2",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-TOP-GERL-E-001.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-06",
+"fixo": 1,
+"disciplina": "Estrutura",
+"codigo": "CON-GERL-E-001",
+"titulo": "Contenção da voçoroca e terraplenagem",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-CON-GERL-E-001.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-07",
+"fixo": 1,
+"disciplina": "Hidrossanitário",
+"codigo": "DRE-GERL-E-001",
+"titulo": "Drenagem — destino final",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-DRE-GERL-E-001.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-08",
+"fixo": 1,
+"disciplina": "Hidrossanitário",
+"codigo": "HID-IMPL-E-001",
+"titulo": "Rede de água — parte A (PIT-01, PIT-02 e casa de bombas)",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-HID-IMPL-E-001.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-09",
+"fixo": 1,
+"disciplina": "Hidrossanitário",
+"codigo": "HID-IMPL-E-002",
+"titulo": "Rede de água — parte B (PIT-03, PIT-04 e PIT-05)",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-HID-IMPL-E-002.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-10",
+"fixo": 1,
+"disciplina": "Hidrossanitário",
+"codigo": "RED-IMPL-E-001",
+"titulo": "Rede de esgoto — PIT-03, PIT-04, PIT-05 e área da ETE",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-RED-IMPL-E-001.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-11",
+"fixo": 1,
+"disciplina": "Hidrossanitário",
+"codigo": "RED-IMPL-E-002",
+"titulo": "Rede de esgoto — PIT-01, PIT-02 e ADM geral",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-RED-IMPL-E-002.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-12",
+"fixo": 1,
+"disciplina": "Elétrica",
+"codigo": "ELE-IMPL-E-001",
+"titulo": "Elétrica — implantação",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ELE-IMPL-E-001.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-13",
+"fixo": 1,
+"disciplina": "Elétrica",
+"codigo": "ELE-MURO-E-001",
+"titulo": "Iluminação da muralha",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ELE-MURO-E-001.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-14",
+"fixo": 1,
+"disciplina": "Orçamento / memorial",
+"codigo": "ORC_SIN_SEM",
+"titulo": "Planilha orçamentária sintética (sem desoneração)",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ORC_SIN_SEM.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-15",
+"fixo": 1,
+"disciplina": "Orçamento / memorial",
+"codigo": "ORC_CFF_SER",
+"titulo": "Cronograma físico-financeiro",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ORC_CFF_SER.pdf",
+"obs": "Kit licitante PRSLOT3"
+},
+{
+"id": "itq-prj-16",
+"fixo": 1,
+"disciplina": "Orçamento / memorial",
+"codigo": "ORC_UNI_LIC",
+"titulo": "Planilha modelo do licitante (Excel)",
+"revisao": "R00",
+"data": null,
+"arquivo": "site/projetos/itq/GOVPE-SPE-ITQ-PRSLOT3-ORC_UNI_LIC.xlsx",
+"obs": "Kit licitante PRSLOT3"
 }
 ],
 "licitacao": true,
