@@ -1,6 +1,6 @@
 // Mapa da Obra — funciona sem internet (arquivos do site e fotos já vistas ficam guardados)
-const V='mo-202612111354';
-const SHELL=['./','index.html','app.js?v=202612111354','obras.js?v=202612111354','catalogo.js?v=202612111354','dados.js?v=202612111354','licitacao.js?v=202612111354','dados-ortho.js?v=202612111354','vista3d.js?v=202612111354','ortho-planta.webp','config.js?v=202612111354','manifest.webmanifest','icone-192.png','casa01-dxf.webp','casa02t-dxf.webp','casa02p1-dxf.webp','casa03-dxf.webp','externa-dxf.webp',
+const V='mo-202612111412';
+const SHELL=['./','index.html','app.js?v=202612111412','obras.js?v=202612111412','catalogo.js?v=202612111412','dados.js?v=202612111412','licitacao.js?v=202612111412','dados-ortho.js?v=202612111412','vista3d.js?v=202612111412','ortho-planta.webp','config.js?v=202612111412','manifest.webmanifest','icone-192.png','casa01-dxf.webp','casa02t-dxf.webp','casa02p1-dxf.webp','casa03-dxf.webp','externa-dxf.webp',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
