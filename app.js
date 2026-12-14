@@ -272,7 +272,8 @@ const HOME={};['obx','auth','kpis','gMode','gFilt','gAct'].forEach(id=>{const n=
 function buildMais(){if($('mAuth'))return;$('mais').innerHTML=`<div class="mcard"><h2>Conta</h2><div id="mAuth"></div></div>
   <div class="mcard"><h2>Obra</h2><b>${esc(O.titulo)}</b><div class="chips">${(O.etiquetas||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>${OBRAS.length>1?'<button class="btn" id="mObra" style="margin-top:10px">Trocar de obra</button>':''}</div>
   <div class="mcard"><h2>Mapa</h2><div id="mExib" style="display:grid;gap:10px"></div></div>
-  <div class="mcard"><h2>Ações</h2><div id="mAct"></div>${isStandalone()?'':'<button class="btn" id="mInst">Instalar app</button>'}</div>`;
+  <div class="mcard"><h2>Ações</h2><div id="mAct"></div>${ROLE?'<button class="btn" id="mHelp">Ajuda rápida</button> ':''}${isStandalone()?'':'<button class="btn" id="mInst">Instalar app</button>'}</div>`;
+  const mh=$('mHelp');if(mh)mh.onclick=()=>tour(true);
   const mi=$('mInst');if(mi)mi.onclick=()=>$('inst').click();const mo=$('mObra');if(mo)mo.onclick=()=>openObras()}
 function applyLayout(){const app=mqApp.matches||(isStandalone()&&matchMedia('(max-width:1100px)').matches);if(app===APP)return;APP=app;document.body.classList.toggle('app',app);
   if(app){buildMais();$('atSync').appendChild($('obx'));$('mAuth').appendChild($('auth'));$('pKpis').appendChild($('kpis'));$('mExib').append($('gMode'),$('gFilt'));$('mAct').appendChild($('gAct'));
@@ -473,7 +474,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(LB)closeLB();els
 // =====================================================================
 //  Diálogos: lote, recebimento, relatórios
 // =====================================================================
-function openDlg(title,body,foot,wide){$('dbox').classList.toggle('wide',!!wide);$('dbox').classList.toggle('full',wide==='full');$('dbox').innerHTML=`<header><h2>${title}</h2><button class="btn" id="dx" aria-label="Fechar">✕</button></header><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;$('dlg').hidden=false;$('dx').onclick=closeDlg;const f=$('dbox').querySelector('input,select,button:not(#dx)');f&&f.focus()}
+function openDlg(title,body,foot,wide){$('dbox').classList.remove('tourbox');$('dbox').classList.toggle('wide',!!wide);$('dbox').classList.toggle('full',wide==='full');$('dbox').innerHTML=`<header><h2>${title}</h2><button class="btn" id="dx" aria-label="Fechar">✕</button></header><div class="dbody">${body}</div><div class="dfoot">${foot}</div>`;$('dlg').hidden=false;$('dx').onclick=closeDlg;const f=$('dbox').querySelector('input,select,button:not(#dx)');f&&f.focus()}
 function closeDlg(){$('dlg').hidden=true;$('dbox').innerHTML='';$('dbox').classList.remove('wide','full');if(typeof TL!=='undefined')TL=null}
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 // --- lote ---
@@ -603,6 +604,46 @@ function openResumo(){openDlg('Resumo do dia',`<label>Dia<input type="date" id="
   $('rsD').onchange=up;$('rsT').oninput=wa;up();
   $('rsC').onclick=async()=>{try{await navigator.clipboard.writeText($('rsT').value);$('rsM').textContent='Copiado.'}catch(e){$('rsT').select();document.execCommand('copy');$('rsM').textContent='Copiado.'}}}
 // --- relatórios ---
+// ---------- pacote para o processo (SEI): capa + índice + relatórios num PDF só ----------
+async function openPkg(){if(!ROLE){banner('Entre com sua conta para montar o pacote.');return}await loadSec();
+  const meds=(MEDS||[]).slice().sort((a,b)=>(b.numero||0)-(a.numero||0)),lm=meds[0];
+  const de0=lm&&lm.ini?lm.ini:addDays(today(),-30),ate0=lm&&lm.fim?lm.fim:today();
+  const sc=[['obra','Obra toda'],['planta','Planta: '+viewName(view)]];
+  openDlg('Pacote para o processo (SEI)',`<p class="meta" style="margin-top:0">Junta os documentos do período num arquivo único, com capa e índice. No final, use <b>Imprimir / salvar PDF</b> e escolha "Salvar como PDF".</p>
+   <div class="fgrid"><label>De<input type="date" id="kDe" value="${de0}"></label><label>Até<input type="date" id="kAte" value="${ate0}"></label>
+   <label class="w2">Abrangência<select id="kA">${sc.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
+   <label class="w2">Nº do processo (opcional)<input type="text" id="kP" placeholder="Ex.: SEI 0000000-00.2026.0.00.0000" value="${esc(CFG.processo||'')}"></label></div>
+   <fieldset class="pkf"><legend>Incluir</legend>
+    <label class="chk"><input type="checkbox" id="kFvs" checked> FVS dos ambientes com movimento no período</label>
+    <label class="chk"><input type="checkbox" id="kFot" checked> Relatório fotográfico do período</label>
+    <label class="chk"><input type="checkbox" id="kNc" checked> Relatório de não conformidades</label>
+    <label class="chk"><input type="checkbox" id="kRdo" ${(RDOS||[]).length?'checked':''}> Diários de obra (RDO) do período</label>
+    ${HASLIC&&meds.length?`<label class="chk"><input type="checkbox" id="kBm" checked> Boletim de medição <select id="kBmN">${meds.map(m=>`<option value="${m.id}">Nº ${m.numero} · ${m.ini?fmtD(m.ini)+' a '+fmtD(m.fim):fmtD(m.data)}</option>`).join('')}</select></label>`:''}
+   </fieldset>`,`<button class="btn" id="kC">Cancelar</button><button class="btn pri" id="kOk">Montar pacote</button>`);
+  $('kC').onclick=closeDlg;
+  $('kOk').onclick=async()=>{const de=$('kDe').value,ate=$('kAte').value;if(!de||!ate||de>ate){banner('Confira o período.');return}
+    const d0=new Date(de+'T00:00').getTime(),d1=new Date(ate+'T23:59:59').getTime(),secs=$('kA').value==='planta'?SECTORS.filter(x=>x.v===view):SECTORS,ids=new Set(secs.map(x=>x.id));
+    const proc=$('kP').value.trim();if(proc!==(CFG.processo||'')&&canWrite){CFG.processo=proc;send({t:'upsert',tb:'config',rows:[{k:'processo',v:proc,por:ME,em:Date.now()}]})}
+    const want={fvs:$('kFvs').checked,fot:$('kFot').checked,nc:$('kNc').checked,rdo:$('kRdo').checked,bm:$('kBm')?.checked,bmId:$('kBmN')?.value};closeDlg();
+    const mov=secs.filter(x=>Object.values(LIB).some(r=>r.s===x.id&&r.at>=d0&&r.at<=d1)||CMS.some(c=>c.s===x.id&&c.at>=d0&&c.at<=d1)||ncList().some(n=>n.setor===x.id&&((n.aberta_em>=d0&&n.aberta_em<=d1)||(n.resolvida_em&&n.resolvida_em>=d0&&n.resolvida_em<=d1))));
+    const parts=[];REPCAP=[];
+    try{
+      if(want.bm){const m=(MEDS||[]).find(x=>x.id===want.bmId);if(m){repMed(m,(MEDS||[]).filter(x=>x.numero<m.numero));parts.push(['Boletim de medição nº '+m.numero,'Quantidades e valores medidos no período, só com serviços liberados no mapa.'])}}
+      if(want.fvs&&mov.length){repFVS(mov,{fotos:false});parts.push([`Fichas de verificação (FVS) — ${mov.length} ambiente${mov.length>1?'s':''}`,'Situação de cada item (C, NC, NA) nos ambientes com movimento no período.'])}
+      if(want.fot){repFotos(secs,{de,ate});parts.push(['Relatório fotográfico','Fotos registradas no período, com data, autor e localização.'])}
+      if(want.nc){const L=ncList().filter(n=>ids.has(n.setor)&&(n.aberta_em<=d1)&&(!n.resolvida_em||n.resolvida_em>=d0));if(L.length){repNC(secs.filter(x=>L.some(n=>n.setor===x.id)),{fotos:true});parts.push([`Relatório de não conformidades — ${L.length} NC`,'NCs abertas ou resolvidas no período, com fotos antes e depois.'])}}
+      if(want.rdo){const R=(RDOS||[]).filter(r=>r.data>=de&&r.data<=ate).sort((a,b)=>a.data.localeCompare(b.data));R.forEach(r=>repRdo(r));if(R.length)parts.push([`Diários de obra — ${R.length} RDO`,'Registros diários de clima, efetivo, equipamentos, atividades e ocorrências.'])}
+    }finally{var caps=REPCAP;REPCAP=null}
+    if(!caps.length){banner('Nada a incluir nesse período.');return}
+    const code='PKG-'+today().replace(/-/g,'');
+    const capa=`<div class="paper p">${repHead('Pacote de documentos da fiscalização',`Período de ${fmtD(de)} a ${fmtD(ate)}`,code,[['Período',`${fmtD(de)} a ${fmtD(ate)}`],['Processo',esc(proc||'—')],['Abrangência',secs.length===SECTORS.length?'Obra toda':esc(viewName(view))],['Documentos',String(caps.length)]])}
+      <div class="rsec">Índice</div><ol class="pkidx">${parts.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+      <p class="rw" style="margin-top:14px">Documentos gerados pelo Mapa da Obra a partir dos registros de campo (liberações, fotos, não conformidades, diários e medições). Cada documento traz seu próprio código e data de emissão.</p>
+      <div class="rsigs">${sigBox(null,'Fiscal do contrato',ME,'')}</div></div>`;
+    const body=[{html:capa,orient:'portrait'},...caps].map((c,i)=>`<div class="pkpart pk-${c.orient==='landscape'?'l':'p'}${i?' pkbr':''}">${c.html}</div>`).join('');
+    showRep('Pacote para o processo '+code,body,'portrait');
+    const st=$('pgsz'),q=t=>'"'+String(t).replace(/["\\]/g,'').replace(/\s+/g,' ')+'"',ft=`@bottom-left{content:${q((O.tituloCurto||'Obra')+' · Pacote '+code)};font:7.5pt Arial,sans-serif;color:#667}@bottom-right{content:"Página " counter(page) " de " counter(pages);font:7.5pt Arial,sans-serif;color:#667}`;
+    st.textContent+=`@page pkl{size:A4 landscape;margin:9mm 9mm 13mm;${ft}}@page pkp{size:A4 portrait;margin:9mm 9mm 13mm;${ft}}`}}
 function openRelDlg(pre){
   const sc=[...(sel?[['amb','Ambiente selecionado: '+byId[sel].n]]:[]),['planta','Planta: '+viewName(view)],['obra','Obra toda']];
   openDlg('Relatórios',`<label>Tipo<select id="xT"><option value="fvs" ${pre==='fvs1'?'selected':''}>FVS — ficha de verificação por ambiente</option><option value="fotos">Relatório fotográfico</option><option value="nc">Relatório de não conformidades</option><option value="xls">Planilha FVS (Excel, modelo GBMAR)</option></select></label>
@@ -615,7 +656,8 @@ function openRelDlg(pre){
   $('xok').onclick=()=>{const t=$('xT').value,a=$('xA').value;const secs=a==='amb'?[byId[sel]]:a==='planta'?SECTORS.filter(s=>s.v===view):SECTORS;
     const o={fotos:$('xF')?.checked,q:$('xQ')?.value,de:$('xDe')?.value,ate:$('xAte')?.value,st:$('xS')?.value};closeDlg();
     if(t==='xls'){exportFVS();return}if(t==='fvs')repFVS(secs,o);else if(t==='fotos')repFotos(secs,o);else repNC(secs,o)}}
-function showRep(title,html,orient){$('rept').textContent=title;$('repbody').innerHTML=html;$('rep').hidden=false;
+let REPCAP=null;
+function showRep(title,html,orient){if(REPCAP){REPCAP.push({title,html,orient:orient||'portrait'});return}$('rept').textContent=title;$('repbody').innerHTML=html;$('rep').hidden=false;
   let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}
   const q=t=>'"'+String(t).replace(/["\\]/g,'').replace(/\s+/g,' ')+'"';
   st.textContent=`@page{size:A4 ${orient};margin:9mm 9mm 13mm;
@@ -865,7 +907,7 @@ async function setUser(session){
   if(email&&O.fonte==='db'&&O.semAcesso&&!sessionStorage.getItem('rl_'+OID)){sessionStorage.setItem('rl_'+OID,'1');location.reload();return}
   $('authtxt').textContent=email?ME+(isEmp()?' · empreiteira':''):'Somente leitura';document.body.classList.toggle('emp',isEmp());document.body.classList.toggle('memb',!!ROLE);
   $('login').hidden=!!email;$('logout').hidden=!email;$('defsenha').hidden=!email;$('loginbox').hidden=true;
-  if(loaded&&was!==canWrite)load();if(loaded)loadAdt();renderAll()}
+  if(loaded&&was!==canWrite)load();if(loaded)loadAdt();renderAll();if(ROLE)setTimeout(()=>tour(false),900)}
 (async()=>{
   try{const r=await sb.from('obras').select('id').limit(1);HASOBRA=!r.error}catch(e){HASOBRA=false}
   const fromLink=/type=(magiclink|recovery|signup|invite)/.test(location.hash);$('auth').hidden=false;
@@ -927,6 +969,31 @@ if($('gq')){$('gq').addEventListener('input',()=>{clearTimeout(gqRun.t);gqRun.t=
     else if(e.key==='Enter'){e.preventDefault();gqGo(k<0?0:+bs[k].dataset.gi)}else if(e.key==='Escape'){$('gqr').hidden=true;$('gq').blur()}});
   $('gqr').addEventListener('mousedown',e=>{const b=e.target.closest('[data-gi]');if(b){e.preventDefault();gqGo(+b.dataset.gi)}});
   document.addEventListener('click',e=>{if(!e.target.closest('.gsrch'))$('gqr').hidden=true})}
+// ---------- ajuda rápida (primeiro acesso de cada pessoa; reabre pelo menu "Ajuda") ----------
+function tour(force){const key='tour1_'+(ME||'').toLowerCase();if(!force&&navigator.webdriver&&!/tour=1/.test(location.search))return;try{if(!force&&localStorage.getItem(key))return}catch(e){}
+  if(!force&&(!$('dlg').hidden||!$('rep').hidden))return;
+  const emp=isEmp(),pill=(c,t)=>`<span class="tpill" style="background:${c}">${t}</span>`,ph=(ico,txt)=>`<div class="tph"><span>${ico}</span>${txt}</div>`;
+  const P=[
+   ['Bem-vindo ao Mapa da Obra',`<p>Aqui fica tudo da fiscalização: a planta da obra, o que já foi conferido, as fotos, as não conformidades (NC), o diário e a medição.</p>
+     <p>${emp?'Como <b>empreiteira</b>, você vê o mapa, recebe as NCs e envia a foto de cada correção.':'Como <b>fiscal</b>, você confere cada serviço no local e libera, ou abre uma NC.'}</p><p class="meta">São só 5 telas. Dá para rever depois em <b>Ajuda</b>, no menu.</p>`],
+   ['1. O mapa mostra a situação de cada ambiente',`<p>Cada ambiente, ou trecho de rede, é pintado conforme o andamento:</p>
+     <div class="tleg">${pill('var(--ini)','Não iniciado')}${pill('var(--pend)','Em andamento')}${pill('var(--c)','Liberado')}${pill('var(--nc)','Com NC')}${pill('#1F3864','Recebido')}</div>
+     <p>Toque num ambiente para abrir a ficha. Use os dedos (ou a roda do mouse) para aproximar. O botão <b>Área</b> troca de planta.</p>`],
+   ['2. Conferir: C, NC ou NA',`<p>A ficha lista os serviços na ordem de execução. Cada item tem o critério de aceitação e três botões:</p>
+     <div class="tleg">${pill('var(--c)','C')} conforme ${pill('var(--nc)','NC')} não conforme ${pill('var(--na)','NA')} não se aplica</div>
+     <p>${emp?'Você vê o resultado que o fiscal marcou em cada item.':'Marque <b>C</b> só depois de verificar no local, como o critério manda. Pré-requisitos vêm primeiro: se o anterior estiver pendente, o site avisa.'}</p>`],
+   ['3. Foto de tudo que importa',`${ph('📷','Toque na <b>câmera</b> ao lado do item. A foto fica com data, hora e localização.')}
+     <p>${emp?'Na correção de uma NC, a foto do <b>depois</b> é obrigatória: é ela que o fiscal confere.':'Fotografe o item conferido e, numa NC, o problema (<b>antes</b>). A empreiteira envia o <b>depois</b>.'}</p><p class="meta">Sem internet? Pode continuar: tudo fica guardado no celular e é enviado quando o sinal voltar.</p>`],
+   ['4. Não conformidade (NC)',emp?`<p>Quando o fiscal marca <b>NC</b>, você recebe a NC com a descrição, a ação exigida e o <b>prazo</b>.</p><ol class="tst"><li>Abra a NC (no Início, em "Para corrigir").</li><li>Corrija no local.</li><li>Envie a foto da correção e toque em <b>Enviar correção</b>.</li></ol><p>O fiscal confere e resolve, ou devolve com o motivo.</p>`
+     :`<p>Ao marcar <b>NC</b>, descreva o problema, a ação exigida, o responsável e o prazo. A NC aparece em vermelho no mapa e no Início.</p><ol class="tst"><li>A empreiteira corrige e envia a foto.</li><li>Você confere no local.</li><li><b>Conferi no local</b> resolve. <b>Recusar</b> devolve com o motivo.</li></ol><p class="meta">Enquanto a NC estiver aberta, o valor do serviço fica retido na medição.</p>`],
+   ['5. Onde fica cada coisa',`<ul class="tst"><li><b>Início:</b> o que precisa da sua atenção hoje.</li><li><b>Busca</b> (no topo): digite um ambiente, PV, NC ou prancha.</li>${emp?'':'<li><b>Diário de obra:</b> o RDO do dia. <b>Financeiro:</b> medição. <b>Aditivos:</b> pedidos e prazos.</li><li><b>Qualidade e NCs:</b> relatórios, termo de recebimento e o pacote para o processo (SEI).</li>'}<li><b>Projetos:</b> as pranchas da obra.</li></ul><p>Pronto! Bom trabalho.</p>`]];
+  let i=0;const draw=()=>{const [t,b]=P[i];
+    openDlg(esc(t),`<div class="tbody">${b}</div><div class="tdots">${P.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`,
+     `${i<P.length-1?'<button class="btn" id="tSk">Pular</button>':''}<span class="sp"></span>${i?'<button class="btn" id="tPr">‹ Anterior</button>':''}<button class="btn pri" id="tNx">${i<P.length-1?'Próximo ›':'Começar'}</button>`);$('dbox').classList.add('tourbox');
+    const done=()=>{try{localStorage.setItem(key,'1')}catch(e){}$('dbox').classList.remove('tourbox');closeDlg()};
+    if($('tSk'))$('tSk').onclick=done;if($('tPr'))$('tPr').onclick=()=>{i--;draw()};$('tNx').onclick=()=>{if(i<P.length-1){i++;draw()}else done()};$('dx').onclick=done};
+  draw()}
+window.tour=tour;
 function showUpd(){if($('updbar'))return;const d=document.createElement('div');d.id='updbar';d.innerHTML='<span>Nova versão do Mapa da Obra disponível.</span><button class="btn pri sm" id="updGo">Atualizar agora</button>';document.body.appendChild(d);$('updGo').onclick=()=>location.reload()}
 window.showUpd=showUpd;
 
@@ -1506,7 +1573,7 @@ window.__exportFVS=exportFVS;
 //  Painel com menu lateral: Início, Mapa, Qualidade, Financeiro, Projetos,
 //  Diário, Prazos e alertas, Ensaios e laudos, Comunicações, Documentos, Equipe
 // =====================================================================
-const IC={down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
+const IC={help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
  doc:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8',book:'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z',
  flask:'M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3M7 15h10',mail:'M3 5h18v14H3zM3 6l9 7 9-7',folder:'M3 6h6l2 2h10v11H3z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',people:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 20a5 5 0 0 0-4-5'};
 const SECS=[
@@ -1552,9 +1619,9 @@ function renderNav(){const n=$('snav');if(!n)return;const ab=ncList().filter(ncI
     const b=x.id==='qualidade'&&ab?`<span class="snb">${ab}</span>`:x.id==='prazos'&&al?`<span class="snb w">${al}</span>`:'';
     h+=`<button class="sni" data-sec="${x.id}" aria-current="${tab===x.id}" title="${x.n}">${ico(x.ic)}<span>${x.n}</span>${b}</button>`}
   $('snavList').innerHTML=h;
-  $('snavFoot').innerHTML=SECS.filter(x=>!x.g&&(x.id!=='cadastro'||isAdm())).map(e=>`<button class="sni" data-sec="${e.id}" aria-current="${tab===e.id}" title="${e.n}">${ico(e.ic)}<span>${e.n}</span></button>`).join('');if(!standalone())$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snInst" title="Instalar o app">${ico('down')}<span>Instalar o app</span></button>`);
+  $('snavFoot').innerHTML=SECS.filter(x=>!x.g&&(x.id!=='cadastro'||isAdm())).map(e=>`<button class="sni" data-sec="${e.id}" aria-current="${tab===e.id}" title="${e.n}">${ico(e.ic)}<span>${e.n}</span></button>`).join('');if(ROLE)$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snHelp" title="Ajuda rápida">${ico('help')}<span>Ajuda</span></button>`);if(!standalone())$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snInst" title="Instalar o app">${ico('down')}<span>Instalar o app</span></button>`);
   $('snObra').innerHTML=`<span class="sno-l">Obra</span><b>${esc(O.tituloCurto||O.titulo)}</b>${OBRAS.length>1?'<span class="sno-c">▾</span>':''}`}
-document.addEventListener('click',e=>{if(e.target.closest('#snInst')){$('inst').click();return}const b=e.target.closest('button[data-sec],a[data-sec]');if(b){if(APP){PSEC=b.dataset.sec;if(PSEC==='mapa'){setAt('mapa');return}setAt('painel');return}setTab(b.dataset.sec);document.body.classList.remove('navopen');return}
+document.addEventListener('click',e=>{if(e.target.closest('#snInst')){$('inst').click();return}if(e.target.closest('#snHelp')){tour(true);return}const b=e.target.closest('button[data-sec],a[data-sec]');if(b){if(APP){PSEC=b.dataset.sec;if(PSEC==='mapa'){setAt('mapa');return}setAt('painel');return}setTab(b.dataset.sec);document.body.classList.remove('navopen');return}
   const d=e.target.closest('[data-doc]');if(d){openDoc(d.dataset.doc);return}});
 $('snObra').onclick=()=>{if(OBRAS.length>1)openObras();else setTab('inicio')};
 $('snTog').onclick=()=>{const c=document.body.classList.toggle('navmini');try{localStorage.setItem('navmini',c?'1':'')}catch(e){}};
@@ -1595,7 +1662,7 @@ $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-g
   const ok=e.target.closest('[data-przok]');if(ok){const x=(PRZ||[]).find(r=>r.id===ok.dataset.przok);if(x&&await dbSave('prazos',{id:x.id,feito:true,por:ME,em:Date.now()}))refreshSec();return}
   const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act,id=a.dataset.id;
   if(k==='prjMig'){migPrj(a);return}
-  if(k==='adcN'){editAdc(null);return}if(k==='adcItens'){openAdt();return}if(k==='adcE'){editAdc((ADC||[]).find(x=>x.id===a.dataset.id));return}
+  if(k==='pkg'){openPkg();return}if(k==='adcN'){editAdc(null);return}if(k==='adcItens'){openAdt();return}if(k==='adcE'){editAdc((ADC||[]).find(x=>x.id===a.dataset.id));return}
   ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(r)repRdo(r)},
     med:()=>openMed(),adt:()=>openAdt(),ter:()=>openTermo(),xls:()=>exportFVS(),prj:()=>editPrj(null),prjR:()=>editPrj((PRJ||[]).find(x=>x.id===id),true),prjE:()=>editPrj((PRJ||[]).find(x=>x.id===id)),
     ens:()=>editEns(null),ensE:()=>editEns((ENS||[]).find(x=>x.id===id)),com:()=>editCom(null),comE:()=>editCom((COM||[]).find(x=>x.id===id)),comR:()=>respCom((COM||[]).find(x=>x.id===id)),comP:()=>repCom((COM||[]).find(x=>x.id===id)),
@@ -1705,7 +1772,7 @@ let QV=null,QNC='ab';
 function secQual(){QV=QV||view;const all=ncList(),L={ab:all.filter(ncIsOpen),cor:all.filter(n=>n.status==='Corrigida'),late:all.filter(n=>ncIsOpen(n)&&ncLate(n)),res:all.filter(n=>n.status==='Resolvida')};
   const sv=SVC.map(v=>{let c=0,nc=0,na=0,t=0;SECTORS.forEach(s=>{if(!svcsOf(s).includes(v))return;const x=svcStat(s,v);c+=x.c;nc+=x.nc;na+=x.na;t+=x.t});return{v,c,nc,na,t}}).filter(x=>x.t);
   const recs=Object.values(REC).filter(r=>byId[r.setor]);
-  const act=(canWrite?`<button class="btn" data-act="vis">Modo vistoria</button><button class="btn" data-act="lote">Liberar em lote</button>`:'')+(ROLE?`<button class="btn" data-act="ter">Termo de recebimento</button><button class="btn" data-act="xls">Planilha FVS (Excel)</button>`:'')+`<button class="btn pri" data-act="rel">Relatórios</button>`;
+  const act=(canWrite?`<button class="btn" data-act="vis">Modo vistoria</button><button class="btn" data-act="lote">Liberar em lote</button>`:'')+(ROLE?`<button class="btn" data-act="ter">Termo de recebimento</button><button class="btn" data-act="xls">Planilha FVS (Excel)</button><button class="btn" data-act="pkg">Pacote para o processo</button>`:'')+`<button class="btn pri" data-act="rel">Relatórios</button>`;
   return shead('Qualidade e NCs','Liberação por serviço, não conformidades e recebimentos.',act)+
    `<div class="pcard"><h2>Liberação por serviço (obra toda)</h2><table class="svt"><tbody>${sv.map(x=>{const p=Math.round((x.c+x.na)/x.t*100),w=n=>(n/x.t*100).toFixed(1)+'%';return `<tr><td>${ixOf(x.v)}. ${esc(x.v.n)}</td><td class="svb"><div class="mini"><span style="width:${w(x.c)};background:var(--c)"></span><span style="width:${w(x.na)};background:var(--na)"></span><span style="width:${w(x.nc)};background:var(--nc)"></span></div></td><td class="num">${p}%</td><td class="num">${x.nc?`<b style="color:var(--nc)">${x.nc} NC</b>`:''}</td></tr>`}).join('')}</tbody></table></div>
    <div class="pcard"><h2>Não conformidades</h2><div class="ncf">${[['ab','Abertas'],['cor','Corrigidas · conferir'],['late','Vencidas'],['res','Resolvidas']].map(([k,n])=>`<button data-act="nct" data-id="${k}" aria-pressed="${QNC===k}">${n} (${L[k].length})</button>`).join('')}</div>
@@ -1714,7 +1781,7 @@ function secQual(){QV=QV||view;const all=ncList(),L={ab:all.filter(ncIsOpen),cor
    <div class="pcard"><h2>Recebimentos (${recs.length})</h2>${recs.length?`<table class="dt"><thead><tr><th>Ambiente</th><th>Data</th><th>Fiscal</th><th>Empreiteira</th></tr></thead><tbody>${recs.map(r=>`<tr><td>${esc(byId[r.setor].n)}</td><td>${fmtD(r.data)}</td><td>${esc(r.fiscal_nome||'')}</td><td>${esc(r.emp_nome||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhum ambiente recebido ainda. O recebimento é feito na ficha do ambiente, depois de todos os serviços liberados.</p>'}</div>`}
 
 // ---------- Financeiro ----------
-function secFin(){const act=(canWrite?`<button class="btn" data-act="med">Novo boletim de medição</button>`:'')+`<button class="btn" data-go="sec:aditivos">Aditivos ›</button>`;
+function secFin(){const act=(canWrite?`<button class="btn" data-act="med">Novo boletim de medição</button>`:'')+(ROLE?`<button class="btn" data-act="pkg">Pacote para o processo</button>`:'')+`<button class="btn" data-go="sec:aditivos">Aditivos ›</button>`;
   const meds=(MEDS||[]).slice().reverse();
   return shead('Financeiro','Cronograma, medições, valor retido por NC, curva ABC e equipe.',act)+
    (meds.length?`<div class="pcard"><h2>Boletins de medição (${meds.length})</h2><table class="dt"><thead><tr><th>Nº</th><th>Período</th><th>Emissão</th><th class="num">Valor medido</th></tr></thead><tbody>${meds.map(m=>`<tr><td><b>${m.numero??'—'}</b></td><td>${m.ini?fmtD(m.ini)+' a '+fmtD(m.fim):fmtD(m.data)}</td><td>${fmtD(m.data)}</td><td class="num">${brl((m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0))}</td></tr>`).join('')}</tbody></table><p class="meta" style="margin-top:8px">Para abrir, imprimir ou editar um boletim, use "Novo boletim de medição" (a lista de boletins anteriores fica no topo da janela).</p></div>`:'')+
