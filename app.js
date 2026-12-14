@@ -894,7 +894,8 @@ async function setUser(session){
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
 addEventListener('appinstalled',()=>{$('inst').hidden=true});
-$('inst').hidden=standalone();
+{let seen=false;try{seen=!!localStorage.getItem('inst_visto')}catch(e){}$('inst').hidden=standalone()||seen;
+  if(!$('inst').hidden){try{localStorage.setItem('inst_visto','1')}catch(e){}setTimeout(()=>{$('inst').hidden=true},12000)}}
 $('inst').onclick=async()=>{
   if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r.outcome==='accepted')$('inst').hidden=true;return}
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -933,6 +934,8 @@ window.showUpd=showUpd;
 function openObras(){openDlg('Escolher obra',`<div class="obl">${OBRAS.map(o=>`<a class="obi${o.id===OID?' cur':''}" href="?obra=${o.id}" data-obra="${o.id}"><b>${esc(o.n)}</b><span>${esc(o.d||'')}</span>${o.id===OID?'<em>aberta</em>':''}</a>`).join('')}</div>`,`<button class="btn" id="obFx">Fechar</button>`);
   $("obFx").onclick=closeDlg;$("dbox").querySelectorAll('[data-obra]').forEach(a=>a.onclick=()=>{try{localStorage.setItem('obra',a.dataset.obra)}catch(e){}})}
 $('obrasw').hidden=OBRAS.length<2;$('obrasw').onclick=openObras;
+// vista 3D: só baixa o módulo (e o three.js) nas obras que têm modelo 3D
+if(O.modelo3d)setTimeout(()=>{const s3=document.createElement('script');s3.type='module';s3.src='vista3d.js'+(APPV?'?v='+APPV:'');document.body.appendChild(s3)},0);
 // ponte para a vista 3D (vista3d.js)
 window.MAPA={O,SECTORS,byId,colorOf,info,SIT,COL,passFilter,esc,get sel(){return sel},get app(){return APP},
   select:id=>{select(id,false)},openAmb:()=>{if(APP)setAt('amb');else if(PN.r){PN.r=false;applyPN()}},openRenders};
@@ -1091,6 +1094,7 @@ function itensAtuais(list){list=list||adtAprov();const dq={},nov=[];
   return LICIT.itens.map(x=>{const d=dq[x[0]];if(!d)return x;const q=r2(x[5]+d);return [x[0],x[1],x[2],x[3],x[4],q,x[6],r2(q*x[6]),x[8],x[9],x[10]]}).concat(nov)}
 function adtResumo(list){const T0=LICIT.total;let acr=0,sup=0,dias=0;
   (list||adtAprov()).forEach(a=>{dias+=+a.dias||0;(a.linhas||[]).forEach(l=>{const v=(+l.dq||0)*(+l.pu||0);if(v>0)acr+=v;else sup-=v})});
+  dias+=(typeof ADC!=='undefined'&&ADC?ADC:[]).filter(x=>x.tipo==='prazo'&&(x.status==='Aprovado'||x.status==='Enviado')).reduce((t,x)=>t+(+(x.dias_aprovados??x.dias_solicitados)||0),0);
   const lim=+(CFG.limite_acrescimo||25);return{T0,acr:r2(acr),sup:r2(sup),dias,lim,TA:r2(T0+acr-sup),pa:acr/T0,ps:sup/T0}}
 // ---------- valor retido por NC ----------
 const VLOC2=VLOC;
@@ -1134,10 +1138,7 @@ async function renderFin(){const box=$('finBox');if(!box)return;if(!await needLi
   const pc=x=>(x*100).toFixed(1).replace('.',',')+'%',bar=(v,l)=>`<div class="gbar"><i style="width:${Math.min(100,v/l*100)}%;background:${v>=l?'var(--nc)':v>=0.8*l?'#e0a800':'var(--c)'}"></i><b style="left:${Math.min(100,80)}%"></b></div>`;
   box.innerHTML=`
    <div class="pgrid">
-   <section class="pcard"><h2>Aditivos e limites legais <button class="lnk" id="fAdt">abrir</button></h2>
-     <div class="mtot">${[['Valor inicial',brl(R.T0)],['Acréscimos',brl(R.acr)+' · '+pc(R.pa)],['Supressões',brl(R.sup)+' · '+pc(R.ps)],['Valor atualizado',brl(R.TA)],['Prorrogação',R.dias+' dias']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-     <div class="glim"><span>Acréscimos: ${pc(R.pa)} de ${R.lim}%</span>${bar(R.pa*100,R.lim)}<span>Supressões: ${pc(R.ps)} de 25%</span>${bar(R.ps*100,25)}</div>
-     <p class="meta">Art. 125 da Lei 14.133: até 25% do valor inicial atualizado (reforma de edifício: até 50% para acréscimos). Acréscimos e supressões são somados separadamente, sem compensação entre eles.${ROLE?'':' Os aditivos só aparecem para a equipe.'}</p></section>
+
    <section class="pcard"><h2>Valor retido por NC</h2><div class="mtot"><div><span>NCs abertas</span><b>${retN}</b></div><div><span>Valor retido</span><b style="color:var(--nc)">${brl(ret)}</b></div></div>
      ${retN?`<table class="cront"><thead><tr><th>Responsável</th><th>NCs</th><th>Retido</th></tr></thead><tbody>${Object.entries(ncList().filter(ncIsOpen).reduce((o,n)=>{const k=n.responsavel||'Sem responsável';o[k]=o[k]||[0,0];o[k][0]++;o[k][1]+=ncValor(n)||0;return o},{})).sort((a,b)=>b[1][1]-a[1][1]).map(([k,[c,v]])=>`<tr><td>${esc(k)}</td><td>${c}</td><td class="n">${brl(v)}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhuma NC aberta.</p>'}
      <p class="meta">Valor do serviço (itens da licitação) no ambiente da NC, proporcional à área. Fica fora da medição até a correção.</p></section>
@@ -1145,15 +1146,15 @@ async function renderFin(){const box=$('finBox');if(!box)return;if(!await needLi
    <section class="pcard"><h2>Curva ABC — onde está o dinheiro</h2><p class="meta"><b>${nA}</b> itens (de ${A.out.length}) somam <b>${pc(vA/A.T)}</b> do contrato (${brl(vA)}): são a classe A, para fiscalizar com mais rigor.</p>
      <div class="mx"><table class="cront"><thead><tr><th>#</th><th>Item</th><th>Descrição</th><th>Local</th><th>Total</th><th>% acum.</th><th>FVS no mapa</th></tr></thead><tbody>
      ${A.out.filter(o=>o.c==='A').map((o,i)=>{const x=o.x,p=x[9]?pctOf(x[8],x[9],cache):null;return `<tr><td>${i+1}</td><td><b>${x[0]}</b></td><td>${esc(x[3].length>90?x[3].slice(0,88)+'…':x[3])}</td><td>${esc({casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa',geral:'Geral'}[x[8]]||'')}</td><td class="n">${brl(x[7])}</td><td class="n">${pc(o.p)}</td><td>${x[9]?`${esc(svcName(x[9]))} · ${p==null?'—':Math.round(p*100)+'% liberado'}`:'<span class="meta">sem FVS</span>'}</td></tr>`}).join('')}</tbody></table></div></section>
-   <section class="pcard" ${PQ.length?'':'hidden'}><h2>Quantidades: orçamento × planta</h2><p class="meta">Soma das áreas dos ambientes do mapa (área do selo do projeto) comparada com a quantidade orçada. Ambientes marcados NA no serviço saem da soma. Diferença acima de 5% merece conferência; acima de 15% pode indicar erro de quantitativo e motivo de aditivo ou supressão.</p>
+   <details class="pcard fold" ${PQ.length?'':'hidden'}><summary><h2>Quantidades: orçamento × planta</h2><span class="meta">abrir</span></summary><p class="meta">Soma das áreas dos ambientes do mapa (área do selo do projeto) comparada com a quantidade orçada. Ambientes marcados NA no serviço saem da soma. Diferença acima de 5% merece conferência; acima de 15% pode indicar erro de quantitativo e motivo de aditivo ou supressão.</p>
      <div class="mx"><table class="cront"><thead><tr><th>Local</th><th>Serviço</th><th>Orçado (m²)</th><th>Planta (m²)</th><th>Diferença</th><th>Ambientes somados</th></tr></thead><tbody>
-     ${PQ.map(r=>{const a=r.dif==null?null:Math.abs(r.dif),cl=a==null?'':a>0.15?'neg':a>0.05?'warn':'pos';return `<tr><td>${esc(r.loc)}</td><td>${esc(r.nome)}</td><td class="n">${nfm(r.orc)}</td><td class="n">${nfm(r.pl)}</td><td class="n ${cl}">${r.dif==null?'—':(r.dif>0?'+':'')+(r.dif*100).toFixed(1).replace('.',',')+'%'}</td><td><small>${r.secs.length} ambiente${r.secs.length===1?'':'s'}: ${esc(r.secs.slice(0,6).join(', '))}${r.secs.length>6?'…':''}</small></td></tr>`}).join('')}</tbody></table></div></section>
-   ${ROLE?`<section class="pcard"><h2>Equipe necessária × efetivo do último RDO</h2>${!CFG.inicio?'<p class="meta">Informe a data de início da obra (no quadro do cronograma) para calcular.</p>':!EQ||!EQ.length||!itensAtuais().some(x=>(x[10]||[]).length)?'<p class="meta">A planilha desta obra não traz as composições de mão de obra, então não dá para calcular a equipe necessária. O efetivo e os equipamentos de cada dia ficam no Diário de obra.</p>':`
+     ${PQ.map(r=>{const a=r.dif==null?null:Math.abs(r.dif),cl=a==null?'':a>0.15?'neg':a>0.05?'warn':'pos';return `<tr><td>${esc(r.loc)}</td><td>${esc(r.nome)}</td><td class="n">${nfm(r.orc)}</td><td class="n">${nfm(r.pl)}</td><td class="n ${cl}">${r.dif==null?'—':(r.dif>0?'+':'')+(r.dif*100).toFixed(1).replace('.',',')+'%'}</td><td><small>${r.secs.length} ambiente${r.secs.length===1?'':'s'}: ${esc(r.secs.slice(0,6).join(', '))}${r.secs.length>6?'…':''}</small></td></tr>`}).join('')}</tbody></table></div></details>
+   ${ROLE?`<details class="pcard fold"><summary><h2>Equipe necessária × efetivo do último RDO</h2><span class="meta">abrir</span></summary>${!CFG.inicio?'<p class="meta">Informe a data de início da obra (no quadro do cronograma) para calcular.</p>':!EQ||!EQ.length||!itensAtuais().some(x=>(x[10]||[]).length)?'<p class="meta">A planilha desta obra não traz as composições de mão de obra, então não dá para calcular a equipe necessária. O efetivo e os equipamentos de cada dia ficam no Diário de obra.</p>':`
      <p class="meta">Horas de mão de obra que faltam (composições da licitação × quantidade ainda não medida nem liberada), divididas pelos dias úteis até o fim de cada etapa no cronograma${R.dias?` (com ${R.dias} dias de prorrogação)`:''}. Efetivo do RDO de ${C.r.length?fmtD(C.r[C.r.length-1].data):'—'}.</p>
      <div class="mx"><table class="cront"><thead><tr><th>Função</th><th>Horas que faltam</th><th>Equipe necessária</th><th>Efetivo no RDO</th><th>Situação</th></tr></thead><tbody>
      ${EQ.map(r=>{const n=Math.ceil(r.need-0.05),dif=r.ef-n;return `<tr><td>${esc(r.g)}</td><td class="n">${nfm(r.hh,0)} h</td><td class="n">${r.late?'<b style="color:var(--nc)">prazo vencido</b>':n+' pessoa'+(n===1?'':'s')}</td><td class="n">${r.ef}</td><td class="${r.late||dif<0?'neg':'pos'}">${r.late?`${nfm(r.late,0)} h já em atraso`:dif<0?`faltam ${-dif}`:'suficiente'}</td></tr>`}).join('')}</tbody></table></div>
-     <p class="meta">Mão de obra direta das composições (1º nível). Serviços com composições auxiliares (argamassas, concreto) podem exigir mais horas.</p>`}</section>`:''}`;
-  const fa=$('fAdt');if(fa)fa.onclick=()=>openAdt()}
+     <p class="meta">Mão de obra direta das composições (1º nível). Serviços com composições auxiliares (argamassas, concreto) podem exigir mais horas.</p>`}</details>`:''}`;
+  }
 
 // ---------- aditivos ----------
 async function openAdt(){if(!await needLicit())return;const L=await dbList('aditivos','numero');if(!L)return;ADT=L;
@@ -1505,7 +1506,7 @@ window.__exportFVS=exportFVS;
 //  Painel com menu lateral: Início, Mapa, Qualidade, Financeiro, Projetos,
 //  Diário, Prazos e alertas, Ensaios e laudos, Comunicações, Documentos, Equipe
 // =====================================================================
-const IC={home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
+const IC={down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
  doc:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8',book:'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z',
  flask:'M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3M7 15h10',mail:'M3 5h18v14H3zM3 6l9 7 9-7',folder:'M3 6h6l2 2h10v11H3z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',people:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 20a5 5 0 0 0-4-5'};
 const SECS=[
@@ -1514,11 +1515,11 @@ const SECS=[
  {id:'qualidade',n:'Qualidade e NCs',ic:'check',g:'Acompanhamento'},
  {id:'diario',n:'Diário de obra',ic:'book',g:'Acompanhamento',m:1},
  {id:'financeiro',n:'Financeiro',ic:'money',g:'Contrato',m:1},
+ {id:'aditivos',n:'Aditivos',ic:'scale',g:'Contrato',m:1},
  {id:'prazos',n:'Prazos e alertas',ic:'cal',g:'Contrato',m:1},
  {id:'comunic',n:'Comunicações',ic:'mail',g:'Contrato',m:1},
  {id:'projetos',n:'Projetos',ic:'doc',g:'Técnico',m:1},
  {id:'ensaios',n:'Ensaios e laudos',ic:'flask',g:'Técnico',m:1},
- {id:'docs',n:'Documentos',ic:'folder',g:'Técnico',m:1},
  {id:'historico',n:'Histórico',ic:'clock',g:'Técnico',m:1},
  {id:'cadastro',n:'Cadastro da obra',ic:'gear',g:'',m:1},
  {id:'equipe',n:'Equipe e acessos',ic:'people',g:'',m:1}];
@@ -1551,9 +1552,9 @@ function renderNav(){const n=$('snav');if(!n)return;const ab=ncList().filter(ncI
     const b=x.id==='qualidade'&&ab?`<span class="snb">${ab}</span>`:x.id==='prazos'&&al?`<span class="snb w">${al}</span>`:'';
     h+=`<button class="sni" data-sec="${x.id}" aria-current="${tab===x.id}" title="${x.n}">${ico(x.ic)}<span>${x.n}</span>${b}</button>`}
   $('snavList').innerHTML=h;
-  $('snavFoot').innerHTML=SECS.filter(x=>!x.g&&(x.id!=='cadastro'||isAdm())).map(e=>`<button class="sni" data-sec="${e.id}" aria-current="${tab===e.id}" title="${e.n}">${ico(e.ic)}<span>${e.n}</span></button>`).join('');
+  $('snavFoot').innerHTML=SECS.filter(x=>!x.g&&(x.id!=='cadastro'||isAdm())).map(e=>`<button class="sni" data-sec="${e.id}" aria-current="${tab===e.id}" title="${e.n}">${ico(e.ic)}<span>${e.n}</span></button>`).join('');if(!standalone())$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snInst" title="Instalar o app">${ico('down')}<span>Instalar o app</span></button>`);
   $('snObra').innerHTML=`<span class="sno-l">Obra</span><b>${esc(O.tituloCurto||O.titulo)}</b>${OBRAS.length>1?'<span class="sno-c">▾</span>':''}`}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-sec],a[data-sec]');if(b){if(APP){PSEC=b.dataset.sec;if(PSEC==='mapa'){setAt('mapa');return}setAt('painel');return}setTab(b.dataset.sec);document.body.classList.remove('navopen');return}
+document.addEventListener('click',e=>{if(e.target.closest('#snInst')){$('inst').click();return}const b=e.target.closest('button[data-sec],a[data-sec]');if(b){if(APP){PSEC=b.dataset.sec;if(PSEC==='mapa'){setAt('mapa');return}setAt('painel');return}setTab(b.dataset.sec);document.body.classList.remove('navopen');return}
   const d=e.target.closest('[data-doc]');if(d){openDoc(d.dataset.doc);return}});
 $('snObra').onclick=()=>{if(OBRAS.length>1)openObras();else setTab('inicio')};
 $('snTog').onclick=()=>{const c=document.body.classList.toggle('navmini');try{localStorage.setItem('navmini',c?'1':'')}catch(e){}};
@@ -1564,13 +1565,14 @@ async function renderSection(){const box=$('pBody');if(!box)return;const t=APP?P
   const chips=APP?`<div class="secchips">${SECS.filter(x=>x.id!=='mapa'&&(x.id!=='cadastro'||isAdm())).map(x=>`<button data-sec="${x.id}" aria-pressed="${t===x.id}">${x.n}</button>`).join('')}</div>`:'';
   const S=SECS.find(x=>x.id===t)||SECS[0];
   if(S.m&&!ROLE){box.innerHTML=chips+needLogin();return}
-  const f={inicio:secInicio,qualidade:secQual,financeiro:secFin,projetos:secPrj,diario:secDiario,prazos:secPrazos,ensaios:secEns,comunic:secCom,docs:secDocs,equipe:secEquipe,historico:secHist,cadastro:secCad}[S.id]||secInicio;
+  const f={inicio:secInicio,qualidade:secQual,financeiro:secFin,projetos:secPrj,aditivos:secAdt,diario:secDiario,prazos:secPrazos,ensaios:secEns,comunic:secCom,docs:secDocs,equipe:secEquipe,historico:secHist,cadastro:secCad}[S.id]||secInicio;
   const seq=(renderSection.n=(renderSection.n||0)+1);
   if(ROLE&&!['qualidade','inicio'].includes(S.id)&&!SECLOAD){box.innerHTML=chips+'<p class="meta">Carregando…</p>'}
   if(ROLE)await loadSec();if(seq!==renderSection.n)return;
   box.innerHTML=chips+f();afterSec(S.id)}
 function afterSec(id){if(id==='inicio'){drawEvo();renderNav()}
   if(id==='financeiro'){if($('cronBox'))renderCron();if($('finBox'))renderFin()}
+  if(id==='aditivos')renderAdtLim();
   if(id==='diario')loadWeather()}
 function refreshSec(){SECLOAD=null;renderSection();renderNav()}
 
@@ -1593,7 +1595,7 @@ $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-g
   const ok=e.target.closest('[data-przok]');if(ok){const x=(PRZ||[]).find(r=>r.id===ok.dataset.przok);if(x&&await dbSave('prazos',{id:x.id,feito:true,por:ME,em:Date.now()}))refreshSec();return}
   const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act,id=a.dataset.id;
   if(k==='prjMig'){migPrj(a);return}
-  if(k==='adcN'){editAdc(null);return}if(k==='adcE'){editAdc((ADC||[]).find(x=>x.id===a.dataset.id));return}
+  if(k==='adcN'){editAdc(null);return}if(k==='adcItens'){openAdt();return}if(k==='adcE'){editAdc((ADC||[]).find(x=>x.id===a.dataset.id));return}
   ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(r)repRdo(r)},
     med:()=>openMed(),adt:()=>openAdt(),ter:()=>openTermo(),xls:()=>exportFVS(),prj:()=>editPrj(null),prjR:()=>editPrj((PRJ||[]).find(x=>x.id===id),true),prjE:()=>editPrj((PRJ||[]).find(x=>x.id===id)),
     ens:()=>editEns(null),ensE:()=>editEns((ENS||[]).find(x=>x.id===id)),com:()=>editCom(null),comE:()=>editCom((COM||[]).find(x=>x.id===id)),comR:()=>respCom((COM||[]).find(x=>x.id===id)),comP:()=>repCom((COM||[]).find(x=>x.id===id)),
@@ -1617,7 +1619,7 @@ function paraVoce(){if(!ROLE)return'';const all=ncList(),ab=all.filter(ncIsOpen)
     <div><h3>Correções para conferir (${C.length})</h3>${C.length?`<ul class="pvl">${C.slice(0,6).map(row).join('')}</ul>`:'<p class="meta">Nada para conferir.</p>'}</div>
     <div><h3>NCs vencidas (${V.length})</h3>${V.length?`<ul class="pvl">${V.slice(0,6).map(row).join('')}</ul>`:'<p class="meta">Nenhuma NC vencida.</p>'}</div>
     <div><h3>Frentes em andamento</h3>${and.length?`<ul class="pvl">${and.map(x=>`<li><button data-go="amb:${esc(x.id)}"><span><b>${esc(x.n)}</b><small>${esc(viewName(x.v))}${info(x).et?' · '+esc(info(x).et.n):''}</small></span></button></li>`).join('')}</ul>`:'<p class="meta">Nenhuma frente em andamento.</p>'}</div>
-    ${ag.length?`<div><h3>Prazos até depois de amanhã</h3><ul class="agl">${ag.map(agRow).join('')}</ul></div>`:''}</div></div>`}
+    <div><h3>Prazos até depois de amanhã</h3>${ag.length?`<ul class="agl">${ag.map(agRow).join('')}</ul>`:'<p class="meta">Nenhum prazo até depois de amanhã.</p>'}<button class="lnk" data-go="sec:prazos">Ver agenda completa ›</button></div></div></div>`}
 // andamento em metros (frentes lineares: redes, canaletas, muros)
 function metros(){const L=SECTORS.filter(x=>x.m>0);if(!L.length)return'';
   const rows=SVC.map(v=>{let t=0,ok=0,nc=0;L.forEach(x=>{if(!svcsOf(x).includes(v))return;const st=svcStat(x,v);if(st.st==='NA')return;t+=x.m;if(st.st==='C')ok+=x.m;else if(st.nc)nc+=x.m});return{v,t,ok,nc}}).filter(r=>r.t);
@@ -1631,18 +1633,31 @@ function adcFalta(x){if(!adcAberto(x)||!x.prazo_envio)return null;return dDays(x
 function adcAviso(){if(adcAviso.feito||!ROLE||isEmp())return;const L=(ADC||[]).filter(x=>{const d=adcFalta(x);return d!=null&&d<=(x.aviso_dias||7)});if(!L.length)return;adcAviso.feito=1;
   const x=L.sort((a,b)=>a.prazo_envio.localeCompare(b.prazo_envio))[0],d=adcFalta(x);
   banner(`⚠ ${adcNome(x)}: ${d<0?`prazo para envio venceu há ${-d} dia(s)`:d===0?'o prazo para envio termina hoje':`faltam ${d} dia(s) para o prazo de envio`} (${fmtD(x.prazo_envio)})${L.length>1?` · mais ${L.length-1} aditivo(s) perto do prazo`:''}.`)}
+function adcAlerta(){if(!ROLE)return'';const perto=(ADC||[]).filter(x=>{const d=adcFalta(x);return d!=null&&d<=(x.aviso_dias||7)});if(!perto.length)return'';
+  return `<div class="adal adi"><span>⚠ <b>${perto.length} aditivo${perto.length>1?'s':''}</b> perto do prazo limite para envio: ${perto.map(x=>`${esc(adcNome(x))} (${fmtD(x.prazo_envio)})`).join(', ')}.</span><button class="btn sm" data-go="sec:aditivos">Ver aditivos ›</button></div>`}
+// seção Aditivos: pedidos (custo e prazo), limites legais e os aditivos de itens do contrato
+function secAdt(){const act=(canWrite?'<button class="btn pri" data-act="adcN">+ Novo pedido de aditivo</button>':'')+(HASLIC?'<button class="btn" data-act="adt">Aditivos de itens (planilha)</button>':'');
+  return shead('Aditivos','Pedidos de aditivo de custo e de prazo, com o prazo limite para envio, e os limites legais do contrato.',act)+sqlWarn()+adcCard()+(HASLIC?'<div id="adtLim"><p class="meta">Carregando limites…</p></div>':'')}
+async function renderAdtLim(){const box=$('adtLim');if(!box)return;if(!await needLicit()){box.innerHTML='';return}const R=adtResumo();
+  const pc=x=>(x*100).toFixed(1).replace('.',',')+'%',bar=(v,l)=>`<div class="gbar"><i style="width:${Math.min(100,v/l*100)}%;background:${v>=l?'var(--nc)':v>=0.8*l?'#e0a800':'var(--c)'}"></i><b style="left:${Math.min(100,80)}%"></b></div>`;
+  const pedC=(ADC||[]).filter(x=>x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')).reduce((t,x)=>t+(+(x.valor_aprovado??x.valor_solicitado)||0),0);
+  box.innerHTML=`<section class="pcard"><h2>Limites legais (Lei 14.133)</h2>
+     <div class="mtot">${[['Valor inicial',brl(R.T0)],['Acréscimos em itens',brl(R.acr)+' · '+pc(R.pa)],['Supressões em itens',brl(R.sup)+' · '+pc(R.ps)],['Valor atualizado',brl(R.TA)],['Prorrogação total',R.dias+' dias']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+     <div class="glim"><span>Acréscimos: ${pc(R.pa)} de ${R.lim}%</span>${bar(R.pa*100,R.lim)}<span>Supressões: ${pc(R.ps)} de 25%</span>${bar(R.ps*100,25)}</div>
+     ${pedC&&Math.abs(pedC-(R.acr-R.sup))>1?`<p class="adal">Pedidos de custo aprovados somam <b>${brl(pedC)}</b>, mas os itens lançados somam <b>${brl(R.acr-R.sup)}</b>. Use “lançar itens” no pedido para detalhar o que muda na planilha.</p>`:''}
+     <p class="meta">Art. 125: até 25% do valor inicial atualizado (reforma de edifício: até 50% para acréscimos). Acréscimos e supressões são somados separadamente, sem compensação. Os percentuais saem dos itens lançados na planilha do aditivo; a prorrogação soma os aditivos de itens e os pedidos de prazo aprovados.</p></section>`}
 function adcCard(){if(!ROLE)return'';const L=(ADC||[]).slice().sort((a,b)=>(adcAberto(b)-adcAberto(a))||String(a.prazo_envio||'9').localeCompare(String(b.prazo_envio||'9')));
   const ab=L.filter(adcAberto),perto=ab.filter(x=>{const d=adcFalta(x);return d!=null&&d<=(x.aviso_dias||7)});
   const vS=L.filter(x=>x.tipo==='custo'&&x.status!=='Indeferido').reduce((t,x)=>t+(+x.valor_solicitado||0),0),vA=L.filter(x=>x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')).reduce((t,x)=>t+(+(x.valor_aprovado??x.valor_solicitado)||0),0);
   const dA=L.filter(x=>x.tipo==='prazo'&&(x.status==='Aprovado'||x.status==='Enviado')).reduce((t,x)=>t+(+(x.dias_aprovados??x.dias_solicitados)||0),0);
   const falta=x=>{const d=adcFalta(x);if(d==null)return x.status==='Enviado'?`<span class="tag tok">enviado${x.data_envio?' '+fmtD(x.data_envio):''}</span>`:'<span class="meta">—</span>';
     const cl=d<0?'late':d<=(x.aviso_dias||7)?'soon':'';return `<b>${fmtD(x.prazo_envio)}</b><div class="adf ${cl}">${d<0?`venceu há ${-d} dia${d===-1?'':'s'}`:d===0?'termina hoje':`faltam ${d} dia${d===1?'':'s'}`}</div>`};
-  return `<div class="pcard adc"><div class="adh"><h2>Controle de aditivos</h2>${canWrite?'<button class="btn pri sm" data-act="adcN">+ Novo aditivo</button>':''}</div>
+  return `<div class="pcard adc"><div class="adh"><h2>Pedidos de aditivo</h2></div>
    ${perto.length?`<div class="adal">⚠ <b>${perto.length} aditivo${perto.length>1?'s':''}</b> perto do prazo limite para envio: ${perto.map(x=>`${esc(adcNome(x))} (${fmtD(x.prazo_envio)})`).join(', ')}.</div>`:''}
    <div class="mtot"><div><span>Em andamento</span><b>${ab.length}</b></div><div><span>Custo solicitado</span><b>${brl(vS)}</b></div><div><span>Custo aprovado</span><b>${brl(vA)}</b></div><div><span>Prazo aprovado</span><b>${dA} dias</b></div></div>
-   ${L.length?`<div class="tw"><table class="dt adt"><thead><tr><th>Aditivo</th><th>Tipo</th><th>Solicitação</th><th>Solicitado</th><th>Aprovação</th><th>Aprovado</th><th>Prazo p/ envio</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr class="rowlink ${adcAberto(x)?'':'obs'}" data-act="adcE" data-id="${x.id}"><td><b>${esc(x.numero?'Nº '+x.numero:'—')}</b>${x.objeto?`<div class="meta">${esc(x.objeto)}</div>`:''}</td><td><span class="adk ${x.tipo}">${x.tipo==='custo'?'Custo':'Prazo'}</span></td><td>${fmtD(x.data_solicitacao)||'—'}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados!=null?x.dias_solicitados+' dias':'—')}</td><td>${fmtD(x.data_aprovacao)||'—'}</td><td>${x.tipo==='custo'?(x.valor_aprovado!=null?brl(x.valor_aprovado):'—'):(x.dias_aprovados!=null?x.dias_aprovados+' dias':'—')}</td><td>${falta(x)}</td><td><span class="ads ${x.status.toLowerCase()}">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>`
+   ${L.length?`<div class="tw"><table class="dt adt"><thead><tr><th>Aditivo</th><th>Tipo</th><th>Solicitação</th><th>Solicitado</th><th>Aprovação</th><th>Aprovado</th><th>Prazo p/ envio</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr class="rowlink ${adcAberto(x)?'':'obs'}" data-act="adcE" data-id="${x.id}"><td><b>${esc(x.numero?'Nº '+x.numero:'—')}</b>${x.objeto?`<div class="meta">${esc(x.objeto)}</div>`:''}</td><td><span class="adk ${x.tipo}">${x.tipo==='custo'?'Custo':'Prazo'}</span></td><td>${fmtD(x.data_solicitacao)||'—'}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados!=null?x.dias_solicitados+' dias':'—')}</td><td>${fmtD(x.data_aprovacao)||'—'}</td><td>${x.tipo==='custo'?(x.valor_aprovado!=null?brl(x.valor_aprovado):'—'):(x.dias_aprovados!=null?x.dias_aprovados+' dias':'—')}</td><td>${falta(x)}</td><td><span class="ads ${x.status.toLowerCase()}">${esc(x.status)}</span>${x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')&&canWrite&&HASLIC?`<div><button class="lnk" data-act="adcItens" data-id="${x.id}">lançar itens ›</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`
      :`<p class="meta">Nenhum aditivo registrado.${canWrite?' Use “+ Novo aditivo” para acompanhar a solicitação, a aprovação e o prazo limite para envio.':''}</p>`}
-   <p class="meta">O aviso aparece aqui, em Prazos e alertas e no topo do painel alguns dias antes do prazo limite para envio (padrão: 7 dias; dá para mudar em cada aditivo).</p></div>`}
+   <p class="meta">O aviso aparece aqui, no Início, em Prazos e alertas e no topo do painel alguns dias antes do prazo limite para envio (padrão: 7 dias; dá para mudar em cada aditivo). Os dias aprovados nos aditivos de prazo já entram no término do contrato.</p></div>`}
 function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solicitado',aviso_dias:7,numero:((ADC||[]).reduce((m,r)=>Math.max(m,r.numero||0),0)+1)};
   const f=(id,lab,type,val,extra)=>`<label ${extra||''}>${lab}<input type="${type}" id="${id}" value="${esc(val??'')}" ${type==='number'?'step="0.01" min="0"':''}></label>`;
   openDlg(x?'Editar aditivo':'Novo aditivo',`<div class="fgrid">
@@ -1679,9 +1694,9 @@ function secInicio(){const ab=ncList().filter(ncIsOpen),ag=agenda().filter(a=>dD
         :`<div class="obk"><div><b data-ncobra="${o.id}">…</b><span>NCs abertas</span></div></div><p class="meta obup">Abra a obra uma vez para ver o andamento aqui.</p>`}</a>`)(obRes(o.id));
   try{localStorage.setItem('res_'+OID,JSON.stringify({pct,lib,n:SECTORS.length,nc:ab.length,fim:fim||null,at:Date.now()}))}catch(e){}
   setTimeout(ncOutras,0);
-  return shead('Início',`${esc(O.titulo)}`)+sqlWarn()+paraVoce()+adcCard()+metros()+
+  return shead('Início',`${esc(O.titulo)}`)+sqlWarn()+paraVoce()+adcAlerta()+metros()+
    `<div class="pgrid"><div class="pcard"><h2>Obras${isAdm()&&HASOBRA?' <button class="btn sm" data-act="obraN" style="float:right">+ Nova obra</button>':''}</h2><p class="meta">${OBRAS.length>1?'Toque numa obra para abrir.':'Quando houver outras obras cadastradas, elas aparecem aqui lado a lado.'}</p><div class="obgrid">${OBRAS.map(card).join('')}</div></div>
-    <div class="pcard"><h2>Alertas dos próximos 15 dias</h2>${!ROLE?'<p class="meta">Entre para ver prazos e alertas.</p>':ag.length?`<ul class="agl">${ag.map(agRow).join('')}</ul><button class="lnk" data-go="sec:prazos">Ver agenda completa ›</button>`:'<p class="meta">Nenhum prazo nos próximos 15 dias.</p>'}</div></div>
+</div>
    <div class="pgrid"><div class="pcard"><h2>Andamento por área</h2><ul class="arl">${VIEWS.map(v=>{const st=viewStat(v.id);return `<li><button data-go="view:${v.id}"><span><b>${esc(v.n)}</b><small>${st.lib}/${st.n} ambientes liberados${st.nc?` · <em>${st.nc} NC</em>`:''}</small></span><span class="arp">${st.pct}%</span><span class="pbar"><i style="width:${st.pct}%"></i></span></button></li>`}).join('')}</ul></div>
     <div class="pcard"><h2>Evolução da obra</h2><p class="meta">Itens liberados (C + NA) acumulados.</p><div class="fig" id="evo"><svg></svg></div></div></div>`}
 
@@ -1690,7 +1705,7 @@ let QV=null,QNC='ab';
 function secQual(){QV=QV||view;const all=ncList(),L={ab:all.filter(ncIsOpen),cor:all.filter(n=>n.status==='Corrigida'),late:all.filter(n=>ncIsOpen(n)&&ncLate(n)),res:all.filter(n=>n.status==='Resolvida')};
   const sv=SVC.map(v=>{let c=0,nc=0,na=0,t=0;SECTORS.forEach(s=>{if(!svcsOf(s).includes(v))return;const x=svcStat(s,v);c+=x.c;nc+=x.nc;na+=x.na;t+=x.t});return{v,c,nc,na,t}}).filter(x=>x.t);
   const recs=Object.values(REC).filter(r=>byId[r.setor]);
-  const act=(canWrite?`<button class="btn" data-act="vis">Modo vistoria</button><button class="btn" data-act="lote">Liberar em lote</button>`:'')+`<button class="btn pri" data-act="rel">Relatórios</button>`;
+  const act=(canWrite?`<button class="btn" data-act="vis">Modo vistoria</button><button class="btn" data-act="lote">Liberar em lote</button>`:'')+(ROLE?`<button class="btn" data-act="ter">Termo de recebimento</button><button class="btn" data-act="xls">Planilha FVS (Excel)</button>`:'')+`<button class="btn pri" data-act="rel">Relatórios</button>`;
   return shead('Qualidade e NCs','Liberação por serviço, não conformidades e recebimentos.',act)+
    `<div class="pcard"><h2>Liberação por serviço (obra toda)</h2><table class="svt"><tbody>${sv.map(x=>{const p=Math.round((x.c+x.na)/x.t*100),w=n=>(n/x.t*100).toFixed(1)+'%';return `<tr><td>${ixOf(x.v)}. ${esc(x.v.n)}</td><td class="svb"><div class="mini"><span style="width:${w(x.c)};background:var(--c)"></span><span style="width:${w(x.na)};background:var(--na)"></span><span style="width:${w(x.nc)};background:var(--nc)"></span></div></td><td class="num">${p}%</td><td class="num">${x.nc?`<b style="color:var(--nc)">${x.nc} NC</b>`:''}</td></tr>`}).join('')}</tbody></table></div>
    <div class="pcard"><h2>Não conformidades</h2><div class="ncf">${[['ab','Abertas'],['cor','Corrigidas · conferir'],['late','Vencidas'],['res','Resolvidas']].map(([k,n])=>`<button data-act="nct" data-id="${k}" aria-pressed="${QNC===k}">${n} (${L[k].length})</button>`).join('')}</div>
@@ -1699,9 +1714,9 @@ function secQual(){QV=QV||view;const all=ncList(),L={ab:all.filter(ncIsOpen),cor
    <div class="pcard"><h2>Recebimentos (${recs.length})</h2>${recs.length?`<table class="dt"><thead><tr><th>Ambiente</th><th>Data</th><th>Fiscal</th><th>Empreiteira</th></tr></thead><tbody>${recs.map(r=>`<tr><td>${esc(byId[r.setor].n)}</td><td>${fmtD(r.data)}</td><td>${esc(r.fiscal_nome||'')}</td><td>${esc(r.emp_nome||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhum ambiente recebido ainda. O recebimento é feito na ficha do ambiente, depois de todos os serviços liberados.</p>'}</div>`}
 
 // ---------- Financeiro ----------
-function secFin(){const act=(canWrite?`<button class="btn" data-act="med">Novo boletim de medição</button>`:'')+`<button class="btn" data-act="adt">Aditivos e alterações</button>`;
+function secFin(){const act=(canWrite?`<button class="btn" data-act="med">Novo boletim de medição</button>`:'')+`<button class="btn" data-go="sec:aditivos">Aditivos ›</button>`;
   const meds=(MEDS||[]).slice().reverse();
-  return shead('Financeiro','Cronograma, medições, aditivos, valor retido por NC, curva ABC e equipe.',act)+
+  return shead('Financeiro','Cronograma, medições, valor retido por NC, curva ABC e equipe.',act)+
    (meds.length?`<div class="pcard"><h2>Boletins de medição (${meds.length})</h2><table class="dt"><thead><tr><th>Nº</th><th>Período</th><th>Emissão</th><th class="num">Valor medido</th></tr></thead><tbody>${meds.map(m=>`<tr><td><b>${m.numero??'—'}</b></td><td>${m.ini?fmtD(m.ini)+' a '+fmtD(m.fim):fmtD(m.data)}</td><td>${fmtD(m.data)}</td><td class="num">${brl((m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0))}</td></tr>`).join('')}</tbody></table><p class="meta" style="margin-top:8px">Para abrir, imprimir ou editar um boletim, use "Novo boletim de medição" (a lista de boletins anteriores fica no topo da janela).</p></div>`:'')+
    `<div class="pcard"><h2>Cronograma da licitação × realizado</h2><div id="cronBox"><p class="meta">Carregando…</p></div></div><div id="finBox"></div>`}
 

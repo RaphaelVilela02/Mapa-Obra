@@ -1,8 +1,8 @@
 // Mapa da Obra — funciona sem internet (arquivos do site e fotos já vistas ficam guardados)
-const V='mo-202612111648';
-const SHELL=['./','index.html','app.js?v=202612111648','obras.js?v=202612111648','catalogo.js?v=202612111648','dados.js?v=202612111648','licitacao.js?v=202612111648','dados-ortho.js?v=202612111648','vista3d.js?v=202612111648','ortho-planta.webp','config.js?v=202612111648','manifest.webmanifest','icone-192.png','casa01-dxf.webp','casa02t-dxf.webp','casa02p1-dxf.webp','casa03-dxf.webp','externa-dxf.webp',
- 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
- 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'];
+const V='mo-202612141355';
+const SHELL=['./','index.html','app.js?v=202612141355','obras.js?v=202612141355','catalogo.js?v=202612141355','config.js?v=202612141355','manifest.webmanifest','icone-192.png',
+ 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
+// o resto (dados, plantas e planilha de cada obra) fica guardado quando é aberto pela primeira vez
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
