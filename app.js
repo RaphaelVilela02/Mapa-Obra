@@ -188,12 +188,48 @@ function ncRefuseDlg(id){const n=NCS[id];if(!n||!canWrite)return;
   $('nrOk').onclick=()=>{const t=$('nrT').value.trim();if(!t){$('nrM').textContent='Escreva o motivo.';return}const now=Date.now();
     const patch={status:'Aberta',recusas:(n.recusas||0)+1,prazo:$('nrP').value||n.prazo||null,em:now};Object.assign(n,patch);send({t:'update',tb:'ncs',id:n.id,patch});
     const cm={id:uuid(),setor:n.setor,servico:n.servico,item:n.item,tipo:'nota',texto:'Correção recusada pelo fiscal: '+t,por:ME,em:now};CMS.push(cRow(cm));send({t:'upsert',tb:'comentarios',rows:[cm],ign:true});closeDlg();renderAll()}}
+// ---------- didático: glossário, ferramentas, linha do tempo e ficha "como fazer" ----------
+const DID=window.DIDATICA||{servicos:{},glossario:{},ferramentas:[]};
+const GLT=Object.keys(DID.glossario||{}).filter(t=>t!=='NA'&&t!=='NC').sort((a,b)=>b.length-a.length);
+const GLR=GLT.length?new RegExp('(^|[^\\p{L}])('+GLT.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','giu'):null;
+function glo(t){let h=esc(t||'');if(!GLR)return h;const seen=new Set();
+  return h.replace(GLR,(m,pre,w)=>{const k=GLT.find(x=>x.toLowerCase()===w.toLowerCase());if(!k||seen.has(k))return m;seen.add(k);return `${pre}<abbr class="gl" data-gl="${esc(k)}" tabindex="0">${w}</abbr>`})}
+function toolsHtml(m){const t=(m||'').toLowerCase(),seen=new Set(),out=[];for(const [k,ic,n] of DID.ferramentas||[]){if(t.includes(k)&&!seen.has(n)){seen.add(n);out.push(`<span class="tool">${ic} ${esc(n)}</span>`)}if(out.length>=4)break}
+  return out.length?`<div class="tools">${out.join('')}</div>`:''}
+function tline(s,I){const L=svcsOf(s);if(L.length<2)return'';
+  return `<div class="tline" role="list" aria-label="Ordem dos serviços">${L.map(v=>{const x=svcStat(s,v);return `<button role="listitem" data-tlv="${v.id}" class="${I.et&&I.et.id===v.id?'cur':''}" title="${ixOf(v)}. ${esc(v.n)} — ${STN[x.st]}"><i style="background:${COL[x.st]}"></i><span>${esc(v.n.split(/[ ,(]/)[0])}</span></button>`}).join('')}</div><div class="tlcap">Ordem de execução${I.et?` · agora: <b>${esc(I.et.n)}</b>`:' · tudo liberado'}</div>`}
+function openHow(vid){const v=svcById[vid];if(!v)return;const D=(DID.servicos||{})[vid]||{};
+  const pre=D.antes||v.itens.filter(i=>i.et==='Pré-requisito').map(i=>i.n),ent=D.entrega||v.itens.filter(i=>i.et==='Entrega').map(i=>i.c);
+  const refs=CMS.filter(c=>c.v===vid&&c.ref&&c.f&&photoUrl(c.f)),rc=refs.filter(c=>c.ref==='certo'),re=refs.filter(c=>c.ref==='errado');
+  const th=L=>L.length?`<div class="gal">${L.slice(0,6).map(c=>`<button class="th" data-howlb="${esc(c.id)}"><img src="${esc(photoUrl(c.f))}" alt="" loading="lazy"></button>`).join('')}</div>`:'<p class="meta">Ainda sem foto. O fiscal marca fotos como referência ao abrir uma foto.</p>';
+  const tools=[...new Set(v.itens.map(i=>toolsHtml(i.m)).join('').match(/<span class="tool">[^<]*<\/span>/g)||[])].join('');
+  openDlg(`${ixOf(v)}. ${esc(v.n)} — como fazer`,`<div class="how">
+    ${pre.length?`<h3>🧱 Antes de começar</h3><ul>${pre.map(x=>`<li>${glo(x)}</li>`).join('')}</ul>`:''}
+    ${D.passos?`<h3>🛠️ Passo a passo</h3><ol>${D.passos.map(x=>`<li>${glo(x)}</li>`).join('')}</ol>`:''}
+    <h3>🏁 Como deve ficar na entrega</h3><ul class="hok">${ent.map(x=>`<li>${glo(x)}</li>`).join('')}</ul>
+    ${D.erros?`<h3>⚠️ Erros que viram NC</h3><ul class="hbad">${D.erros.map(x=>`<li>${glo(x)}</li>`).join('')}</ul>`:''}
+    ${tools?`<h3>🧰 Ferramentas para conferir</h3><div class="tools">${tools}</div>`:''}
+    <h3>📸 Fotos de referência</h3><div class="refg"><div class="rc"><b>✓ Assim está certo</b>${th(rc)}</div><div class="re"><b>✗ Assim é NC</b>${th(re)}</div></div></div>`,
+   `<span class="sp"></span><button class="btn pri" id="howOk">Entendi</button>`,true);
+  $('howOk').onclick=closeDlg;$('dbox').querySelectorAll('[data-howlb]').forEach(b=>b.onclick=()=>{const L=refs;closeDlg();LB={list:L,i:Math.max(0,L.findIndex(c=>c.id===b.dataset.howlb))};showLB()})}
+document.addEventListener('click',e=>{const g=e.target.closest('abbr.gl');const pop=$('glpop');
+  if(!g){if(pop&&!e.target.closest('#glpop'))pop.remove();return}e.preventDefault();e.stopPropagation();if(pop)pop.remove();
+  const d=document.createElement('div');d.id='glpop';d.innerHTML=`<b>${esc(g.dataset.gl)}</b>${esc(DID.glossario[g.dataset.gl]||'')}`;document.body.appendChild(d);
+  const r=g.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';d.style.top=(r.bottom+h+12>innerHeight?r.top-h-8:r.bottom+6)+'px'},true);
+document.addEventListener('click',e=>{const h=e.target.closest('[data-how]');if(h){openHow(h.dataset.how);return}
+  const t=e.target.closest('[data-tlv]');if(t){open.add(t.dataset.tlv);renderSide();const el=document.querySelector(`[data-tog="${t.dataset.tlv}"]`);el&&el.scrollIntoView({behavior:'smooth',block:'start'})}});
+// modo treinamento: tudo funciona na tela, nada é gravado
+async function treino(on){if(on===TREINO)return;
+  if(on){TRCW=canWrite;TREINO=true;canWrite=true;document.body.classList.add('treino');const b=document.createElement('div');b.id='trbar';b.innerHTML='<span>🎓 MODO TREINAMENTO — pode testar à vontade: nada é salvo</span><button id="trOff">Sair do treino</button>';document.body.appendChild(b);$('trOff').onclick=()=>treino(false);
+    banner('');if(!APP&&tab!=='mapa')setTab('mapa');renderAll();return}
+  TREINO=false;canWrite=TRCW;document.body.classList.remove('treino');$('trbar')?.remove();localImg={};await load();renderAll();banner('Treinamento encerrado. O mapa voltou aos dados reais.')}
+window.treino=treino;
 function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabled';
   const ph=photosOf(s.id).filter(c=>c.v===v.id&&c.i===it.id),nc=ncOpen(s.id,v.id,it.id);
   const resolved=ncList().filter(n=>n.setor===s.id&&n.servico===v.id&&n.item===it.id&&n.status==='Resolvida');
   const ant=ph.find(c=>c.fase==='antes'),dep=ph.find(c=>c.fase==='depois');
   return `<div class="it${r.st==='NC'?' isnc':''}" id="it-${v.id}-${it.id}" data-v="${v.id}" data-i="${it.id}"><div class="row">
-   <div class="nm"><em>${ixOf(v)}.${k+1}</em>${esc(it.n)}<small>${esc(it.c)}</small><small><b>Como verificar:</b> ${esc(it.m)}</small></div>
+   <div class="nm"><em>${ixOf(v)}.${k+1}</em>${esc(it.n)}<small>${glo(it.c)}</small><small><b>Como verificar:</b> ${glo(it.m)}</small>${toolsHtml(it.m)}</div>
    <div class="ctl">${canWrite?`<button class="cam" data-cam="${v.id}|${it.id}" aria-label="Tirar foto: ${esc(it.n)}" title="Tirar foto deste item">${camSvg}</button>`:''}
    <div class="seg" role="group" aria-label="Resultado ${esc(it.n)}">${['C','NC','NA'].map(x=>`<button data-st="${x}" ${r.st===x?`data-on="${x}"`:''} aria-pressed="${r.st===x}" ${dis}>${x}</button>`).join('')}</div></div></div>
    <div class="dw"><input type="text" data-obs placeholder="Observação${r.st==='NC'?' — descreva a não conformidade':''}" value="${esc(r.obs||'')}" ${dis} aria-label="Observação: ${esc(it.n)}">${canWrite?mic():''}</div>
@@ -233,7 +269,7 @@ function renderSide(){
    ${shown.length>lim?`<button class="btn" id="pall">Ver todas (${shown.length})</button>`:''}`
    :`<p class="meta">Nenhuma foto ainda. Use o botão de câmera de cada item ou "Adicionar fotos" nos comentários.</p>`;
   const svcHtml=svcsOf(s).map(v=>{const x=svcStat(s,v),isO=open.has(v.id);let lastEt='',body='';
-    if(isO){body=licitHtml(s,v)+`<div class="items">${canWrite&&x.p?`<div class="svcact"><button class="lnk" data-allna="${v.id}">Não se aplica a este ambiente (marcar pendentes como NA)</button></div>`:''}`+
+    if(isO){const nref=CMS.filter(c=>c.v===v.id&&c.ref&&c.f).length;body=licitHtml(s,v)+`<div class="items"><button class="howbtn" data-how="${v.id}">📘 Como fazer e como deve ficar<small>${nref?nref+' foto'+(nref>1?'s':'')+' de referência':'passo a passo'}</small></button>${canWrite&&x.p?`<div class="svcact"><button class="lnk" data-allna="${v.id}">Não se aplica a este ambiente (marcar pendentes como NA)</button></div>`:''}`+
       v.itens.map((it,k)=>{const h=it.et!==lastEt?`<div class="et">${esc(it.et)}</div>`:'';lastEt=it.et;return h+itemHtml(s,v,it,k)}).join('')+'</div>'}
     return `<div class="svc"><button class="sh" data-tog="${v.id}" aria-expanded="${isO}"><span class="ix">${ixOf(v)}</span>
      <span class="nm">${esc(v.n)}<small>${x.c+x.na} de ${x.t} itens liberados${x.nc?` · ${x.nc} NC`:''}</small></span>
@@ -243,7 +279,7 @@ function renderSide(){
   el.innerHTML=`<div class="abk"><button data-back>‹ Mapa</button><span>${esc(s.n)}</span></div><div class="head"><div class="meta">${esc(viewName(s.v))}${areaTxt(s)}</div><h2>${esc(s.n)}</h2>
    <span class="pill" style="background:${sc}">${sn}</span>
    <div class="etapa">Etapa atual: <b>${I.et?`${esc(I.et.n)}${I.eti?' › '+esc(I.eti.et)+': '+esc(I.eti.n):''}`:'Todos os serviços liberados'}</b></div>
-   ${bar(I,'prog')}<div class="counts"><span>${I.c} C</span><span>${I.nc} NC</span><span>${I.na} NA</span><span>${I.p} pendentes</span><span>${I.pct}% liberado</span></div>
+   ${tline(s,I)}${bar(I,'prog')}<div class="counts"><span>${I.c} C</span><span>${I.nc} NC</span><span>${I.na} NA</span><span>${I.p} pendentes</span><span>${I.pct}% liberado</span></div>
    ${R?`<div class="recb"><b>Recebido em ${fmtD(R.data)}</b><br>Fiscal: ${esc(R.fiscal_nome)} · Empreiteira: ${esc(R.emp_nome)}${R.obs?`<br>${esc(R.obs)}`:''}<br><button class="lnk" data-rep="fvs1">Ver termo / FVS</button>${canWrite?` · <button class="lnk" id="recdel">Desfazer recebimento</button>`:''}</div>`
      :I.sit==='lib'&&canWrite?`<div class="recb">Todos os itens liberados. <button class="btn pri" id="recnew">Registrar recebimento</button></div>`:''}
    <div style="margin-top:8px"><button class="lnk" data-rep="fvs1">Gerar FVS deste ambiente (PDF)</button></div></div>
@@ -272,14 +308,15 @@ const HOME={};['obx','auth','kpis','gMode','gFilt','gAct'].forEach(id=>{const n=
 function buildMais(){if($('mAuth'))return;$('mais').innerHTML=`<div class="mcard"><h2>Conta</h2><div id="mAuth"></div></div>
   <div class="mcard"><h2>Obra</h2><b>${esc(O.titulo)}</b><div class="chips">${(O.etiquetas||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>${OBRAS.length>1?'<button class="btn" id="mObra" style="margin-top:10px">Trocar de obra</button>':''}</div>
   <div class="mcard"><h2>Mapa</h2><div id="mExib" style="display:grid;gap:10px"></div></div>
-  <div class="mcard"><h2>Ações</h2><div id="mAct"></div>${ROLE?'<button class="btn" id="mHelp">Ajuda rápida</button> ':''}${isStandalone()?'':'<button class="btn" id="mInst">Instalar app</button>'}</div>`;
-  const mh=$('mHelp');if(mh)mh.onclick=()=>tour(true);
+  <div class="mcard"><h2>Ações</h2><div id="mAct"></div>${ROLE?'<button class="btn" id="mHelp">Ajuda rápida</button> ':''}<button class="btn" id="mTr">Modo treinamento</button> ${isStandalone()?'':'<button class="btn" id="mInst">Instalar app</button>'}</div>`;
+  const mh=$('mHelp');if(mh)mh.onclick=()=>tour(true);const mt=$('mTr');if(mt)mt.onclick=()=>{treino(!TREINO);setAt('mapa')};
   const mi=$('mInst');if(mi)mi.onclick=()=>$('inst').click();const mo=$('mObra');if(mo)mo.onclick=()=>openObras()}
 function applyLayout(){const app=mqApp.matches||(isStandalone()&&matchMedia('(max-width:1100px)').matches);if(app===APP)return;APP=app;document.body.classList.toggle('app',app);
   if(app){buildMais();$('atSync').appendChild($('obx'));$('mAuth').appendChild($('auth'));$('pKpis').appendChild($('kpis'));$('mExib').append($('gMode'),$('gFilt'));$('mAct').appendChild($('gAct'));
     $('main').hidden=false;$('painel').hidden=false;setAt(AT);renderAll()}
   else{for(const id of ['gAct','gFilt','gMode','kpis','auth','obx']){const[p,n]=HOME[id];p.insertBefore($(id),n&&n.parentNode===p?n:null)}$('peek').hidden=true;setTab(tab)}}
 function banner(t){$('banner').textContent=t||'';$('banner').classList.toggle('on',!!t)}
+$('banner').addEventListener('click',()=>banner(''));
 
 // =====================================================================
 //  Banco (Supabase) + fila sem internet
@@ -308,7 +345,8 @@ async function exec(op){let r;
   if(r&&r.error)throw r.error}
 let pendingN=0,flushing=false,loaded=false;
 async function obCount(){const a=await obAll();pendingN=a?a.length:0;const b=$('obx');b.hidden=!pendingN;b.textContent=`${pendingN} envio${pendingN>1?'s':''} pendente${pendingN>1?'s':''}`;b.title='Será enviado quando a internet voltar'}
-async function send(op){
+let TREINO=false,TRCW=false;
+async function send(op){if(TREINO)return;
   if(!canWrite&&!(isEmp()&&op.emp)){banner('Somente leitura: entre com uma conta da equipe para alterar.');return}
   const q=await obAll();
   if(!(q&&q.length)){try{await exec(op);return}catch(e){if(!isNet(e)){fail(e);return}}}
@@ -322,7 +360,7 @@ function fail(e){console.error(e);
   banner('Não foi possível salvar: '+(e&&e.message||'erro desconhecido'))}
 // leitura
 const fromRow=r=>({s:r.setor,v:r.servico,i:r.item,st:r.st,obs:r.obs||'',by:r.por,at:+r.em});
-const cRow=r=>({id:r.id,s:r.setor,v:r.servico,i:r.item,k:r.tipo,st:r.st,t:r.texto||'',f:r.foto,fase:r.fase,by:r.por,at:+r.em,lat:r.lat??null,lng:r.lng??null,acc:r.gps_prec??null,fem:r.foto_em?+r.foto_em:null});
+const cRow=r=>({id:r.id,s:r.setor,v:r.servico,i:r.item,k:r.tipo,st:r.st,t:r.texto||'',f:r.foto,fase:r.fase,by:r.por,at:+r.em,lat:r.lat??null,lng:r.lng??null,acc:r.gps_prec??null,fem:r.foto_em?+r.foto_em:null,ref:r.ref||null});
 const nRow=r=>({...r,aberta_em:+r.aberta_em,resolvida_em:r.resolvida_em?+r.resolvida_em:null,corrigida_em:r.corrigida_em?+r.corrigida_em:null,em:+r.em});
 async function load(){
   try{const recCols=canWrite?'*':'setor,fiscal_nome,emp_nome,data,obs,por,em';
@@ -458,11 +496,13 @@ $('edall').onclick=async()=>{await edFinish(true);ED.k++;while(ED.k<ED.files.len
 function openRenders(id,i){const s=byId[id];if(!s||!s.renders||!s.renders.length)return;
   LB={list:s.renders.map((f,k)=>({url:f,cap:`${s.n} — imagem ${k+1} de ${s.renders.length} do conceito aprovado (ilustrativa)`})),i:i||0};showLB()}
 function showLB(){const c=LB.list[LB.i];if(!c){closeLB();return}$('lb').hidden=false;
-  if(c.url){$('lbimg').src=c.url;$('lbcap').textContent=c.cap;$('lbn').textContent=(LB.i+1)+' de '+LB.list.length;$('lbprev').disabled=LB.i<=0;$('lbnext').disabled=LB.i>=LB.list.length-1;$('lbopen').href=c.url;$('lbdel').hidden=true;$('lbclose').focus();return}
+  if(c.url){$('lbref').innerHTML='';$('lbimg').src=c.url;$('lbcap').textContent=c.cap;$('lbn').textContent=(LB.i+1)+' de '+LB.list.length;$('lbprev').disabled=LB.i<=0;$('lbnext').disabled=LB.i>=LB.list.length-1;$('lbopen').href=c.url;$('lbdel').hidden=true;$('lbclose').focus();return}
   $('lbimg').src=photoUrl(c.f);
   $('lbcap').innerHTML=esc([label(c.v,c.i),c.fase?(c.fase==='antes'?'NC (antes)':'Correção (depois)'):'',c.t,c.by||'',fmt(c.at)].filter(Boolean).join(' · '))+(c.lat!=null?` · <a href="https://www.google.com/maps?q=${c.lat},${c.lng}" target="_blank" rel="noopener">📍 local da foto (±${c.acc} m)</a>`:'');
   $('lbn').textContent=(LB.i+1)+' de '+LB.list.length;$('lbprev').disabled=LB.i<=0;$('lbnext').disabled=LB.i>=LB.list.length-1;$('lbopen').href=photoUrl(c.f);
-  const d=$('lbdel');d.hidden=!canWrite;d.classList.remove('arm');d.textContent='Excluir foto';d.disabled=false;$('lbclose').focus()}
+  const d=$('lbdel');d.hidden=!canWrite;d.classList.remove('arm');d.textContent='Excluir foto';d.disabled=false;
+  $('lbref').innerHTML=c.v&&canWrite&&!TREINO?`<button class="c" data-ref="certo" aria-pressed="${c.ref==='certo'}" title="Usar como exemplo de serviço bem feito">✓ Exemplo certo</button><button class="e" data-ref="errado" aria-pressed="${c.ref==='errado'}" title="Usar como exemplo de NC">✗ Exemplo de NC</button>`:(c.ref?`<span class="meta">${c.ref==='certo'?'✓ exemplo certo':'✗ exemplo de NC'}</span>`:'');$('lbclose').focus()}
+$('lbref').addEventListener('click',e=>{const b=e.target.closest('[data-ref]');if(!b||!LB)return;const c=LB.list[LB.i];if(!c||!c.id)return;const nr=c.ref===b.dataset.ref?null:b.dataset.ref;c.ref=nr;const m=CMS.find(x=>x.id===c.id);if(m)m.ref=nr;send({t:'update',tb:'comentarios',id:c.id,patch:{ref:nr}});showLB();banner(nr?'Foto marcada como exemplo '+(nr==='certo'?'certo':'de NC')+'. Ela aparece no “Como fazer” do serviço.':'')})
 function closeLB(){$('lb').hidden=true;$('lbimg').src='';LB=null}
 $('lbclose').onclick=closeLB;$('lbprev').onclick=()=>{LB.i--;showLB()};$('lbnext').onclick=()=>{LB.i++;showLB()};
 $('lbdel').onclick=()=>{if(!canWrite||!LB||LB.list[LB.i].url)return;const d=$('lbdel');if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Confirmar exclusão';return}
@@ -986,7 +1026,7 @@ function tour(force){const key='tour1_'+(ME||'').toLowerCase();if(!force&&naviga
      <p>${emp?'Na correção de uma NC, a foto do <b>depois</b> é obrigatória: é ela que o fiscal confere.':'Fotografe o item conferido e, numa NC, o problema (<b>antes</b>). A empreiteira envia o <b>depois</b>.'}</p><p class="meta">Sem internet? Pode continuar: tudo fica guardado no celular e é enviado quando o sinal voltar.</p>`],
    ['4. Não conformidade (NC)',emp?`<p>Quando o fiscal marca <b>NC</b>, você recebe a NC com a descrição, a ação exigida e o <b>prazo</b>.</p><ol class="tst"><li>Abra a NC (no Início, em "Para corrigir").</li><li>Corrija no local.</li><li>Envie a foto da correção e toque em <b>Enviar correção</b>.</li></ol><p>O fiscal confere e resolve, ou devolve com o motivo.</p>`
      :`<p>Ao marcar <b>NC</b>, descreva o problema, a ação exigida, o responsável e o prazo. A NC aparece em vermelho no mapa e no Início.</p><ol class="tst"><li>A empreiteira corrige e envia a foto.</li><li>Você confere no local.</li><li><b>Conferi no local</b> resolve. <b>Recusar</b> devolve com o motivo.</li></ol><p class="meta">Enquanto a NC estiver aberta, o valor do serviço fica retido na medição.</p>`],
-   ['5. Onde fica cada coisa',`<ul class="tst"><li><b>Início:</b> o que precisa da sua atenção hoje.</li><li><b>Busca</b> (no topo): digite um ambiente, PV, NC ou prancha.</li>${emp?'':'<li><b>Diário de obra:</b> o RDO do dia. <b>Financeiro:</b> medição. <b>Aditivos:</b> pedidos e prazos.</li><li><b>Qualidade e NCs:</b> relatórios, termo de recebimento e o pacote para o processo (SEI).</li>'}<li><b>Projetos:</b> as pranchas da obra.</li></ul><p>Pronto! Bom trabalho.</p>`]];
+   ['5. Onde fica cada coisa',`<ul class="tst"><li><b>Início:</b> o que precisa da sua atenção hoje.</li><li><b>Busca</b> (no topo): digite um ambiente, PV, NC ou prancha.</li>${emp?'':'<li><b>Diário de obra:</b> o RDO do dia. <b>Financeiro:</b> medição. <b>Aditivos:</b> pedidos e prazos.</li><li><b>Qualidade e NCs:</b> relatórios, termo de recebimento e o pacote para o processo (SEI).</li>'}<li><b>Projetos:</b> as pranchas da obra.</li><li><b>📘 Como fazer</b> (dentro de cada serviço): passo a passo, como deve ficar e fotos de exemplo. Palavras sublinhadas têm explicação: é só tocar.</li><li><b>Modo treinamento</b> (no menu): pratique à vontade, nada é salvo.</li></ul><p>Pronto! Bom trabalho.</p>`]];
   let i=0;const draw=()=>{const [t,b]=P[i];
     openDlg(esc(t),`<div class="tbody">${b}</div><div class="tdots">${P.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`,
      `${i<P.length-1?'<button class="btn" id="tSk">Pular</button>':''}<span class="sp"></span>${i?'<button class="btn" id="tPr">‹ Anterior</button>':''}<button class="btn pri" id="tNx">${i<P.length-1?'Próximo ›':'Começar'}</button>`);$('dbox').classList.add('tourbox');
@@ -1573,7 +1613,7 @@ window.__exportFVS=exportFVS;
 //  Painel com menu lateral: Início, Mapa, Qualidade, Financeiro, Projetos,
 //  Diário, Prazos e alertas, Ensaios e laudos, Comunicações, Documentos, Equipe
 // =====================================================================
-const IC={help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
+const IC={cap:'M2 9l10-5 10 5-10 5-10-5Zm4 2v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
  doc:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8',book:'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z',
  flask:'M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3M7 15h10',mail:'M3 5h18v14H3zM3 6l9 7 9-7',folder:'M3 6h6l2 2h10v11H3z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',people:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 20a5 5 0 0 0-4-5'};
 const SECS=[
@@ -1600,10 +1640,10 @@ async function qList(tb,order,asc){if(!ROLE)return[];try{let q=qO(sb.from(tb).se
 async function loadSec(force){if(SECLOAD&&!force)return SECLOAD;
   SECLOAD=(async()=>{SQLFALTA=false;[PRJ,ENS,COM,PRZ,MEDS,RDOS]=await Promise.all([qList('projetos','data',false),qList('ensaios','data',false),qList('comunicacoes','numero',false),qList('prazos','data'),qList('medicoes','numero'),qList('rdo','data',false)]);ADC=await qList('aditivos_ctrl','data_solicitacao',false);adcAviso();{const db=PRJ||[];PRJ=[...(O.projetos||[]).filter(f=>!db.some(r=>r.codigo&&r.codigo===f.codigo)),...db]}})();
   return SECLOAD}
-async function dbSave(tb,row,isNew){try{const r=isNew?await sb.from(tb).insert(row):await sb.from(tb).update(row).eq('id',row.id);if(r.error)throw r.error;return true}
+async function dbSave(tb,row,isNew){if(TREINO){banner('Modo treinamento: nada foi salvo.');return true}try{const r=isNew?await sb.from(tb).insert(row):await sb.from(tb).update(row).eq('id',row.id);if(r.error)throw r.error;return true}
   catch(e){banner(isMissing(e)?'Esta seção ainda não foi ativada no banco: rode o arquivo SQL-painel-secoes.sql no Supabase.':'Não foi possível salvar: '+(e.message||'sem internet'));return false}}
-async function dbDel(tb,id){try{const r=await sb.from(tb).delete().eq('id',id);if(r.error)throw r.error;return true}catch(e){banner('Não foi possível excluir: '+(e.message||''));return false}}
-async function upDoc(file,folder){const nm=file.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_').slice(-80);const path=`${OID}/${folder}/${uuid().slice(0,8)}-${nm}`;
+async function dbDel(tb,id){if(TREINO){banner('Modo treinamento: nada foi excluído.');return true}try{const r=await sb.from(tb).delete().eq('id',id);if(r.error)throw r.error;return true}catch(e){banner('Não foi possível excluir: '+(e.message||''));return false}}
+async function upDoc(file,folder){if(TREINO){banner('Modo treinamento: o arquivo não foi enviado.');return null}const nm=file.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_').slice(-80);const path=`${OID}/${folder}/${uuid().slice(0,8)}-${nm}`;
   const {error}=await sb.storage.from('docs').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(error){banner('Falha no envio do arquivo: '+error.message);return null}return path}
 async function openDoc(path){if(/^site\//.test(path)){window.open(path.slice(5),'_blank');return}const w=window.open('about:blank','_blank');try{const {data,error}=await sb.storage.from('docs').createSignedUrl(path,3600);if(error)throw error;if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
   catch(e){if(w)w.close();banner('Não foi possível abrir o arquivo: '+(e.message||''))}}
@@ -1619,16 +1659,16 @@ function renderNav(){const n=$('snav');if(!n)return;const ab=ncList().filter(ncI
     const b=x.id==='qualidade'&&ab?`<span class="snb">${ab}</span>`:x.id==='prazos'&&al?`<span class="snb w">${al}</span>`:'';
     h+=`<button class="sni" data-sec="${x.id}" aria-current="${tab===x.id}" title="${x.n}">${ico(x.ic)}<span>${x.n}</span>${b}</button>`}
   $('snavList').innerHTML=h;
-  $('snavFoot').innerHTML=SECS.filter(x=>!x.g&&(x.id!=='cadastro'||isAdm())).map(e=>`<button class="sni" data-sec="${e.id}" aria-current="${tab===e.id}" title="${e.n}">${ico(e.ic)}<span>${e.n}</span></button>`).join('');if(ROLE)$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snHelp" title="Ajuda rápida">${ico('help')}<span>Ajuda</span></button>`);if(!standalone())$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snInst" title="Instalar o app">${ico('down')}<span>Instalar o app</span></button>`);
+  $('snavFoot').innerHTML=SECS.filter(x=>!x.g&&(x.id!=='cadastro'||isAdm())).map(e=>`<button class="sni" data-sec="${e.id}" aria-current="${tab===e.id}" title="${e.n}">${ico(e.ic)}<span>${e.n}</span></button>`).join('');$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snTr" title="Praticar sem salvar nada">${ico('cap')}<span>Modo treinamento</span></button>`);if(ROLE)$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snHelp" title="Ajuda rápida">${ico('help')}<span>Ajuda</span></button>`);if(!standalone())$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snInst" title="Instalar o app">${ico('down')}<span>Instalar o app</span></button>`);
   $('snObra').innerHTML=`<span class="sno-l">Obra</span><b>${esc(O.tituloCurto||O.titulo)}</b>${OBRAS.length>1?'<span class="sno-c">▾</span>':''}`}
-document.addEventListener('click',e=>{if(e.target.closest('#snInst')){$('inst').click();return}if(e.target.closest('#snHelp')){tour(true);return}const b=e.target.closest('button[data-sec],a[data-sec]');if(b){if(APP){PSEC=b.dataset.sec;if(PSEC==='mapa'){setAt('mapa');return}setAt('painel');return}setTab(b.dataset.sec);document.body.classList.remove('navopen');return}
+document.addEventListener('click',e=>{if(e.target.closest('#snInst')){$('inst').click();return}if(e.target.closest('#snHelp')){tour(true);return}if(e.target.closest('#snTr')){treino(!TREINO);return}const b=e.target.closest('button[data-sec],a[data-sec]');if(b){if(APP){PSEC=b.dataset.sec;if(PSEC==='mapa'){setAt('mapa');return}setAt('painel');return}setTab(b.dataset.sec);document.body.classList.remove('navopen');return}
   const d=e.target.closest('[data-doc]');if(d){openDoc(d.dataset.doc);return}});
 $('snObra').onclick=()=>{if(OBRAS.length>1)openObras();else setTab('inicio')};
 $('snTog').onclick=()=>{const c=document.body.classList.toggle('navmini');try{localStorage.setItem('navmini',c?'1':'')}catch(e){}};
 try{if(localStorage.getItem('navmini'))document.body.classList.add('navmini')}catch(e){}
 
 // ---------- roteador ----------
-async function renderSection(){const box=$('pBody');if(!box)return;const t=APP?PSEC:tab;
+async function renderSection(){const box=$('pBody');if(!box)return;const t=APP?PSEC:tab;document.body.dataset.sec=t;
   const chips=APP?`<div class="secchips">${SECS.filter(x=>x.id!=='mapa'&&(x.id!=='cadastro'||isAdm())).map(x=>`<button data-sec="${x.id}" aria-pressed="${t===x.id}">${x.n}</button>`).join('')}</div>`:'';
   const S=SECS.find(x=>x.id===t)||SECS[0];
   if(S.m&&!ROLE){box.innerHTML=chips+needLogin();return}
@@ -1662,7 +1702,7 @@ $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-g
   const ok=e.target.closest('[data-przok]');if(ok){const x=(PRZ||[]).find(r=>r.id===ok.dataset.przok);if(x&&await dbSave('prazos',{id:x.id,feito:true,por:ME,em:Date.now()}))refreshSec();return}
   const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act,id=a.dataset.id;
   if(k==='prjMig'){migPrj(a);return}
-  if(k==='pkg'){openPkg();return}if(k==='adcN'){editAdc(null);return}if(k==='adcItens'){openAdt();return}if(k==='adcE'){editAdc((ADC||[]).find(x=>x.id===a.dataset.id));return}
+  if(k==='pkg'){openPkg();return}if(k==='hTile'){HOPEN=HOPEN===id?null:id;renderSection();return}if(k==='adcN'){editAdc(null);return}if(k==='adcItens'){openAdt();return}if(k==='adcE'){editAdc((ADC||[]).find(x=>x.id===a.dataset.id));return}
   ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(r)repRdo(r)},
     med:()=>openMed(),adt:()=>openAdt(),ter:()=>openTermo(),xls:()=>exportFVS(),prj:()=>editPrj(null),prjR:()=>editPrj((PRJ||[]).find(x=>x.id===id),true),prjE:()=>editPrj((PRJ||[]).find(x=>x.id===id)),
     ens:()=>editEns(null),ensE:()=>editEns((ENS||[]).find(x=>x.id===id)),com:()=>editCom(null),comE:()=>editCom((COM||[]).find(x=>x.id===id)),comR:()=>respCom((COM||[]).find(x=>x.id===id)),comP:()=>repCom((COM||[]).find(x=>x.id===id)),
@@ -1687,11 +1727,6 @@ function paraVoce(){if(!ROLE)return'';const all=ncList(),ab=all.filter(ncIsOpen)
     <div><h3>NCs vencidas (${V.length})</h3>${V.length?`<ul class="pvl">${V.slice(0,6).map(row).join('')}</ul>`:'<p class="meta">Nenhuma NC vencida.</p>'}</div>
     <div><h3>Frentes em andamento</h3>${and.length?`<ul class="pvl">${and.map(x=>`<li><button data-go="amb:${esc(x.id)}"><span><b>${esc(x.n)}</b><small>${esc(viewName(x.v))}${info(x).et?' · '+esc(info(x).et.n):''}</small></span></button></li>`).join('')}</ul>`:'<p class="meta">Nenhuma frente em andamento.</p>'}</div>
     <div><h3>Prazos até depois de amanhã</h3>${ag.length?`<ul class="agl">${ag.map(agRow).join('')}</ul>`:'<p class="meta">Nenhum prazo até depois de amanhã.</p>'}<button class="lnk" data-go="sec:prazos">Ver agenda completa ›</button></div></div></div>`}
-// andamento em metros (frentes lineares: redes, canaletas, muros)
-function metros(){const L=SECTORS.filter(x=>x.m>0);if(!L.length)return'';
-  const rows=SVC.map(v=>{let t=0,ok=0,nc=0;L.forEach(x=>{if(!svcsOf(x).includes(v))return;const st=svcStat(x,v);if(st.st==='NA')return;t+=x.m;if(st.st==='C')ok+=x.m;else if(st.nc)nc+=x.m});return{v,t,ok,nc}}).filter(r=>r.t);
-  const f=n=>Math.round(n).toLocaleString('pt-BR');
-  return `<div class="pcard"><h2>Andamento em metros</h2><p class="meta">Redes, canaletas e iluminação medidas pelo comprimento dos trechos no projeto. Conta como liberado o trecho com o serviço todo em C.</p><table class="svt mt"><tbody>${rows.map(r=>{const p=r.ok/r.t*100;return `<tr><td>${ixOf(r.v)}. ${esc(r.v.n)}</td><td class="svb"><div class="mini"><span style="width:${p.toFixed(1)}%;background:var(--c)"></span><span style="width:${(r.nc/r.t*100).toFixed(1)}%;background:var(--nc)"></span></div></td><td class="num"><b>${f(r.ok)}</b> de ${f(r.t)} m</td><td class="num">${Math.round(p)}%</td></tr>`}).join('')}</tbody></table></div>`}
 // ---------- controle de aditivos (solicitação → aprovação → envio) ----------
 const ADST=['Solicitado','Aprovado','Enviado','Indeferido'];
 const adcAberto=x=>x.status!=='Enviado'&&x.status!=='Indeferido';
@@ -1750,22 +1785,44 @@ function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solici
       data_aprovacao:$('adDa').value||null,valor_aprovado:t==='custo'?num($('adVa').value):null,dias_aprovados:t==='prazo'?num($('adPa').value):null,prazo_envio:$('adPe').value||null,aviso_dias:num($('adAv').value)??7,
       status:$('adS').value,data_envio:$('adDe').value||null,obs:$('adX').value.trim(),por:ME,em:Date.now(),obra:OID};
     if(await dbSave('aditivos_ctrl',x?{...row,id:x.id}:{...row,id:uuid()},!x)){closeDlg();refreshSec()}}}
-function secInicio(){const ab=ncList().filter(ncIsOpen),ag=agenda().filter(a=>dDays(a.d)<=15).slice(0,8);let lib=0;SECTORS.forEach(s=>{const i=info(s);if(i.sit==='lib'||i.sit==='rec')lib++});
+let HOPEN=null;
+function ring(p,sz){const r=42,c=2*Math.PI*r;return `<svg viewBox="0 0 100 100" width="${sz||120}" height="${sz||120}" class="ring" role="img" aria-label="${p}%"><circle cx="50" cy="50" r="${r}" class="rt"/><circle cx="50" cy="50" r="${r}" class="rv" stroke-dasharray="${(c*p/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="54" text-anchor="middle">${p}%</text></svg>`}
+// blocos "o que fazer agora": número grande; o detalhe abre ao tocar
+function hTiles(){if(!ROLE)return'';const all=ncList(),ab=all.filter(ncIsOpen),byPr=(a,b)=>(a.prazo||'9999').localeCompare(b.prazo||'9999');
+  const row=n=>`<li><button data-go="nc:${esc(n.setor)}|${esc(n.servico)}|${esc(n.item)}"><span><b>${ncNum(n)}</b> ${esc(byId[n.setor]?.n||'')}<small>${esc(n.descricao||'')}</small></span><span class="pvz ${ncLate(n)?'late':''}">${n.prazo?(ncLate(n)?'venceu '+fmtD(n.prazo):'até '+fmtD(n.prazo)):'sem prazo'}</span></button></li>`;
+  let T;
+  if(isEmp()){const L=ab.filter(n=>n.status!=='Corrigida').sort(byPr),C=ab.filter(n=>n.status==='Corrigida');
+    T=[['cor','🛠️','Para corrigir',L.length,L.some(ncLate)?'bad':'',L.length?`<ul class="pvl">${L.map(row).join('')}</ul>`:''],
+       ['env','⏳','Aguardando o fiscal',C.length,'',C.length?`<ul class="pvl">${C.map(row).join('')}</ul>`:'']]}
+  else{const C=ab.filter(n=>n.status==='Corrigida'),V=ab.filter(n=>n.status!=='Corrigida'&&ncLate(n)).sort(byPr),and=SECTORS.filter(x=>info(x).sit==='and').sort((a,b)=>info(b).pct-info(a).pct),ag=agenda().filter(a=>dDays(a.d)<=7);
+    T=[['conf','✅','Correções para conferir',C.length,C.length?'warn':'',C.length?`<ul class="pvl">${C.map(row).join('')}</ul>`:''],
+       ['venc','⏰','NCs vencidas',V.length,V.length?'bad':'',V.length?`<ul class="pvl">${V.map(row).join('')}</ul>`:''],
+       ['and','🚧','Frentes em andamento',and.length,'',and.length?`<ul class="pvl">${and.slice(0,12).map(x=>`<li><button data-go="amb:${esc(x.id)}"><span><b>${esc(x.n)}</b><small>${esc(viewName(x.v))}${info(x).et?' · próximo: '+esc(info(x).et.n):''}</small></span><span class="pvz">${info(x).pct}%</span></button></li>`).join('')}</ul>`:''],
+       ['prz','📅','Prazos em 7 dias',ag.length,ag.some(a=>dDays(a.d)<0)?'bad':ag.length?'warn':'',`${ag.length?`<ul class="agl">${ag.map(agRow).join('')}</ul>`:''}<button class="lnk" data-go="sec:prazos">Ver agenda completa ›</button>`]]}
+  if(HOPEN&&!T.some(t=>t[0]===HOPEN&&t[3]))HOPEN=null;const op=T.find(t=>t[0]===HOPEN);
+  return `<div class="htiles">${T.map(([k,ic,n,v,cl])=>`<button class="htile ${cl} ${HOPEN===k?'on':''}" data-act="hTile" data-id="${k}" ${v?'':'disabled'}><span class="hti">${ic}</span><b>${v}</b><span>${n}</span></button>`).join('')}</div>${op?`<div class="pcard hdet">${op[5]}</div>`:''}`}
+function metros(){const L=SECTORS.filter(x=>x.m>0);if(!L.length)return'';
+  const rows=SVC.map(v=>{let t=0,ok=0,nc=0;L.forEach(x=>{if(!svcsOf(x).includes(v))return;const st=svcStat(x,v);if(st.st==='NA')return;t+=x.m;if(st.st==='C')ok+=x.m;else if(st.nc)nc+=x.m});return{v,t,ok,nc}}).filter(r=>r.t);
+  const f=n=>Math.round(n).toLocaleString('pt-BR');
+  return `<div class="pcard"><h2>Redes e frentes lineares</h2><ul class="hbars">${rows.map(r=>{const p=Math.round(r.ok/r.t*100);return `<li><span class="hbn">${esc(r.v.n)}</span><span class="hbv"><b>${f(r.ok)}</b> / ${f(r.t)} m</span><span class="hbb"><i style="width:${(r.ok/r.t*100).toFixed(1)}%"></i>${r.nc?`<i class="nc" style="width:${(r.nc/r.t*100).toFixed(1)}%"></i>`:''}</span></li>`}).join('')}</ul></div>`}
+function secInicio(){const ab=ncList().filter(ncIsOpen);let lib=0;SECTORS.forEach(s=>{const i=info(s);if(i.sit==='lib'||i.sit==='rec')lib++});
   let t=0,ok=0;SECTORS.forEach(s=>{const I=info(s);t+=I.t;ok+=I.c+I.na});const pct=t?Math.round(ok/t*100):0,fim=contractEnd();
   const med=(MEDS||[]).reduce((a,m)=>a+(+m.valor||(m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0)),0);
-  const card=o=>o.id===OID?`<div class="obc cur"><div class="obh"><b>${esc(o.n)}</b><span class="tag">aberta</span></div><p class="meta">${esc(o.d||'')}</p>
-     <div class="obk"><div><b>${pct}%</b><span>itens liberados</span></div><div><b>${lib}/${SECTORS.length}</b><span>ambientes</span></div><div class="${ab.length?'bad':''}"><b>${ab.length}</b><span>NCs abertas</span></div>${window.LICIT&&ROLE?`<div><b>${Math.round(med/LICIT.total*100)}%</b><span>medido</span></div>`:''}${fim?`<div><b>${fmtD(fim)}</b><span>término</span></div>`:''}</div>
-     <div class="pbar"><i style="width:${pct}%"></i></div></div>`
-    :(r=>`<a class="obc" href="?obra=${o.id}"><div class="obh"><b>${esc(o.n)}</b><span class="lnk">Abrir ›</span></div><p class="meta">${esc(o.d||'')}</p>
-      ${r?`<div class="obk"><div><b>${r.pct}%</b><span>itens liberados</span></div><div><b>${r.lib}/${r.n}</b><span>ambientes</span></div><div class="${r.nc?'bad':''}"><b data-ncobra="${o.id}">${r.nc}</b><span>NCs abertas</span></div>${r.fim?`<div><b>${fmtD(r.fim)}</b><span>término</span></div>`:''}</div><div class="pbar"><i style="width:${r.pct}%"></i></div><p class="meta obup">Resumo de ${fmt(r.at)} · atualiza quando a obra é aberta</p>`
-        :`<div class="obk"><div><b data-ncobra="${o.id}">…</b><span>NCs abertas</span></div></div><p class="meta obup">Abra a obra uma vez para ver o andamento aqui.</p>`}</a>`)(obRes(o.id));
   try{localStorage.setItem('res_'+OID,JSON.stringify({pct,lib,n:SECTORS.length,nc:ab.length,fim:fim||null,at:Date.now()}))}catch(e){}
   setTimeout(ncOutras,0);
-  return shead('Início',`${esc(O.titulo)}`)+sqlWarn()+paraVoce()+adcAlerta()+metros()+
-   `<div class="pgrid"><div class="pcard"><h2>Obras${isAdm()&&HASOBRA?' <button class="btn sm" data-act="obraN" style="float:right">+ Nova obra</button>':''}</h2><p class="meta">${OBRAS.length>1?'Toque numa obra para abrir.':'Quando houver outras obras cadastradas, elas aparecem aqui lado a lado.'}</p><div class="obgrid">${OBRAS.map(card).join('')}</div></div>
-</div>
-   <div class="pgrid"><div class="pcard"><h2>Andamento por área</h2><ul class="arl">${VIEWS.map(v=>{const st=viewStat(v.id);return `<li><button data-go="view:${v.id}"><span><b>${esc(v.n)}</b><small>${st.lib}/${st.n} ambientes liberados${st.nc?` · <em>${st.nc} NC</em>`:''}</small></span><span class="arp">${st.pct}%</span><span class="pbar"><i style="width:${st.pct}%"></i></span></button></li>`}).join('')}</ul></div>
-    <div class="pcard"><h2>Evolução da obra</h2><p class="meta">Itens liberados (C + NA) acumulados.</p><div class="fig" id="evo"><svg></svg></div></div></div>`}
+  const dF=fim?dDays(fim):null,late=ab.filter(ncLate).length;
+  const stat=(ic,v,l,sub,cl)=>`<div class="hst ${cl||''}"><span class="hsi">${ic}</span><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  const hero=`<div class="hhero"><div class="hh-ring">${ring(pct,132)}<span>dos itens<br>liberados</span></div>
+    <div class="hh-main"><span class="hh-k">${esc((O.etiquetas||[])[0]||'Obra')}</span><h2>${esc(O.tituloCurto||O.titulo)}</h2>
+     <div class="hh-stats">${stat('🏠',`${lib}<em>/${SECTORS.length}</em>`,SECTORS.some(x=>x.m)?'frentes liberadas':'ambientes liberados')}
+      ${stat('⚠️',ab.length,'NCs abertas',late?`${late} vencida${late>1?'s':''}`:'',ab.length?'bad':'ok')}
+      ${window.LICIT&&ROLE?stat('💰',Math.round(med/LICIT.total*100)+'%','medido',brl(med).replace(/,\d\d$/,'')):''}
+      ${fim?stat('🏁',fmtD(fim).slice(0,5)+'<em>/'+fmtD(fim).slice(8)+'</em>','término',dF<0?`atrasado ${-dF} dias`:`faltam ${dF} dias`,dF<0?'bad':dF<=30?'warn':''):''}</div></div></div>`;
+  const outras=OBRAS.filter(o=>o.id!==OID);
+  return sqlWarn()+hero+hTiles()+adcAlerta()+
+   `<div class="pgrid"><div class="pcard"><h2>Por área</h2><ul class="hbars">${VIEWS.map(v=>{const st=viewStat(v.id);return `<li><button data-go="view:${v.id}"><span class="hbn">${esc(v.n)}${st.nc?` <em class="hnc">${st.nc} NC</em>`:''}</span><span class="hbv"><b>${st.pct}%</b></span><span class="hbb"><i style="width:${st.pct}%"></i></span></button></li>`}).join('')}</ul></div>
+    <div class="pcard"><h2>Evolução</h2><div class="fig" id="evo"><svg></svg></div></div></div>`+metros()+
+   (outras.length||isAdm()?`<div class="pcard"><h2>Outras obras${isAdm()&&HASOBRA?' <button class="btn sm" data-act="obraN" style="float:right">+ Nova obra</button>':''}</h2><div class="hobras">${outras.map(o=>{const r=obRes(o.id);return `<a class="hob" href="?obra=${o.id}">${ring(r?r.pct:0,58)}<span><b>${esc(o.n)}</b><small>${r?`${r.lib}/${r.n} liberados · <span data-ncobra="${o.id}">${r.nc}</span> NC`:`<span data-ncobra="${o.id}">…</span> NC · abra para atualizar`}</small></span><i>›</i></a>`}).join('')}</div></div>`:'')}
 
 // ---------- Qualidade e NCs ----------
 let QV=null,QNC='ab';
