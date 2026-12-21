@@ -1849,12 +1849,12 @@ const DISC=['Arquitetura','Estrutura','Fundações','Elétrica','Hidrossanitári
 let PRJOBS=false,PRJD='',PRJQ='';
 function secPrj(){const all=PRJ||[],q=PRJQ.trim().toLowerCase();
   const vis=all.filter(p=>(PRJOBS||!p.obsoleta)&&(!PRJD||p.disciplina===PRJD)&&(!q||(p.codigo+' '+p.titulo).toLowerCase().includes(q)));
-  const by={};vis.forEach(p=>(by[p.disciplina]=by[p.disciplina]||[]).push(p));const ds=Object.keys(by).sort((a,b)=>DISC.indexOf(a)-DISC.indexOf(b));
+  const by={};vis.forEach(p=>(by[p.disciplina]=by[p.disciplina]||[]).push(p));const di=d=>{const k=DISC.indexOf(d);return k<0?999:k},ds=Object.keys(by).sort((a,b)=>di(a)-di(b)||a.localeCompare(b));
   const cnt=d=>all.filter(p=>!p.obsoleta&&p.disciplina===d).length;
   const nfix=all.filter(p=>p.fixo).length;
   return shead('Projetos','Pranchas e documentos de projeto por disciplina e revisão. Ao enviar uma revisão nova, a anterior vira obsoleta.',canWrite?`<button class="btn pri" data-act="prj">+ Enviar prancha</button>`:'')+sqlWarn()+
    (nfix&&isAdm()?`<div class="pcard prjmig"><b>${nfix} prancha(s) do kit estão em uma pasta pública do site.</b><p class="meta">Mova para a área privada do banco: só a equipe da obra poderá abrir. Depois disso, apague os arquivos GOVPE-… do repositório no GitHub.</p><button class="btn pri" data-act="prjMig">Mover para a área privada</button> <span id="prjMigS" class="meta"></span></div>`:'')+
-   `<div class="pcard"><div class="ncf"><button data-act="prjd" data-id="" aria-pressed="${!PRJD}">Todas (${all.filter(p=>!p.obsoleta).length})</button>${DISC.filter(cnt).map(d=>`<button data-act="prjd" data-id="${esc(d)}" aria-pressed="${PRJD===d}">${esc(d)} (${cnt(d)})</button>`).join('')}</div>
+   `<div class="pcard"><div class="ncf"><button data-act="prjd" data-id="" aria-pressed="${!PRJD}">Todas (${all.filter(p=>!p.obsoleta).length})</button>${[...DISC,...[...new Set(all.map(p=>p.disciplina))].filter(d=>d&&!DISC.includes(d))].filter(cnt).map(d=>`<button data-act="prjd" data-id="${esc(d)}" aria-pressed="${PRJD===d}">${esc(d)} (${cnt(d)})</button>`).join('')}</div>
     <div class="prjbar"><input type="search" id="prjQ" placeholder="Buscar por código ou título" value="${esc(PRJQ)}"><label class="chk"><input type="checkbox" data-act="obs" ${PRJOBS?'checked':''}> Mostrar revisões obsoletas</label></div>
     ${ds.length?ds.map(d=>`<h3 class="dh">${esc(d)}</h3><table class="dt prjt"><colgroup><col style="width:160px"><col><col style="width:70px"><col style="width:105px"><col style="width:105px"><col style="width:110px">${canWrite?'<col style="width:200px">':''}</colgroup><thead><tr><th>Código</th><th>Título</th><th>Rev.</th><th>Data</th><th>Situação</th><th>Arquivo</th>${canWrite?'<th></th>':''}</tr></thead><tbody>${by[d].map(p=>`<tr class="${p.obsoleta?'obs':''}"><td><b>${esc(p.codigo||'—')}</b></td><td>${esc(p.titulo)}${p.obs?`<div class="meta">${esc(p.obs)}</div>`:''}</td><td>${esc(p.revisao||'—')}</td><td>${fmtD(p.data)||'—'}</td><td>${p.obsoleta?'<span class="tag tg">obsoleta</span>':'<span class="tag tok">vigente</span>'}</td><td>${fileBtn(p.arquivo)}</td>${canWrite?`<td class="ra">${p.fixo?'<span class="meta">do kit</span>':(p.obsoleta?'':`<button class="btn sm" data-act="prjR" data-id="${p.id}">Nova revisão</button>`)+`<button class="btn sm" data-act="prjE" data-id="${p.id}">Editar</button>`}</td>`:''}</tr>`).join('')}</tbody></table>`).join('')
       :`<p class="meta">${all.length?'Nada encontrado com esse filtro.':'Nenhuma prancha enviada ainda.'+(canWrite?' Use “+ Enviar prancha” para subir os PDFs do projeto.':'')}</p>`}</div>
@@ -1869,7 +1869,7 @@ async function migPrj(btn){const fx=(PRJ||[]).filter(p=>p.fixo);if(!fx.length||!
   banner(ok===fx.length?`Pronto: ${ok} pranchas na área privada. Agora apague os arquivos GOVPE-… do repositório no GitHub.`:`${ok} de ${fx.length} pranchas movidas. Tente de novo para continuar.`);refreshSec()}
 function editPrj(p,rev){if(!canWrite)return;const nw=!p||rev;const b=p||{};
   openDlg(rev?'Nova revisão da prancha':p?'Editar prancha':'Enviar prancha',`<div class="fgrid">
-   <label>Disciplina<select id="pjD">${DISC.map(d=>`<option ${d===(b.disciplina||'Arquitetura')?'selected':''}>${d}</option>`).join('')}</select></label>
+   <label>Disciplina${selOutro('pjD',DISC,b.disciplina,'Arquitetura')}</label>
    <label>Código da prancha<input type="text" id="pjC" value="${esc(b.codigo||'')}" placeholder="Ex.: ARQ-04"></label>
    <label class="w2">Título<input type="text" id="pjT" value="${esc(b.titulo||'')}" placeholder="Ex.: Planta baixa — Casas 01, 02 e 03"></label>
    <label>Revisão<input type="text" id="pjR" value="${rev?'':esc(b.revisao||'')}" placeholder="Ex.: R03"></label>
@@ -1883,7 +1883,7 @@ function editPrj(p,rev){if(!canWrite)return;const nw=!p||rev;const b=p||{};
   $('pjOk').onclick=async()=>{const T=$('pjT').value.trim();if(!T){$('pjT').focus();return}const f=$('pjF').files[0];if(nw&&!f){banner('Escolha o arquivo da prancha.');return}
     $('pjOk').disabled=true;$('pjOk').textContent='Enviando…';let path=b.arquivo||null,size=b.tamanho||null;
     if(f){path=await upDoc(f,'projetos');size=f.size;if(!path){$('pjOk').disabled=false;$('pjOk').textContent='Salvar';return}}
-    const row={disciplina:$('pjD').value,codigo:$('pjC').value.trim(),titulo:T,revisao:$('pjR').value.trim(),data:$('pjDt').value||null,arquivo:path,tamanho:size,obs:$('pjO').value.trim(),obsoleta:p&&!rev?$('pjX').checked:false,por:ME,em:Date.now(),obra:OID};
+    const row={disciplina:valOutro('pjD'),codigo:$('pjC').value.trim(),titulo:T,revisao:$('pjR').value.trim(),data:$('pjDt').value||null,arquivo:path,tamanho:size,obs:$('pjO').value.trim(),obsoleta:p&&!rev?$('pjX').checked:false,por:ME,em:Date.now(),obra:OID};
     let ok;if(nw){row.id=uuid();ok=await dbSave('projetos',row,true);
       if(ok&&row.codigo){for(const o of (PRJ||[]).filter(x=>!x.fixo&&!x.obsoleta&&x.codigo&&x.codigo.toLowerCase()===row.codigo.toLowerCase()&&x.disciplina===row.disciplina))await dbSave('projetos',{id:o.id,obsoleta:true})}}
     else{row.id=p.id;ok=await dbSave('projetos',row)}
@@ -1917,12 +1917,12 @@ function secPrazos(){const A=agenda(),late=A.filter(a=>dDays(a.d)<0),w=A.filter(
 const PRZT=['ART / RRT','Seguro-garantia','Licença / alvará','Vistoria Bombeiros','Concessionária','Reunião','Entrega','Outro'];
 function editPrazo(x){if(!canWrite)return;const b=x||{};
   openDlg(x?'Editar prazo':'Novo prazo',`<div class="fgrid"><label class="w2">Descrição<input type="text" id="pzT" value="${esc(b.titulo||'')}" placeholder="Ex.: Vencimento do seguro-garantia"></label>
-   <label>Data<input type="date" id="pzD" value="${esc(b.data||'')}"></label><label>Tipo<select id="pzK">${PRZT.map(t=>`<option ${t===b.tipo?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label>Data<input type="date" id="pzD" value="${esc(b.data||'')}"></label><label>Tipo${selOutro('pzK',PRZT,b.tipo)}</label>
    <label class="w2">Observação<input type="text" id="pzO" value="${esc(b.obs||'')}"></label>${x?`<label class="chk w2"><input type="checkbox" id="pzF" ${b.feito?'checked':''}> Feito / resolvido</label>`:''}</div>`,
    `${x?'<button class="btn del" id="pzDel">Excluir</button><span class="sp"></span>':''}<button class="btn" id="pzC">Cancelar</button><button class="btn pri" id="pzOk">Salvar</button>`);
   $('pzC').onclick=closeDlg;if($('pzDel'))$('pzDel').onclick=async()=>{if(!confirmDel($('pzDel')))return;if(await dbDel('prazos',x.id)){closeDlg();refreshSec()}};
   $('pzOk').onclick=async()=>{const t=$('pzT').value.trim(),d=$('pzD').value;if(!t||!d){banner('Preencha a descrição e a data.');return}
-    const row={titulo:t,data:d,tipo:$('pzK').value,obs:$('pzO').value.trim(),feito:x?$('pzF').checked:false,por:ME,em:Date.now(),obra:OID};
+    const row={titulo:t,data:d,tipo:valOutro('pzK'),obs:$('pzO').value.trim(),feito:x?$('pzF').checked:false,por:ME,em:Date.now(),obra:OID};
     if(await dbSave('prazos',x?{...row,id:x.id}:{...row,id:uuid()},!x)){closeDlg();refreshSec()}}}
 
 // ---------- Ensaios e laudos ----------
@@ -1932,8 +1932,14 @@ function secEns(){const L=ENS||[];const ap=L.filter(x=>x.resultado==='Aprovado')
   return shead('Ensaios e laudos','Testes, laudos e ARTs da obra, com o arquivo, o resultado e a validade.',canWrite?`<button class="btn pri" data-act="ens">+ Ensaio ou laudo</button>`:'')+sqlWarn()+
    `<div class="pcard"><div class="mtot">${[['Aprovados',ap],['Reprovados',rp],['Pendentes',pe],['Vencidos',vc]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
    ${L.length?`<div class="tw"><table class="dt"><thead><tr><th>Tipo</th><th>Local / descrição</th><th>Data</th><th>Resultado</th><th>Validade</th><th>Responsável</th><th>Arquivo</th>${canWrite?'<th></th>':''}</tr></thead><tbody>${L.map(x=>{const dv=dDays(x.validade);return `<tr><td><b>${esc(x.tipo)}</b></td><td>${esc(x.local||'')}${x.descricao?`<div class="meta">${esc(x.descricao)}</div>`:''}</td><td>${fmtD(x.data)||'—'}</td><td><span class="tag ${RESC[x.resultado]||''}">${esc(x.resultado)}</span></td><td class="${dv!=null&&dv<0?'late':dv!=null&&dv<=30?'soonc':''}">${x.validade?fmtD(x.validade)+(dv<0?' · vencido':dv<=30?` · ${dv} d`:''):'—'}</td><td>${esc(x.responsavel||'—')}</td><td>${fileBtn(x.arquivo)}</td>${canWrite?`<td><button class="btn sm" data-act="ensE" data-id="${x.id}">Editar</button></td>`:''}</tr>`}).join('')}</tbody></table></div>`:'<p class="meta">Nenhum ensaio ou laudo registrado.</p>'}</div>`}
+// lista com "Outro": ao escolher, aparece uma caixa para digitar o que é
+const OUTRO=/^Outros?$/;
+function selOutro(id,list,val,def){const v=val||def||list[0],known=list.includes(v),oth=list.find(t=>OUTRO.test(t));
+  return `<select id="${id}" data-outro="${id}X">${list.map(t=>`<option ${(known?t===v:t===oth)?'selected':''}>${t}</option>`).join('')}</select><input type="text" id="${id}X" class="outrox" placeholder="Digite qual é" value="${known?'':esc(v)}" ${known?'hidden':''}>`}
+function valOutro(id){const v=$(id).value,x=$(id+'X');return OUTRO.test(v)&&x&&x.value.trim()?x.value.trim():v}
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-outro]');if(!s)return;const x=$(s.dataset.outro);if(!x)return;x.hidden=!OUTRO.test(s.value);if(!x.hidden)x.focus()});
 function editEns(x){if(!canWrite)return;const b=x||{};
-  openDlg(x?'Editar ensaio / laudo':'Novo ensaio ou laudo',`<div class="fgrid"><label class="w2">Tipo<select id="enT">${ENST.map(t=>`<option ${t===b.tipo?'selected':''}>${t}</option>`).join('')}</select></label>
+  openDlg(x?'Editar ensaio / laudo':'Novo ensaio ou laudo',`<div class="fgrid"><label class="w2">Tipo${selOutro('enT',ENST,b.tipo)}</label>
    <label class="w2">Local<input type="text" id="enL" value="${esc(b.local||'')}" placeholder="Ex.: Casa 01 — BWC Comando"></label>
    <label class="w2">Descrição<input type="text" id="enDs" value="${esc(b.descricao||'')}"></label>
    <label>Data<input type="date" id="enD" value="${esc(b.data||today())}"></label><label>Resultado<select id="enR">${['Pendente','Aprovado','Reprovado'].map(t=>`<option ${t===(b.resultado||'Pendente')?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -1943,18 +1949,18 @@ function editEns(x){if(!canWrite)return;const b=x||{};
    `${x?'<button class="btn del" id="enDel">Excluir</button><span class="sp"></span>':''}<button class="btn" id="enC">Cancelar</button><button class="btn pri" id="enOk">Salvar</button>`);
   $('enC').onclick=closeDlg;if($('enDel'))$('enDel').onclick=async()=>{if(!confirmDel($('enDel')))return;if(await dbDel('ensaios',x.id)){closeDlg();refreshSec()}};
   $('enOk').onclick=async()=>{$('enOk').disabled=true;let path=b.arquivo||null;const f=$('enF').files[0];if(f){path=await upDoc(f,'ensaios');if(!path){$('enOk').disabled=false;return}}
-    const row={tipo:$('enT').value,local:$('enL').value.trim(),descricao:$('enDs').value.trim(),data:$('enD').value||null,resultado:$('enR').value,validade:$('enV').value||null,responsavel:$('enP').value.trim(),arquivo:path,obs:$('enO').value.trim(),por:ME,em:Date.now(),obra:OID};
+    const row={tipo:valOutro('enT'),local:$('enL').value.trim(),descricao:$('enDs').value.trim(),data:$('enD').value||null,resultado:$('enR').value,validade:$('enV').value||null,responsavel:$('enP').value.trim(),arquivo:path,obs:$('enO').value.trim(),por:ME,em:Date.now(),obra:OID};
     if(await dbSave('ensaios',x?{...row,id:x.id}:{...row,id:uuid()},!x)){closeDlg();refreshSec()}else $('enOk').disabled=false}}
 
 // ---------- Comunicações ----------
-const COMT=['Notificação','Ofício','Solicitação de providência','Advertência','Comunicado','Resposta da contratada'];
+const COMT=['Notificação','Ofício','Solicitação de providência','Advertência','Comunicado','Resposta da contratada','Outro'];
 function secCom(){const L=COM||[],ab=L.filter(c=>c.status==='Aberta');
   return shead('Comunicações','Notificações, ofícios e solicitações formais à empreiteira, com número, prazo de resposta e situação.',canWrite?`<button class="btn pri" data-act="com">+ Nova comunicação</button>`:'')+sqlWarn()+
    `<div class="pcard"><div class="mtot">${[['Total',L.length],['Aguardando resposta',ab.length],['Com prazo vencido',ab.filter(c=>c.prazo&&dDays(c.prazo)<0).length],['Respondidas / encerradas',L.length-ab.length]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
    ${L.length?`<div class="tw"><table class="dt"><thead><tr><th>Nº</th><th>Tipo</th><th>Data</th><th>Assunto</th><th>Para</th><th>Prazo</th><th>Situação</th><th></th></tr></thead><tbody>${L.map(c=>{const dv=dDays(c.prazo);return `<tr><td><b>${String(c.numero||0).padStart(3,'0')}</b></td><td>${esc(c.tipo)}</td><td>${fmtD(c.data)}</td><td>${esc(c.assunto)}${c.resposta?`<div class="meta">Resposta${c.respondida_em?' em '+fmtD(c.respondida_em):''}: ${esc(c.resposta)}</div>`:''}</td><td>${esc(c.destinatario||'—')}</td><td class="${c.status==='Aberta'&&dv<0?'late':''}">${fmtD(c.prazo)||'—'}</td><td><span class="tag ${c.status==='Aberta'?'tbad':c.status==='Respondida'?'tok':'tg'}">${esc(c.status)}</span></td>
      <td class="ra"><button class="btn sm" data-act="comP" data-id="${c.id}">Imprimir</button>${canWrite?`${c.status==='Aberta'?`<button class="btn sm" data-act="comR" data-id="${c.id}">Registrar resposta</button>`:''}<button class="btn sm" data-act="comE" data-id="${c.id}">Editar</button>`:''}${fileBtn(c.arquivo).replace('<span class="meta">—</span>','')}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="meta">Nenhuma comunicação registrada.</p>'}</div>`}
 function editCom(x){if(!canWrite)return;const b=x||{},nxt=Math.max(0,...(COM||[]).map(c=>+c.numero||0))+1;
-  openDlg(x?`Editar comunicação nº ${b.numero}`:`Nova comunicação nº ${nxt}`,`<div class="fgrid"><label>Tipo<select id="cmT">${COMT.map(t=>`<option ${t===b.tipo?'selected':''}>${t}</option>`).join('')}</select></label>
+  openDlg(x?`Editar comunicação nº ${b.numero}`:`Nova comunicação nº ${nxt}`,`<div class="fgrid"><label>Tipo${selOutro('cmT',COMT,b.tipo)}</label>
    <label>Data<input type="date" id="cmD" value="${esc(b.data||today())}"></label>
    <label class="w2">Para (destinatário)<input type="text" id="cmP" value="${esc(b.destinatario||O.empreiteira||'')}" placeholder="Ex.: Empreiteira X — eng. responsável"></label>
    <label class="w2">Assunto<input type="text" id="cmA" value="${esc(b.assunto||'')}" placeholder="Ex.: Correção das NCs de revestimento da Casa 01"></label>
@@ -1965,7 +1971,7 @@ function editCom(x){if(!canWrite)return;const b=x||{},nxt=Math.max(0,...(COM||[]
    `${x?'<button class="btn del" id="cmDel">Excluir</button><span class="sp"></span>':''}<button class="btn" id="cmC">Cancelar</button><button class="btn pri" id="cmOk">Salvar</button>`,true);
   $('cmC').onclick=closeDlg;if($('cmDel'))$('cmDel').onclick=async()=>{if(!confirmDel($('cmDel')))return;if(await dbDel('comunicacoes',x.id)){closeDlg();refreshSec()}};
   $('cmOk').onclick=async()=>{const A=$('cmA').value.trim();if(!A){$('cmA').focus();return}$('cmOk').disabled=true;let path=b.arquivo||null;const f=$('cmF').files[0];if(f){path=await upDoc(f,'comunicacoes');if(!path){$('cmOk').disabled=false;return}}
-    const row={tipo:$('cmT').value,data:$('cmD').value||null,destinatario:$('cmP').value.trim(),assunto:A,texto:$('cmX').value,prazo:$('cmZ').value||null,status:$('cmS').value,arquivo:path,por:ME,em:Date.now(),obra:OID};
+    const row={tipo:valOutro('cmT'),data:$('cmD').value||null,destinatario:$('cmP').value.trim(),assunto:A,texto:$('cmX').value,prazo:$('cmZ').value||null,status:$('cmS').value,arquivo:path,por:ME,em:Date.now(),obra:OID};
     if(await dbSave('comunicacoes',x?{...row,id:x.id}:{...row,id:uuid(),numero:nxt},!x)){closeDlg();refreshSec()}else $('cmOk').disabled=false}}
 function respCom(c){if(!c||!canWrite)return;
   openDlg(`Resposta à comunicação nº ${c.numero}`,`<p style="margin:0"><b>${esc(c.assunto)}</b></p><label>Data da resposta<input type="date" id="crD" value="${today()}"></label><label>Resumo da resposta<span class="dw"><textarea id="crT" rows="4"></textarea>${mic()}</span></label>
