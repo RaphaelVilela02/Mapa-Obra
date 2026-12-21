@@ -662,6 +662,9 @@ abbr.gl{text-decoration:underline dotted #1d4f91;text-underline-offset:2px;curso
 #lbref{display:flex;gap:6px}#lbref button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:5px 9px;font-size:12.5px;cursor:pointer}#lbref button[aria-pressed=true].c{background:#2e7d32;border-color:#2e7d32}#lbref button[aria-pressed=true].e{background:#c62828;border-color:#c62828}
 #trbar{position:fixed;left:0;right:0;top:0;z-index:9500;background:repeating-linear-gradient(45deg,#f28c28 0 14px,#f5a04a 14px 28px);color:#1a1000;font:700 13.5px Archivo,system-ui,sans-serif;padding:7px 14px;display:flex;gap:12px;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}#trbar button{background:#0f2747;color:#fff;border:0;border-radius:8px;padding:5px 12px;font:600 13px Archivo,sans-serif;cursor:pointer}
 body.treino{padding-top:36px}body.treino #snav{top:36px}body.treino #apptop{top:36px}body.treino[data-at] #painel,body.treino .mapwrap{margin-top:0}
+
+/* assinatura: texto de orientação que some ao assinar */
+canvas.sig{background:#fafbfc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='40'%3E%3Ctext x='160' y='26' text-anchor='middle' font-family='Arial' font-size='15' fill='%23a3afc0'%3E%E2%9C%8D%EF%B8%8F Assine aqui com o dedo ou o mouse%3C/text%3E%3C/svg%3E") no-repeat center}canvas.sig.drawn{background-image:none}
 </style>
 </head>
 <body>
@@ -730,11 +733,11 @@ body.treino{padding-top:36px}body.treino #snav{top:36px}body.treino #apptop{top:
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612211015"></script>
+<script src="config.js?v=202612211111"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612211015"></script>
-<script src="didatica.js?v=202612211015"></script>
-<script src="app.js?v=202612211015"></script>
+<script src="obras.js?v=202612211111"></script>
+<script src="didatica.js?v=202612211111"></script>
+<script src="app.js?v=202612211111"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </body>
 </html>

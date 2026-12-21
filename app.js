@@ -1057,7 +1057,7 @@ const nfm=(x,d=2)=>x==null||isNaN(x)?'—':Number(x).toLocaleString('pt-BR',{min
 const pctF=x=>x==null?'—':Math.round(x*100)+'%';
 async function dbList(tb,order){try{const {data,error}=await qO(sb.from(tb).select('*'),tb).order(order||'em');if(error)throw error;return data||[]}
   catch(e){console.error(e);banner(/relation|does not exist|schema cache/i.test(e.message||'')?'Recurso ainda não ativado no banco. Avise o responsável.':'Não foi possível carregar: sem internet ou sem permissão.');return null}}
-function signRow(cvId,clrId){const p=sigPad($(cvId));$(clrId).onclick=()=>p.clear();return p}
+function signRow(cvId,clrId){const cv=$(cvId),p=sigPad(cv);cv.addEventListener('pointerdown',()=>cv.classList.add('drawn'));$(clrId).onclick=()=>{p.clear();cv.classList.remove('drawn')};return p}
 const hasDocs=()=>!!ROLE;
 
 // ---------- central de documentos ----------
