@@ -1295,6 +1295,23 @@ function equipe(rdoUlt,medPrev){const G=LICIT.funcoes,ini=CFG.inicio;if(!ini)ret
     mo.forEach(([g,c])=>{const hh=falta*c;rest[g]+=hh;if(hd>0)need[g]+=hh/hd;else late[g]+=hh})});
   const ef={};(rdoUlt?.efetivo||[]).forEach(e=>ef[e.f]=(ef[e.f]||0)+e.n);
   return G.map((g,i)=>({g,hh:Math.round(rest[i]),need:need[i],late:Math.round(late[i]),ef:ef[g]||0})).filter(r=>r.hh>0||r.ef>0)}
+let EQDIAS=null;
+function eqHtml(EQ,C,R){const fim=contractEnd(),dF=fim?dDays(fim):null,ult=C.r.length?C.r[C.r.length-1]:null,semEf=ult&&!(ult.efetivo||[]).length;
+  const lateH=EQ.reduce((t,r)=>t+r.late,0),allH=EQ.reduce((t,r)=>t+r.hh,0);
+  const dias=EQDIAS||(dF!=null&&dF>=15?dF:30),hdR=dias*(22/30)*8;
+  const rows=EQ.map(r=>{const n=Math.max(0,Math.ceil(r.need+(r.late?r.late/hdR:0)-0.05)),dif=r.ef-n;return{...r,n,dif}}).sort((a,b)=>b.hh-a.hh);
+  const tN=rows.reduce((t,r)=>t+r.n,0),tE=rows.reduce((t,r)=>t+r.ef,0),tD=tE-tN;
+  const badge=r=>r.dif>=0?`<span class="eqb ok">✓ suficiente</span>`:`<span class="eqb bad">faltam ${-r.dif}</span>`;
+  const k=(v,l,cl,sub)=>`<div class="dk ${cl||''}"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  return `<div class="dks">${k(nfm(allH,0)+' h','de mão de obra a executar','',`${rows.length} funções`)}${k(tN,'pessoas necessárias',tD<0?'zbad':'zok',lateH?`para terminar em ${dias} dias`:'no prazo de cada etapa do cronograma')}${k(tE,'pessoas no último RDO',semEf?'zwarn':'',ult?fmtD(ult.data)+(semEf?' · efetivo não informado':''):'nenhum RDO')}${k(tD>=0?'+'+tD:tD,tD>=0?'folga':'déficit de pessoas',tD<0?'zbad':'zok')}</div>
+   ${lateH?`<div class="eqal">⚠ <span><b>${nfm(lateH,0)} h já estão fora do cronograma da licitação</b>${fim?` (término previsto ${fmtD(fim)}${R.dias?`, com ${R.dias} dias de prorrogação`:''})`:''}. A equipe abaixo é a necessária para concluir tudo em <b>${dias} dias</b>.</span></div>`:''}
+   ${lateH?'':`<p class="meta" style="margin:0 0 10px">Equipe calculada pelo prazo de cada etapa no cronograma da licitação${fim?`, até ${fmtD(fim)}`:''}${R.dias?` (com ${R.dias} dias de prorrogação)`:''}.</p>`}
+   ${!lateH?'':`<div class="eqopt"><label>Terminar em <input type="text" inputmode="numeric" class="int" id="eqD" value="${dias}"> dias</label><span class="meta">${dias*22/30|0} dias úteis · 8 h por dia</span></div>`}
+   <div class="tw"><table class="dt eqt"><thead><tr><th>Função</th><th class="num">Horas que faltam</th><th class="num">Necessário</th><th class="num">No RDO</th><th class="num">Situação</th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td><b>${esc(r.g)}</b>${r.late&&lateH<allH?`<small class="eql">${nfm(r.late,0)} h atrasadas</small>`:''}</td><td class="num">${nfm(r.hh,0)} h</td><td class="num"><b>${r.n}</b> ${r.n===1?'pessoa':'pessoas'}</td><td class="num">${r.ef}</td><td class="num">${badge(r)}</td></tr>`).join('')}
+   <tr class="eqtot"><td>Total</td><td class="num">${nfm(allH,0)} h</td><td class="num">${tN} pessoas</td><td class="num">${tE}</td><td class="num">${badge({dif:tD})}</td></tr></tbody></table></div>
+   <p class="meta">Horas = composições da licitação × quantidade ainda não medida nem liberada no mapa. Mão de obra direta (1º nível): argamassas e concreto feitos na obra podem exigir mais horas.${semEf?' O último RDO está sem efetivo: preencha o efetivo no Diário de obra para comparar.':''}</p>`}
+document.addEventListener('change',e=>{if(e.target.id==='eqD'){const v=parseInt(e.target.value,10);EQDIAS=v>0?v:null;renderFin().then(()=>{applyFt();cardify($('finBox'))})}});
 async function renderFin(){const box=$('finBox');if(!box)return;if(!await needLicit()){box.innerHTML='';return}ABCC=null;
   if(ROLE&&(!renderFin.c||Date.now()-renderFin.t>60000)){const [m,r]=await Promise.all([dbList('medicoes','numero'),dbList('rdo','data')]);renderFin.c={m:m||[],r:r||[]};renderFin.t=Date.now()}
   const C=renderFin.c||{m:[],r:[]},A=abc(),R=adtResumo(),PQ=plantaQ(),EQ=ROLE?equipe(C.r[C.r.length-1],C.m):null,cache={};
@@ -1315,10 +1332,8 @@ async function renderFin(){const box=$('finBox');if(!box)return;if(!await needLi
      <div class="mx"><table class="cront"><thead><tr><th>Local</th><th>Serviço</th><th>Orçado (m²)</th><th>Planta (m²)</th><th>Diferença</th><th>Ambientes somados</th></tr></thead><tbody>
      ${PQ.map(r=>{const a=r.dif==null?null:Math.abs(r.dif),cl=a==null?'':a>0.15?'neg':a>0.05?'warn':'pos';return `<tr><td>${esc(r.loc)}</td><td>${esc(r.nome)}</td><td class="n">${nfm(r.orc)}</td><td class="n">${nfm(r.pl)}</td><td class="n ${cl}">${r.dif==null?'—':(r.dif>0?'+':'')+(r.dif*100).toFixed(1).replace('.',',')+'%'}</td><td><small>${r.secs.length} ambiente${r.secs.length===1?'':'s'}: ${esc(r.secs.slice(0,6).join(', '))}${r.secs.length>6?'…':''}</small></td></tr>`}).join('')}</tbody></table></div></details>
    ${ROLE?`<details class="pcard fold" data-ft="qtd" open><summary><h2>Equipe necessária × efetivo do último RDO</h2><span class="meta">abrir</span></summary>${!CFG.inicio?'<p class="meta">Informe a data de início da obra (no quadro do cronograma) para calcular.</p>':!EQ||!EQ.length||!itensAtuais().some(x=>(x[10]||[]).length)?'<p class="meta">A planilha desta obra não traz as composições de mão de obra, então não dá para calcular a equipe necessária. O efetivo e os equipamentos de cada dia ficam no Diário de obra.</p>':`
-     <p class="meta">Horas de mão de obra que faltam (composições da licitação × quantidade ainda não medida nem liberada), divididas pelos dias úteis até o fim de cada etapa no cronograma${R.dias?` (com ${R.dias} dias de prorrogação)`:''}. Efetivo do RDO de ${C.r.length?fmtD(C.r[C.r.length-1].data):'—'}.</p>
-     <div class="mx"><table class="cront"><thead><tr><th>Função</th><th>Horas que faltam</th><th>Equipe necessária</th><th>Efetivo no RDO</th><th>Situação</th></tr></thead><tbody>
-     ${EQ.map(r=>{const n=Math.ceil(r.need-0.05),dif=r.ef-n;return `<tr><td>${esc(r.g)}</td><td class="n">${nfm(r.hh,0)} h</td><td class="n">${r.late?'<b style="color:var(--nc)">prazo vencido</b>':n+' pessoa'+(n===1?'':'s')}</td><td class="n">${r.ef}</td><td class="${r.late||dif<0?'neg':'pos'}">${r.late?`${nfm(r.late,0)} h já em atraso`:dif<0?`faltam ${-dif}`:'suficiente'}</td></tr>`}).join('')}</tbody></table></div>
-     <p class="meta">Mão de obra direta das composições (1º nível). Serviços com composições auxiliares (argamassas, concreto) podem exigir mais horas.</p>`}</details>`:''}`;
+     ${eqHtml(EQ,C,R)}
+`}</details>`:''}`;
   }
 
 // ---------- aditivos ----------
