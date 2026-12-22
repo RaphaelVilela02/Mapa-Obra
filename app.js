@@ -32,6 +32,13 @@ $('sub').innerHTML=(O.etiquetas||[O.subtitulo]).map(x=>`<span class="chip">${esc
 
 // ---------- estado ----------
 let LIB={},CMS=[],NCS={},REC={},canWrite=false,ME='',ROLE='',EMPRESA='',localImg={},VI=null;
+const moneyFmt=v=>v==null||v===''||isNaN(+v)?'':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function moneyParse(t){t=String(t||'').replace(/[^\d,.-]/g,'');if(!t)return null;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if((t.match(/\./g)||[]).length>1||/\.\d{3}$/.test(t))t=t.replace(/\./g,'');const n=Math.round(parseFloat(t)*100)/100;return isNaN(n)?null:n}
+document.addEventListener('blur',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('money')){const n=moneyParse(i.value);i.value=n==null?'':moneyFmt(n)}},true);
+document.addEventListener('focus',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('money')&&i.value)setTimeout(()=>i.select(),0)},true);
+document.addEventListener('keydown',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('int')&&e.key&&e.key.length===1&&/\D/.test(e.key)&&!e.ctrlKey&&!e.metaKey)e.preventDefault()},true);
+document.addEventListener('beforeinput',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('int')&&e.data&&/\D/.test(e.data)&&e.inputType==='insertText')e.preventDefault()},true);
+document.addEventListener('input',e=>{const i=e.target;if(i&&i.classList){if(i.classList.contains('int')){const v=i.value.replace(/\D/g,'');if(v!==i.value)i.value=v}else if(i.classList.contains('money')){const v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v}}},true);
 const emp=(ic,t,sub,btn)=>`<div class="empty2"><span class="ei">${ic}</span><b>${t}</b>${sub?`<span>${sub}</span>`:''}${btn?`<div>${btn}</div>`:''}</div>`;
 const isEmp=()=>ROLE==='empreiteira',isAdm=()=>ROLE==='admin';
 let view=VIEWS[0].id,sel=null,mode='geral',filt='',vb=null,tab='mapa',draft={t:'',v:'',i:''},cmOpen=false,pf='',pAll=false,LB=null,open=new Set(),ncTab='ab';
@@ -1916,17 +1923,19 @@ function adcCard(){if(!ROLE)return'';const L=(ADC||[]).slice().sort((a,b)=>(adcA
      :`${emp('⚖️','Nenhum aditivo registrado','Acompanhe a solicitação, a aprovação e o prazo limite para envio de cada aditivo.',canWrite?'<button class="btn pri" data-act="adcN">+ Novo aditivo</button>':'')}`}
    <p class="meta">O aviso aparece aqui, no Início, em Prazos e alertas e no topo do painel alguns dias antes do prazo limite para envio (padrão: 7 dias; dá para mudar em cada aditivo). Os dias aprovados nos aditivos de prazo já entram no término do contrato.</p></div>`}
 function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solicitado',aviso_dias:7,numero:((ADC||[]).reduce((m,r)=>Math.max(m,r.numero||0),0)+1)};
-  const f=(id,lab,type,val,extra)=>`<label ${extra||''}>${lab}<input type="${type}" id="${id}" value="${esc(val??'')}" ${type==='number'?'step="0.01" min="0"':''}></label>`;
+  const f=(id,lab,type,val,extra)=>type==='money'?`<label ${extra||''}>${lab}<span class="moneyw"><i>R$</i><input type="text" inputmode="decimal" class="money" id="${id}" value="${esc(moneyFmt(val))}" placeholder="0,00" autocomplete="off"></span></label>`
+    :type==='int'?`<label ${extra||''}>${lab}<input type="text" inputmode="numeric" pattern="[0-9]*" class="int" id="${id}" value="${esc(val==null||val===''?'':String(Math.round(+val)))}" autocomplete="off"></label>`
+    :`<label ${extra||''}>${lab}<input type="${type}" id="${id}" value="${esc(val??'')}"></label>`;
   openDlg(x?'Editar aditivo':'Novo aditivo',`<div class="fgrid">
     <label>Tipo<select id="adT"><option value="custo" ${b.tipo==='custo'?'selected':''}>Custo (valor)</option><option value="prazo" ${b.tipo==='prazo'?'selected':''}>Prazo (dias)</option></select></label>
-    ${f('adN','Número do aditivo','number',b.numero)}
+    ${f('adN','Número do aditivo','int',b.numero)}
     <label class="w2">Objeto / motivo<input type="text" id="adO" value="${esc(b.objeto||'')}" placeholder="Ex.: acréscimo de rede de esgoto no PIT-02"></label>
     ${f('adDs','Data da solicitação','date',b.data_solicitacao)}
-    <span class="adc-c">${f('adVs','Valor solicitado (R$)','number',b.valor_solicitado)}</span><span class="adc-p">${f('adPs','Dias solicitados','number',b.dias_solicitados)}</span>
+    <span class="adc-c">${f('adVs','Valor solicitado','money',b.valor_solicitado)}</span><span class="adc-p">${f('adPs','Dias solicitados','int',b.dias_solicitados)}</span>
     ${f('adDa','Data da aprovação','date',b.data_aprovacao)}
-    <span class="adc-c">${f('adVa','Valor aprovado (R$)','number',b.valor_aprovado)}</span><span class="adc-p">${f('adPa','Dias aprovados','number',b.dias_aprovados)}</span>
+    <span class="adc-c">${f('adVa','Valor aprovado','money',b.valor_aprovado)}</span><span class="adc-p">${f('adPa','Dias aprovados','int',b.dias_aprovados)}</span>
     ${f('adPe','Prazo limite para envio','date',b.prazo_envio)}
-    ${f('adAv','Avisar com quantos dias de antecedência','number',b.aviso_dias??7)}
+    ${f('adAv','Avisar com quantos dias de antecedência','int',b.aviso_dias??7)}
     <label>Status<select id="adS">${ADST.map(t=>`<option ${t===b.status?'selected':''}>${t}</option>`).join('')}</select></label>
     ${f('adDe','Data do envio','date',b.data_envio)}
     <label class="w2">Observação<input type="text" id="adX" value="${esc(b.obs||'')}"></label></div>
@@ -1935,9 +1944,9 @@ function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solici
   const tg=()=>{const c=$('adT').value==='custo';$('dbox').querySelectorAll('.adc-c').forEach(e=>e.hidden=!c);$('dbox').querySelectorAll('.adc-p').forEach(e=>e.hidden=c)};$('adT').onchange=tg;tg();
   $('adS').onchange=()=>{if($('adS').value==='Enviado'&&!$('adDe').value)$('adDe').value=today();if($('adS').value==='Aprovado'&&!$('adDa').value)$('adDa').value=today()};
   $('adC').onclick=closeDlg;if($('adDel'))$('adDel').onclick=async()=>{if(!confirmDel($('adDel')))return;if(await dbDel('aditivos_ctrl',x.id)){closeDlg();refreshSec()}};
-  $('adOk').onclick=async()=>{const t=$('adT').value,num=v=>v===''?null:+v,ds=$('adDs').value;if(!ds){banner('Informe a data da solicitação.');return}
-    const row={tipo:t,numero:num($('adN').value),objeto:$('adO').value.trim(),data_solicitacao:ds,valor_solicitado:t==='custo'?num($('adVs').value):null,dias_solicitados:t==='prazo'?num($('adPs').value):null,
-      data_aprovacao:$('adDa').value||null,valor_aprovado:t==='custo'?num($('adVa').value):null,dias_aprovados:t==='prazo'?num($('adPa').value):null,prazo_envio:$('adPe').value||null,aviso_dias:num($('adAv').value)??7,
+  $('adOk').onclick=async()=>{const t=$('adT').value,num=v=>{v=String(v).replace(/\D/g,'');return v===''?null:parseInt(v,10)},mon=id=>moneyParse($(id).value),ds=$('adDs').value;if(!ds){banner('Informe a data da solicitação.');return}
+    const row={tipo:t,numero:num($('adN').value),objeto:$('adO').value.trim(),data_solicitacao:ds,valor_solicitado:t==='custo'?mon('adVs'):null,dias_solicitados:t==='prazo'?num($('adPs').value):null,
+      data_aprovacao:$('adDa').value||null,valor_aprovado:t==='custo'?mon('adVa'):null,dias_aprovados:t==='prazo'?num($('adPa').value):null,prazo_envio:$('adPe').value||null,aviso_dias:num($('adAv').value)??7,
       status:$('adS').value,data_envio:$('adDe').value||null,obs:$('adX').value.trim(),por:ME,em:Date.now(),obra:OID};
     if(await dbSave('aditivos_ctrl',x?{...row,id:x.id}:{...row,id:uuid()},!x)){closeDlg();refreshSec()}}}
 let HOPEN=null;
