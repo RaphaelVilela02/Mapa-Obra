@@ -672,7 +672,7 @@ async function openPkg(){if(!ROLE){banner('Entre com sua conta para montar o pac
       if(want.fvs&&mov.length){repFVS(mov,{fotos:false});parts.push([`Fichas de verificação (FVS) — ${mov.length} ambiente${mov.length>1?'s':''}`,'Situação de cada item (C, NC, NA) nos ambientes com movimento no período.'])}
       if(want.fot){repFotos(secs,{de,ate});parts.push(['Relatório fotográfico','Fotos registradas no período, com data, autor e localização.'])}
       if(want.nc){const L=ncList().filter(n=>ids.has(n.setor)&&(n.aberta_em<=d1)&&(!n.resolvida_em||n.resolvida_em>=d0));if(L.length){repNC(secs.filter(x=>L.some(n=>n.setor===x.id)),{fotos:true});parts.push([`Relatório de não conformidades — ${L.length} NC`,'NCs abertas ou resolvidas no período, com fotos antes e depois.'])}}
-      if(want.rdo){const R=(RDOS||[]).filter(r=>r.data>=de&&r.data<=ate).sort((a,b)=>a.data.localeCompare(b.data));R.forEach(r=>repRdo(r));if(R.length)parts.push([`Diários de obra — ${R.length} RDO`,'Registros diários de clima, efetivo, equipamentos, atividades e ocorrências.'])}
+      if(want.rdo){const R=(RDOS||[]).filter(r=>r.data>=de&&r.data<=ate&&rdoOk(r)).sort((a,b)=>a.data.localeCompare(b.data));R.forEach(r=>repRdo(r));if(R.length)parts.push([`Diários de obra — ${R.length} RDO`,'Registros diários de clima, efetivo, equipamentos, atividades e ocorrências.'])}
     }finally{var caps=REPCAP;REPCAP=null}
     if(!caps.length){banner('Nada a incluir nesse período.');return}
     const code='PKG-'+today().replace(/-/g,'');
@@ -1093,6 +1093,8 @@ function eqGrid(t,dis){const {m,resto}=eqParse(t);const ls=[...O.equipamentos,..
    <label>Outros equipamentos<input type="text" id="rdEqO" value="${esc(resto)}" placeholder="Ex.: gerador, bomba submersível" ${dis}></label></fieldset>`}
 function eqText(){const out=[];$('dbox').querySelectorAll('[data-eqn]').forEach(i=>{const n=+i.value;if(n>0){const h=$('dbox').querySelector(`[data-eqh="${CSS.escape(i.dataset.eqn)}"]`).value;out.push(`${i.dataset.eqn}: ${n} un${h?` · ${String(h).replace('.',',')} h`:''}`)}});
   const o=$('rdEqO').value.trim();if(o)out.push(o);return out.join('; ')}
+const rdoOk=r=>!!(r&&(r.fiscal_nome||'').trim()&&r.fiscal_assinatura&&(r.emp_nome||'').trim()&&r.emp_assinatura);
+const rdoFalta=r=>[!(r.fiscal_nome||'').trim()&&'nome do fiscal',!r.fiscal_assinatura&&'assinatura do fiscal',!(r.emp_nome||'').trim()&&'nome da empreiteira',!r.emp_assinatura&&'assinatura da empreiteira'].filter(Boolean);
 async function openRdo(day){day=day||today();const list=await dbList('rdo','data');if(!list)return;
   const cur=list.find(r=>r.data===day)||null,ef=Object.fromEntries((cur?.efetivo||[]).map(e=>[e.f,e.n]));
   const num=cur?.numero||(list.reduce((m,r)=>Math.max(m,r.numero||0),0)+1),dis=canWrite?'':'disabled';
@@ -1108,17 +1110,21 @@ async function openRdo(day){day=day||today();const list=await dbList('rdo','data
    <label>Visitas e comunicações<span class="dw"><input type="text" id="rdV" value="${esc(cur?.visitas||'')}" ${dis}>${canWrite?mic():''}</span></label>
    ${canWrite?`<fieldset><legend>Fiscal</legend><label>Nome<input type="text" id="rdFn" value="${esc(cur?.fiscal_nome||ME)}"></label>${cur?.fiscal_assinatura?`<img class="sigimg" src="${cur.fiscal_assinatura}" alt="Assinatura salva"><div class="meta">Assinatura salva. Assine de novo abaixo para trocar.</div>`:''}<canvas class="sig" id="rdFs"></canvas><button class="lnk" id="rdFc" type="button">limpar</button></fieldset>
    <fieldset><legend>Responsável da empreiteira</legend><label>Nome<input type="text" id="rdEn" value="${esc(cur?.emp_nome||'')}"></label>${cur?.emp_assinatura?`<img class="sigimg" src="${cur.emp_assinatura}" alt="Assinatura salva">`:''}<canvas class="sig" id="rdEs"></canvas><button class="lnk" id="rdEc" type="button">limpar</button></fieldset>`:''}`,
-   `<span class="meta" id="rdM" style="flex:1"></span><button class="btn" id="rdC">Fechar</button>${cur?'<button class="btn" id="rdPr">Imprimir</button>':''}${canWrite?'<button class="btn pri" id="rdS">Salvar e imprimir</button>':''}`);
+   `<span class="meta" id="rdM" style="flex:1"></span><button class="btn" id="rdC">Fechar</button>${rdoOk(cur)?'<button class="btn" id="rdPr">Imprimir</button>':''}${canWrite?'<button class="btn" id="rdR">Salvar rascunho</button><button class="btn pri" id="rdS">Salvar e gerar</button>':''}`);
+  if(cur&&!rdoOk(cur))$('rdM').textContent='Rascunho: o RDO só é gerado com os dois nomes e as duas assinaturas.';
   const tot=()=>{let n=0;$('dbox').querySelectorAll('[data-ef]').forEach(i=>n+=+i.value||0);$('rdTot').textContent=`Total: ${n} pessoa${n===1?'':'s'}`};tot();$('dbox').addEventListener('input',e=>{if(e.target.dataset.ef!=null)tot()});
   $('rdC').onclick=closeDlg;$('rdD').onchange=e=>openRdo(e.target.value||today());$('rdL').onchange=e=>{if(e.target.value)openRdo(e.target.value)};
   if($('rdAuto'))$('rdAuto').onclick=()=>{$('rdA').value=rdoAuto($('rdD').value||day)};
   if($('rdPr'))$('rdPr').onclick=()=>{closeDlg();repRdo(cur)};
   if(!canWrite)return;const pf=signRow('rdFs','rdFc'),pe=signRow('rdEs','rdEc');
-  $('rdS').onclick=()=>{const d=$('rdD').value||day;
-    const r={id:cur?.id||uuid(),numero:num,data:d,clima_manha:$('rdCm').value,clima_tarde:$('rdCt').value,praticavel:$('rdP').checked,
+  const build=()=>{const d=$('rdD').value||day;
+    return {id:cur?.id||uuid(),numero:num,data:d,clima_manha:$('rdCm').value,clima_tarde:$('rdCt').value,praticavel:$('rdP').checked,
       efetivo:[...$('dbox').querySelectorAll('[data-ef]')].filter(i=>+i.value>0).map(i=>({f:i.dataset.ef,n:+i.value})),equipamentos:O.equipamentos?eqText():$('rdEq').value.trim(),
       atividades:$('rdA').value.trim(),ocorrencias:$('rdO').value.trim(),visitas:$('rdV').value.trim(),fiscal_nome:$('rdFn').value.trim(),
-      fiscal_assinatura:pf.data()||cur?.fiscal_assinatura||null,emp_nome:$('rdEn').value.trim(),emp_assinatura:pe.data()||cur?.emp_assinatura||null,por:ME,em:Date.now()};
+      fiscal_assinatura:pf.data()||cur?.fiscal_assinatura||null,emp_nome:$('rdEn').value.trim(),emp_assinatura:pe.data()||cur?.emp_assinatura||null,por:ME,em:Date.now()}};
+  $('rdR').onclick=()=>{const r=build();send({t:'upsert',tb:'rdo',rows:[r]});closeDlg();banner(`RDO nº ${String(num).padStart(3,'0')} salvo como rascunho. Falta: ${rdoFalta(r).join(', ')||'nada'}.`)};
+  $('rdS').onclick=()=>{const r=build(),f=rdoFalta(r);
+    if(f.length){$('rdM').innerHTML=`<b style="color:var(--bad,#b42318)">Para gerar o RDO falta: ${f.join(', ')}.</b> Use "Salvar rascunho" para guardar sem gerar.`;return}
     send({t:'upsert',tb:'rdo',rows:[r]});closeDlg();repRdo(r)}}
 function repRdo(r){const d0=new Date(r.data+'T00:00').getTime(),ph=CMS.filter(c=>c.f&&photoUrl(c.f)&&c.at>=d0&&c.at<d0+864e5&&byId[c.s]).sort((a,b)=>a.at-b.at).slice(0,9);
   const tot=(r.efetivo||[]).reduce((a,e)=>a+e.n,0),no='RDO-'+String(r.numero||0).padStart(3,'0');
@@ -1703,7 +1709,7 @@ $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-g
   const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act,id=a.dataset.id;
   if(k==='prjMig'){migPrj(a);return}
   if(k==='pkg'){openPkg();return}if(k==='hTile'){HOPEN=HOPEN===id?null:id;renderSection();return}if(k==='adcN'){editAdc(null);return}if(k==='adcItens'){openAdt();return}if(k==='adcE'){editAdc((ADC||[]).find(x=>x.id===a.dataset.id));return}
-  ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(r)repRdo(r)},
+  ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(!r)return;if(rdoOk(r))repRdo(r);else{banner(`Este RDO ainda não pode ser gerado. Falta: ${rdoFalta(r).join(', ')}.`);openRdo(r.data)}},
     med:()=>openMed(),adt:()=>openAdt(),ter:()=>openTermo(),xls:()=>exportFVS(),prj:()=>editPrj(null),prjR:()=>editPrj((PRJ||[]).find(x=>x.id===id),true),prjE:()=>editPrj((PRJ||[]).find(x=>x.id===id)),
     ens:()=>editEns(null),ensE:()=>editEns((ENS||[]).find(x=>x.id===id)),com:()=>editCom(null),comE:()=>editCom((COM||[]).find(x=>x.id===id)),comR:()=>respCom((COM||[]).find(x=>x.id===id)),comP:()=>repCom((COM||[]).find(x=>x.id===id)),
     prz:()=>editPrazo(null),obs:()=>{PRJOBS=!PRJOBS;renderSection()},lb:()=>{const L=galList();LB={list:L,i:Math.max(0,L.findIndex(c=>c.id===id))};showLB()},qv:()=>{QV=id;renderSection()},nct:()=>{QNC=id;renderSection()},prjd:()=>{PRJD=id;renderSection()}}[k]||(()=>{}))()});
@@ -1905,7 +1911,7 @@ function galList(){const d0=Date.now()-14*864e5;return CMS.filter(c=>c.f&&c.at>=
 function secDiario(){const R=RDOS||[],tot=r=>(r.efetivo||[]).reduce((a,e)=>a+(+e.n||0),0);const G=galList(),days={};G.forEach(c=>{const k=new Date(c.at).toDateString();(days[k]=days[k]||[]).push(c)});
   return shead('Diário de obra','RDO do dia, efetivo, clima e fotos recentes.',canWrite?`<button class="btn pri" data-act="rdo">RDO de hoje</button><button class="btn" data-act="res">Resumo do dia</button>`:`<button class="btn" data-act="res">Resumo do dia</button>`)+
    `<div class="pgrid"><div class="pcard"><h2>Tempo na obra</h2><div id="wxBox"><p class="meta">Carregando previsão…</p></div></div>
-    <div class="pcard"><h2>Últimos RDOs</h2>${R.length?`<table class="dt"><thead><tr><th>Nº</th><th>Data</th><th>Tempo</th><th class="num">Efetivo</th><th></th></tr></thead><tbody>${R.slice(0,12).map(r=>`<tr><td><b>${String(r.numero||0).padStart(3,'0')}</b></td><td>${fmtD(r.data)}</td><td>${esc(r.clima_manha||'—')} / ${esc(r.clima_tarde||'—')}</td><td class="num">${tot(r)}</td><td class="ra"><button class="btn sm" data-act="rdo" data-id="${esc(r.data)}">Abrir</button><button class="btn sm" data-act="rdoP" data-id="${r.id}">Imprimir</button></td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhum RDO registrado ainda.</p>'}</div></div>
+    <div class="pcard"><h2>Últimos RDOs</h2>${R.length?`<table class="dt"><thead><tr><th>Nº</th><th>Data</th><th>Tempo</th><th class="num">Efetivo</th><th></th></tr></thead><tbody>${R.slice(0,12).map(r=>`<tr><td><b>${String(r.numero||0).padStart(3,'0')}</b></td><td>${fmtD(r.data)}</td><td>${esc(r.clima_manha||'—')} / ${esc(r.clima_tarde||'—')}</td><td class="num">${tot(r)}</td><td class="ra"><button class="btn sm" data-act="rdo" data-id="${esc(r.data)}">Abrir</button>${rdoOk(r)?`<button class="btn sm" data-act="rdoP" data-id="${r.id}">Imprimir</button>`:'<span class="meta" title="Faltam assinaturas">rascunho</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhum RDO registrado ainda.</p>'}</div></div>
    <div class="pcard"><h2>Fotos dos últimos 14 dias (${G.length})</h2>${G.length?Object.entries(days).map(([k,L])=>`<h3 class="dh">${new Date(L[0].at).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} · ${L.length} foto${L.length>1?'s':''}</h3><div class="pgal">${L.map(c=>`<button class="th" data-act="lb" data-id="${esc(c.id)}" title="${esc(byId[c.s].n+' — '+label(c.v,c.i))}"><img src="${esc(photoUrl(c.f))}" alt="" loading="lazy"><span>${esc(byId[c.s].n)}</span></button>`).join('')}</div>`).join(''):'<p class="meta">Nenhuma foto nos últimos 14 dias.</p>'}</div>`}
 
 // ---------- Prazos e alertas ----------
