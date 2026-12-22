@@ -259,7 +259,7 @@ function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabl
   const ph=photosOf(s.id).filter(c=>c.v===v.id&&c.i===it.id),nc=ncOpen(s.id,v.id,it.id);
   const resolved=ncList().filter(n=>n.setor===s.id&&n.servico===v.id&&n.item===it.id&&n.status==='Resolvida');
   const ant=ph.find(c=>c.fase==='antes'),dep=ph.find(c=>c.fase==='depois');
-  return `<div class="it${r.st==='NC'?' isnc':''}" id="it-${v.id}-${it.id}" data-v="${v.id}" data-i="${it.id}"><div class="row">
+  return `<div class="it${r.st==='NC'?' isnc':r.st==='C'?' isc':r.st==='NA'?' isna':''}" id="it-${v.id}-${it.id}" data-v="${v.id}" data-i="${it.id}"><div class="row">
    <div class="nm"><em>${ixOf(v)}.${k+1}</em>${esc(it.n)}<small>${glo(it.c)}</small><small><b>Como verificar:</b> ${glo(it.m)}</small>${toolsHtml(it.m)}</div>
    <div class="ctl">${canWrite?`<button class="cam" data-cam="${v.id}|${it.id}" aria-label="Tirar foto: ${esc(it.n)}" title="Tirar foto deste item">${camSvg}</button>`:''}
    <div class="seg" role="group" aria-label="Resultado ${esc(it.n)}">${['C','NC','NA'].map(x=>`<button data-st="${x}" ${r.st===x?`data-on="${x}"`:''} aria-pressed="${r.st===x}" ${dis}>${x}</button>`).join('')}</div></div></div>
@@ -302,23 +302,25 @@ function renderSide(){
    :`${emp('📷','Nenhuma foto ainda','Use o botão de câmera de cada item ou "Adicionar fotos" nos comentários.')}`;
   const svcHtml=svcsOf(s).map(v=>{const x=svcStat(s,v),isO=open.has(v.id);let lastEt='',body='';
     if(isO){const nref=CMS.filter(c=>c.v===v.id&&c.ref&&c.f).length;body=licitHtml(s,v)+`<div class="items"><button class="howbtn" data-how="${v.id}">📘 Como fazer e como deve ficar<small>${nref?nref+' foto'+(nref>1?'s':'')+' de referência':'passo a passo'}</small></button>${canWrite&&x.p?`<div class="svcact"><button class="lnk" data-allna="${v.id}">Não se aplica a este ambiente (marcar pendentes como NA)</button></div>`:''}`+
-      v.itens.map((it,k)=>{const h=it.et!==lastEt?`<div class="et">${esc(it.et)}</div>`:'';lastEt=it.et;return h+itemHtml(s,v,it,k)}).join('')+'</div>'}
-    return `<div class="svc"><button class="sh" data-tog="${v.id}" aria-expanded="${isO}"><span class="ix">${ixOf(v)}</span>
+      v.itens.map((it,k)=>{const h=it.et!==lastEt?`<div class="et et-${it.et==='Pré-requisito'?'pre':it.et==='Execução'?'exe':'ent'}"><span>${esc(it.et)}</span></div>`:'';lastEt=it.et;return h+itemHtml(s,v,it,k)}).join('')+'</div>'}
+    return `<div class="svc st-${x.st}${isO?' open':''}${I.et&&I.et.id===v.id?' cur':''}" style="--sc:${COL[x.st]}"><button class="sh" data-tog="${v.id}" aria-expanded="${isO}"><span class="ix">${ixOf(v)}</span>
      <span class="nm">${esc(v.n)}<small>${x.c+x.na} de ${x.t} itens liberados${x.nc?` · ${x.nc} NC`:''}</small></span>
      <span class="stb" style="background:${COL[x.st]}">${STN[x.st]}</span><span class="chev" aria-hidden="true"></span>${bar(x,'mini')}</button>${body}</div>`}).join('');
   const opts=svcsOf(s).map(v=>`<optgroup label="${ixOf(v)}. ${esc(v.n)}"><option value="${v.id}|" ${draft.v===v.id&&!draft.i?'selected':''}>${esc(v.n)} — geral</option>${v.itens.map((it,k)=>`<option value="${v.id}|${it.id}" ${draft.v===v.id&&draft.i===it.id?'selected':''}>${ixOf(v)}.${k+1} ${esc(it.n)}</option>`).join('')}</optgroup>`).join('');
   const feed=all.filter(c=>c.k!=='status'),hist=all.filter(c=>c.k==='status');
-  el.innerHTML=`<div class="abk"><button data-back>‹ Mapa</button><span>${esc(s.n)}</span></div><div class="head"><div class="meta">${esc(viewName(s.v))}${areaTxt(s)}</div><h2>${esc(s.n)}</h2>
-   <span class="pill" style="background:${sc}">${sn}</span>
-   <div class="etapa">Etapa atual: <b>${I.et?`${esc(I.et.n)}${I.eti?' › '+esc(I.eti.et)+': '+esc(I.eti.n):''}`:'Todos os serviços liberados'}</b></div>
-   ${tline(s,I)}${bar(I,'prog')}<div class="counts"><span>${I.c} C</span><span>${I.nc} NC</span><span>${I.na} NA</span><span>${I.p} pendentes</span><span>${I.pct}% liberado</span></div>
-   ${R?`<div class="recb"><b>Recebido em ${fmtD(R.data)}</b><br>Fiscal: ${esc(R.fiscal_nome)} · Empreiteira: ${esc(R.emp_nome)}${R.obs?`<br>${esc(R.obs)}`:''}<br><button class="lnk" data-rep="fvs1">Ver termo / FVS</button>${canWrite?` · <button class="lnk" id="recdel">Desfazer recebimento</button>`:''}</div>`
+  el.innerHTML=`<div class="abk"><button data-back>‹ Mapa</button><span>${esc(s.n)}</span></div><div class="head fh" style="--sc:${sc}">
+   <div class="fh-top"><div class="fh-t"><div class="fh-k">${esc(viewName(s.v))}${areaTxt(s)}</div><h2>${esc(s.n)}</h2><span class="pill" style="background:${sc}">${sn}</span></div>
+    <div class="fh-ring" title="${I.pct}% dos itens liberados">${ring(I.pct,78)}<small>liberado</small></div></div>
+   <div class="fh-stats"><span class="fs fc" title="Conforme"><b>${I.c}</b>C</span><span class="fs fnc" title="Não conforme"><b>${I.nc}</b>NC</span><span class="fs fna" title="Não se aplica"><b>${I.na}</b>NA</span><span class="fs fp" title="Pendentes"><b>${I.p}</b>pendentes</span></div>
+   <div class="fh-next ${I.et?'':'done'}"><span class="fh-ni">${I.et?'➜':'✓'}</span><span class="fh-nt"><small>${I.et?'Próximo a verificar':'Situação'}</small><b>${I.et?`${ixOf(I.et)}. ${esc(I.et.n)}${I.eti?` <em>${esc(I.eti.et)} · ${esc(I.eti.n)}</em>`:''}`:'Todos os serviços liberados'}</b></span>${I.et?`<button class="btn sm pri" data-tlv="${I.et.id}">Abrir</button>`:''}</div>
+   ${tline(s,I)}
+   ${R?`<div class="recb"><b>✓ Recebido em ${fmtD(R.data)}</b><br>Fiscal: ${esc(R.fiscal_nome)} · Empreiteira: ${esc(R.emp_nome)}${R.obs?`<br>${esc(R.obs)}`:''}<br><button class="lnk" data-rep="fvs1">Ver termo / FVS</button>${canWrite?` · <button class="lnk" id="recdel">Desfazer recebimento</button>`:''}</div>`
      :I.sit==='lib'&&canWrite?`<div class="recb">Todos os itens liberados. <button class="btn pri" id="recnew">Registrar recebimento</button></div>`:''}
-   <div style="margin-top:8px"><button class="lnk" data-rep="fvs1">Gerar FVS deste ambiente (PDF)</button></div></div>
+   <div class="fh-act"><button class="btn sm" data-rep="fvs1">📄 FVS em PDF</button>${photos.length>1?'<button class="btn sm" data-tl>🕓 Linha do tempo</button>':''}${ROLE?'<button class="btn sm" data-hist>🗂 Histórico</button>':''}</div></div>
    ${s.renders&&s.renders.length?`<h3>Projeto · como vai ficar (${s.renders.length})</h3><div class="pics"><div class="gal rgal">${s.renders.map((f,i)=>`<button class="th" data-rd="${i}" aria-label="Abrir imagem do projeto ${i+1}"><img src="${esc(f)}" alt="" loading="lazy"></button>`).join('')}</div><p class="meta" style="margin:6px 0 0">Imagens ilustrativas do conceito aprovado (Keeping Arquitetura).${O.modelo3d?` <button class="lnk" data-go3d>Entrar no ambiente em 3D</button>`:''}</p></div>`:O.modelo3d?`<div style="margin:10px 14px 0"><button class="lnk" data-go3d>Entrar no ambiente em 3D</button></div>`:''}
-   <h3 id="fotos">Fotos (${photos.length})${photos.length>1?' <button class="lnk tlb" data-tl>linha do tempo</button>':''}${ROLE?' <button class="lnk tlb" data-hist>histórico</button>':''}</h3><div class="pics">${gal}</div>
-   <h3>Serviços (na ordem de execução) — toque para ver os itens</h3><div class="svcs">${svcHtml}</div>
-   <h3>Comentários</h3><div class="cm">
+   <h3 class="fsec"><span>🧱 Serviços</span><em>${svcsOf(s).length}</em><small>na ordem de execução · toque para abrir</small></h3><div class="svcs">${svcHtml}</div>
+   <h3 id="fotos" class="fsec"><span>📷 Fotos</span><em>${photos.length}</em></h3><div class="pics">${gal}</div>
+   <h3 class="fsec"><span>💬 Comentários</span><em>${feed.length}</em></h3><div class="cm">
    <label class="meta" for="csvc">Sobre</label><select id="csvc"><option value="|">O ambiente todo</option>${opts}</select>
    ${cmOpen||draft.t?`<div class="dw"><textarea id="ctx" placeholder="Escreva ou dite um comentário…" aria-label="Comentário" ${dis}>${esc(draft.t)}</textarea>${canWrite?mic():''}</div>`:''}
    <div class="act">${canWrite?`${cmOpen||draft.t?'':'<button class="btn" id="cmopen">Escrever comentário</button>'}<button class="btn" id="addf">Adicionar fotos</button>`:''}<span class="sp"></span>${cmOpen||draft.t?`<button class="btn pri" id="send" ${dis}>Enviar</button>`:''}</div>
