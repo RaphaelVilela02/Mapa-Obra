@@ -353,7 +353,7 @@ function applyLayout(){const app=mqApp.matches||(isStandalone()&&matchMedia('(ma
   if(app){buildMais();$('atSync').after($('bell'));$('atSync').appendChild($('obx'));$('mAuth').appendChild($('auth'));$('pKpis').appendChild($('kpis'));$('mExib').append($('gMode'),$('gFilt'));$('mAct').appendChild($('gAct'));
     $('main').hidden=false;$('painel').hidden=false;setAt(AT);renderAll()}
   else{for(const id of ['gAct','gFilt','gMode','kpis','auth','obx','bell']){const[p,n]=HOME[id];p.insertBefore($(id),n&&n.parentNode===p?n:null)}$('peek').hidden=true;setTab(tab)}}
-const PERS=/Sem internet|Somente leitura|permissão|não está cadastrado|Erro ao conectar|ainda não foi ativada|Recurso ainda não ativado/i;
+const PERS=/Sem internet|sessão expirou|recusou|Somente leitura|permissão|não está cadastrado|Erro ao conectar|ainda não foi ativada|Recurso ainda não ativado/i;
 function banner(t){if(!t){$('banner').textContent='';$('banner').classList.remove('on');return}if(PERS.test(t)){$('banner').textContent=t;$('banner').classList.add('on')}else toast(t)}
 function toast(t,ms){const box=$('toasts');if(!box)return;[...box.children].forEach(x=>{if(x.textContent===t)x.remove()});const el=document.createElement('div');
   el.className='toast'+(/Não foi possível|Falha|inválid|Erro|Confira|Preencha|Informe|Escolha|não pode|Nada a incluir/i.test(t)?' err':'');el.setAttribute('role','status');el.innerHTML=`<span>${esc(t)}</span>`;box.appendChild(el);
@@ -386,17 +386,52 @@ async function exec(op){let r;
   else if(op.t==='rpc')r=await sb.rpc(op.fn,op.args);
   if(r&&r.error)throw r.error}
 let pendingN=0,flushing=false,loaded=false;
-async function obCount(){const a=await obAll();pendingN=a?a.length:0;const b=$('obx');b.hidden=!pendingN;b.textContent=`${pendingN} envio${pendingN>1?'s':''} pendente${pendingN>1?'s':''}`;b.title='Será enviado quando a internet voltar'}
+async function obCount(){const a=await obAll();pendingN=a?a.length:0;const rj=(await rejAll()).length,b=$('obx');b.hidden=!pendingN&&!rj;b.classList.toggle('rj',!!rj);
+  b.textContent=[pendingN?`${pendingN} envio${pendingN>1?'s':''} pendente${pendingN>1?'s':''}`:'',rj?`${rj} recusada${rj>1?'s':''}`:''].filter(Boolean).join(' · ');b.title='Clique para ver o que está guardado neste aparelho';b.onclick=openRej}
 let TREINO=false,TRCW=false;
 async function send(op){if(TREINO)return;
   if(!canWrite&&!(isEmp()&&op.emp)){banner('Somente leitura: entre com uma conta da equipe para alterar.');return}
-  const q=await obAll();
-  if(!(q&&q.length)){try{await exec(op);return}catch(e){if(!isNet(e)){fail(e);return}}}
-  await obAdd(op);await obCount();banner('Sem internet: as alterações ficam guardadas neste aparelho e serão enviadas automaticamente.')}
-async function flush(){if(flushing||!navigator.onLine)return;flushing=true;
-  try{const q=await obAll()||[];for(const op of q){try{await exec(op);await obDel(op.k)}catch(e){if(isNet(e))break;console.error(e);await obDel(op.k)}}}
-  finally{flushing=false;await obCount();if(!pendingN&&/Sem internet/.test($('banner').textContent))banner('')}}
-addEventListener('online',()=>{flush();load()});setInterval(flush,30000);
+  op.qa=Date.now();op.by=ME;
+  const q=await obAll();let exp=false;
+  if(!(q&&q.length)){try{await exec(op);return}catch(e){
+    if(isAuth(e)&&await reAuth()){try{await exec(op);return}catch(e2){e=e2}}
+    exp=isAuth(e);
+    if(!isNet(e)&&!isAuth(e)){if(isPerm(e)){fail(e);return}await rejAdd(op,e);return}}}
+  await obAdd(op);await obCount();
+  banner(exp?'Sua sessão expirou: a alteração ficou guardada neste aparelho. Entre de novo (botão Entrar) para enviá-la.':'Sem internet: as alterações ficam guardadas neste aparelho e serão enviadas automaticamente.')}
+// erros de login expirado e de permissão
+const isAuth=e=>!!e&&(e.status===401||e.code==='PGRST301'||e.code==='PGRST303'||/jwt|token.*expired|invalid claim|not authenticated/i.test(e.message||''));
+const isPerm=e=>!!e&&(e.code==='42501'||/row-level security|permission denied/i.test(e.message||''));
+async function reAuth(){try{const r=await sb.auth.refreshSession();return !!(r&&r.data&&r.data.session)}catch(e){return false}}
+// envios recusados pelo banco: nunca são apagados sem o usuário ver
+const rejAll=async()=>(await kvGet('recusados-'+OID))||[];
+async function rejAdd(op,e){const a=await rejAll();a.push({...op,erro:(e&&(e.message||e.code))||'erro desconhecido',em:Date.now()});await kvSet('recusados-'+OID,a);await obCount();
+  banner(`O banco recusou ${a.length===1?'1 alteração':a.length+' alterações'}. Nada foi perdido: clique no aviso "recusadas" no topo para ver e tentar de novo.`)}
+const OPN=op=>{const t=(typeof TBN!=='undefined'&&TBN[op.tb])||op.tb||'Foto',r=op.rows&&op.rows[0]||op.row||op.patch||{};const sv=r.setor&&byId[r.setor]?byId[r.setor].n:'';
+  return `${op.t==='delete'||op.t==='rmfile'?'Exclusão':op.t==='photo'?'Foto':'Alteração'} · ${op.t==='photo'?'Foto / comentário':t}${sv?' · '+sv:''}${r.item?' · item '+r.item:''}${r.st?' → '+r.st:''}`};
+async function openRej(){const a=await rejAll(),q=await obAll()||[];
+  openDlg('Envios pendentes e recusados',`${q.length?`<h3>Aguardando envio (${q.length})</h3><p class="meta">Ficam guardados neste aparelho e são enviados sozinhos quando há internet e você está conectado.</p><ul class="rjl">${q.map(o=>`<li>${esc(OPN(o))}<small>${o.qa?fmt(o.qa):''}</small></li>`).join('')}</ul>`:''}
+    ${a.length?`<h3>Recusados pelo banco (${a.length})</h3><p class="meta">O banco não aceitou estas alterações. Leia o motivo: se for permissão, peça acesso ao responsável. Você pode tentar de novo ou descartar.</p>
+    <ul class="rjl">${a.map((o,i)=>`<li><label class="rjc"><input type="checkbox" data-rj="${i}" checked><span>${esc(OPN(o))}</span></label><small>${fmt(o.em)} · motivo: ${esc(o.erro)}</small></li>`).join('')}</ul>
+`:''}
+    ${!q.length&&!a.length?'<p class="meta">Nada pendente. Tudo o que foi feito neste aparelho já está no banco.</p>':''}`,
+    a.length?'<button class="btn danger" id="rjDel">Descartar os marcados</button><button class="btn pri" id="rjTry">Tentar de novo os marcados</button>':'<button class="btn" onclick="this.closest(\'#dlg\')&&document.getElementById(\'dx\').click()">Fechar</button>');
+  const sel=()=>[...document.querySelectorAll('[data-rj]:checked')].map(x=>+x.dataset.rj);
+  const t=$('rjTry');if(t)t.onclick=async()=>{const ix=sel(),keep=[];let ok=0;for(let i=0;i<a.length;i++){if(!ix.includes(i)){keep.push(a[i]);continue}const {erro,em,...op}=a[i];try{await exec(op);ok++}catch(e){keep.push({...a[i],erro:(e&&e.message)||a[i].erro,em:Date.now()})}}
+    await kvSet('recusados-'+OID,keep);await obCount();closeDlg();toast(ok?`${ok} enviada${ok>1?'s':''} com sucesso.`:'O banco recusou de novo. Veja o motivo.');if(ok)load()};
+  const d=$('rjDel');if(d)d.onclick=async e=>{if(!confirmDel(e.currentTarget))return;const ix=sel();await kvSet('recusados-'+OID,a.filter((_,i)=>!ix.includes(i)));await obCount();closeDlg();toast('Descartado.')}}
+async function flush(){if(flushing||!navigator.onLine)return 0;flushing=true;let sent=0,authStop=false;
+  try{const q=await obAll()||[];if(q.length){const {data}=await sb.auth.getSession();if(!data.session)authStop=true}
+    if(!authStop)for(const op of q){try{await exec(op);await obDel(op.k);sent++}
+      catch(e){if(isNet(e))break;
+        if(isAuth(e)){if(await reAuth()){try{await exec(op);await obDel(op.k);sent++;continue}catch(e2){if(!isAuth(e2)&&!isNet(e2)){console.error(e2);await obDel(op.k);await rejAdd(op,e2);continue}}}authStop=true;break}
+        console.error(e);await obDel(op.k);await rejAdd(op,e)}}}
+  finally{flushing=false;await obCount();
+    if(authStop&&pendingN)banner(`Sua sessão expirou: ${pendingN} ${pendingN>1?'alterações estão guardadas':'alteração está guardada'} neste aparelho. Entre de novo (botão Entrar) para enviar. Nada foi perdido.`);
+    else if(!pendingN&&/Sem internet|sessão expirou/.test($('banner').textContent))banner('');
+    if(sent)toast(`${sent} alteração${sent>1?'ões':''} guardada${sent>1?'s':''} enviada${sent>1?'s':''}.`)}
+  return sent}
+addEventListener('online',async()=>{await flush();load()});setInterval(flush,30000);
 function fail(e){console.error(e);
   if(e&&(e.code==='42501'||/row-level security|permission/i.test(e.message||''))){canWrite=false;banner('Você não tem permissão para alterar este mapa. Peça acesso ao responsável.');renderAll();return}
   banner('Não foi possível salvar: '+(e&&e.message||'erro desconhecido'))}
@@ -404,9 +439,11 @@ function fail(e){console.error(e);
 const fromRow=r=>({s:r.setor,v:r.servico,i:r.item,st:r.st,obs:r.obs||'',by:r.por,at:+r.em});
 const cRow=r=>({id:r.id,s:r.setor,v:r.servico,i:r.item,k:r.tipo,st:r.st,t:r.texto||'',f:r.foto,fase:r.fase,by:r.por,at:+r.em,lat:r.lat??null,lng:r.lng??null,acc:r.gps_prec??null,fem:r.foto_em?+r.foto_em:null,ref:r.ref||null});
 const nRow=r=>({...r,aberta_em:+r.aberta_em,resolvida_em:r.resolvida_em?+r.resolvida_em:null,corrigida_em:r.corrigida_em?+r.corrigida_em:null,em:+r.em});
+// o banco devolve no máximo 1000 linhas por vez: busca em páginas até acabar
+async function allRows(mk,max=50000){const out=[];for(let i=0;i<max;i+=1000){const r=await mk().range(i,i+999);if(r.error)return r;out.push(...r.data);if(r.data.length<1000)break}return {data:out,error:null}}
 async function load(){
   try{const recCols=canWrite?'*':'setor,fiscal_nome,emp_nome,data,obs,por,em';
-    const [a,b,c,d]=await Promise.all([qO(sb.from('liberacoes').select('*').not('item','is',null),'liberacoes'),qO(sb.from('comentarios').select('*'),'comentarios').order('em',{ascending:false}).limit(20000),qO(sb.from('ncs').select('*'),'ncs'),qO(sb.from('recebimentos').select(recCols),'recebimentos')]);
+    const [a,b,c,d]=await Promise.all([allRows(()=>qO(sb.from('liberacoes').select('*').not('item','is',null),'liberacoes').order('id')),allRows(()=>qO(sb.from('comentarios').select('*'),'comentarios').order('em',{ascending:false}).order('id')),qO(sb.from('ncs').select('*'),'ncs'),qO(sb.from('recebimentos').select(recCols),'recebimentos')]);
     const er=a.error||b.error||c.error;if(er)throw er;if(d.error){console.warn('recebimentos:',d.error.message);d.data=[]}
     const o={};for(const r of a.data)if(byId[r.setor])o[r.id]=fromRow(r);LIB=o;
     const local=CMS.filter(x=>localImg[x.f]);CMS=b.data.map(cRow).concat(local.filter(x=>!b.data.some(r=>r.id===x.id)));
@@ -1025,6 +1062,9 @@ async function setUser(session){
     if(HASOBRA)({data,error}=await sb.from('obra_membros').select('nome,papel,empresa').eq('obra',OID).eq('email',email.toLowerCase()).maybeSingle());
     else{({data,error}=await sb.from('membros').select('nome,papel,empresa').eq('email',email.toLowerCase()).maybeSingle());
       if(error){({data}=await sb.from('membros').select('nome').eq('email',email.toLowerCase()).maybeSingle())}}
+    const mk='memb_'+OID+'_'+email.toLowerCase();
+    if(error||(!data&&!navigator.onLine)){if(isNet(error)||!navigator.onLine){try{data=JSON.parse(localStorage.getItem(mk)||'null')}catch(e){}if(data)banner('Sem internet: você continua conectado como '+(data.nome||email)+'. O que fizer fica guardado e é enviado quando a conexão voltar.')}}
+    else if(data){try{localStorage.setItem(mk,JSON.stringify(data))}catch(e){}}
     if(data){ROLE=data.papel||'fiscal';EMPRESA=data.empresa||'';canWrite=ROLE==='fiscal'||ROLE==='admin';ME=data.nome||email;if(/não está cadastrado/.test($('banner').textContent))banner('')}else{ME=email;banner('Seu e-mail ('+email+') ainda não está cadastrado na equipe. Peça acesso ao responsável.')}}
   if(email&&O.fonte==='db'&&O.semAcesso&&!sessionStorage.getItem('rl_'+OID)){sessionStorage.setItem('rl_'+OID,'1');location.reload();return}
   $('authtxt').textContent=email?ME+(isEmp()?' · empreiteira':ROLE==='chefia'?' · consulta':''):'Somente leitura';
@@ -1037,7 +1077,7 @@ async function setUser(session){
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='PASSWORD_RECOVERY')setUser(s);if(ev==='PASSWORD_RECOVERY')$('senhabox').hidden=false});
   const {data:{session}}=await sb.auth.getSession();await setUser(session);
   if(session&&fromLink){$('senhabox').hidden=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
-  await load();loadCfg();realtime();needLicit().then(ok=>{if(ok){ABCC=null;renderAll()}});loadAdt();obCount();flush();
+  await flush();await load();loadCfg();realtime();needLicit().then(ok=>{if(ok){ABCC=null;renderAll()}});loadAdt();obCount();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();flush()}});
   $('login').onclick=()=>{$('loginbox').hidden=!$('loginbox').hidden;$('email').focus()};
   $('logout').onclick=()=>{$('senhabox').hidden=true;sb.auth.signOut()};
