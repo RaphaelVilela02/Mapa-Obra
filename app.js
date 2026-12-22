@@ -1312,8 +1312,11 @@ function itensAtuais(list){list=list||adtAprov();const dq={},nov=[];
   list.forEach(a=>(a.linhas||[]).forEach(l=>{if(l.novo)nov.push([l.k,l.cod||'',l.banco||'',l.d||'',l.u||'',+l.dq||0,+l.pu||0,r2((+l.dq||0)*(+l.pu||0)),l.loc||'geral',l.app||null,[]]);else dq[l.k]=(dq[l.k]||0)+(+l.dq||0)}));
   return LICIT.itens.map(x=>{const d=dq[x[0]];if(!d)return x;const q=r2(x[5]+d);return [x[0],x[1],x[2],x[3],x[4],q,x[6],r2(q*x[6]),x[8],x[9],x[10]]}).concat(nov)}
 function adtResumo(list){const T0=LICIT.total;let acr=0,sup=0,dias=0;
-  (list||adtAprov()).forEach(a=>{dias+=+a.dias||0;(a.linhas||[]).forEach(l=>{const v=(+l.dq||0)*(+l.pu||0);if(v>0)acr+=v;else sup-=v})});
-  dias+=(typeof ADC!=='undefined'&&ADC?ADC:[]).filter(x=>x.tipo==='prazo'&&(x.status==='Aprovado'||x.status==='Enviado')).reduce((t,x)=>t+(+(x.dias_aprovados??x.dias_solicitados)||0),0);
+  // prorrogação: um mesmo aditivo (mesmo nº) pode estar na planilha de itens e no pedido de aditivo — conta uma vez só; pedido conta quando Aprovado ou Enviado
+  const dm={};let dsn=0;const addD=(n,d)=>{d=+d||0;if(!d)return;if(n==null||n==='')dsn+=d;else dm[n]=Math.max(dm[n]||0,d)};
+  (list||adtAprov()).forEach(a=>{addD(a.numero,a.dias);(a.linhas||[]).forEach(l=>{const v=(+l.dq||0)*(+l.pu||0);if(v>0)acr+=v;else sup-=v})});
+  (typeof ADC!=='undefined'&&ADC?ADC:[]).filter(x=>x.tipo==='prazo'&&(x.status==='Aprovado'||x.status==='Enviado')).forEach(x=>addD(x.numero,x.dias_aprovados??x.dias_solicitados));
+  dias=dsn+Object.values(dm).reduce((t,d)=>t+d,0);
   const lim=+(CFG.limite_acrescimo||25);return{T0,acr:r2(acr),sup:r2(sup),dias,lim,TA:r2(T0+acr-sup),pa:acr/T0,ps:sup/T0}}
 // ---------- valor retido por NC ----------
 const VLOC2=VLOC;
@@ -1856,7 +1859,8 @@ function afterSec(id){if(id==='inicio'){drawEvo();renderNav()}
 function refreshSec(){SECLOAD=null;renderSection();renderNav()}
 
 // ---------- agenda (prazos e alertas) ----------
-function contractEnd(){const ini=CFG.inicio;if(!ini||!window.LICIT||!LICIT.cron)return null;const R=typeof adtResumo==='function'?adtResumo(ADT.filter(a=>a.status==='aprovado')):{dias:0};return addDays(ini,LICIT.cron.per.length*30+(R.dias||0))}
+function contractEnd(){const T=(typeof ADC!=='undefined'&&ADC?ADC:[]).filter(x=>x.tipo==='prazo'&&(x.status==='Aprovado'||x.status==='Enviado')&&x.novo_termino).map(x=>String(x.novo_termino).slice(0,10)).sort().pop();if(T)return T;
+  const ini=CFG.inicio;if(!ini||!window.LICIT||!LICIT.cron)return null;const R=typeof adtResumo==='function'?adtResumo(ADT.filter(a=>a.status==='aprovado')):{dias:0};return addDays(ini,LICIT.cron.per.length*30+(R.dias||0))}
 function agenda(){const L=[];const add=(d,t,k,go,extra)=>{if(d)L.push({d:String(d).slice(0,10),t,k,go,...(extra||{})})};
   {const n=new Date();if(ROLE&&!isEmp()&&n.getDate()<=7){const p=new Date(n.getFullYear(),n.getMonth()-1,1);add(addDays(today(),7-n.getDate()),`Gerar o relatório mensal de ${MESES[p.getMonth()]}`,'Relatório','rm:',{aviso:7})}}
   ncList().filter(n=>ncIsOpen(n)&&n.prazo).forEach(n=>add(n.prazo,`${ncNum(n)} — prazo de correção · ${byId[n.setor].n}`,'NC',`nc:${n.setor}|${n.servico}|${n.item}`));
@@ -2070,7 +2074,7 @@ function adcCard(){if(!ROLE)return'';const L=(ADC||[]).slice().sort((a,b)=>(adcA
   return `<div class="pcard adc"><div class="adh"><h2>Pedidos de aditivo</h2></div>
    ${perto.length?`<div class="adal">⚠ <b>${perto.length} aditivo${perto.length>1?'s':''}</b> perto do prazo limite para envio: ${perto.map(x=>`${esc(adcNome(x))} (${fmtD(x.prazo_envio)})`).join(', ')}.</div>`:''}
    <div class="mtot"><div><span>Em andamento</span><b>${ab.length}</b></div><div><span>Custo solicitado</span><b>${brl(vS)}</b></div><div><span>Custo aprovado</span><b>${brl(vA)}</b></div><div><span>Prazo aprovado</span><b>${dA} dias</b></div></div>
-   ${L.length?`<div class="tw"><table class="dt adt"><thead><tr><th>Aditivo</th><th>Tipo</th><th>Solicitação</th><th>Solicitado</th><th>Aprovação</th><th>Aprovado</th><th>Prazo p/ envio</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr class="rowlink ${adcAberto(x)?'':'obs'}" data-act="adcE" data-id="${x.id}"><td><b>${esc(x.numero?'Nº '+x.numero:'—')}</b>${x.objeto?`<div class="meta">${esc(x.objeto)}</div>`:''}</td><td><span class="adk ${x.tipo}">${x.tipo==='custo'?'Custo':'Prazo'}</span></td><td>${fmtD(x.data_solicitacao)||'—'}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados!=null?x.dias_solicitados+' dias':'—')}</td><td>${fmtD(x.data_aprovacao)||'—'}</td><td>${x.tipo==='custo'?(x.valor_aprovado!=null?brl(x.valor_aprovado):'—'):(x.dias_aprovados!=null?x.dias_aprovados+' dias':'—')}</td><td>${falta(x)}</td><td><span class="ads ${x.status.toLowerCase()}">${esc(x.status)}</span>${x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')&&canWrite&&HASLIC?`<div><button class="lnk" data-act="adcItens" data-id="${x.id}">lançar itens ›</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`
+   ${L.length?`<div class="tw"><table class="dt adt"><thead><tr><th>Aditivo</th><th>Tipo</th><th>Solicitação</th><th>Solicitado</th><th>Aprovação</th><th>Aprovado</th><th>Prazo p/ envio</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr class="rowlink ${adcAberto(x)?'':'obs'}" data-act="adcE" data-id="${x.id}"><td><b>${esc(x.numero?'Nº '+x.numero:'—')}</b>${x.objeto?`<div class="meta">${esc(x.objeto)}</div>`:''}</td><td><span class="adk ${x.tipo}">${x.tipo==='custo'?'Custo':'Prazo'}</span></td><td>${fmtD(x.data_solicitacao)||'—'}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados!=null?x.dias_solicitados+' dias':'—')}</td><td>${fmtD(x.data_aprovacao)||'—'}</td><td>${x.tipo==='custo'?(x.valor_aprovado!=null?brl(x.valor_aprovado):'—'):(x.dias_aprovados!=null?x.dias_aprovados+' dias':'—')+(x.novo_termino?`<div class="meta">término ${fmtD(x.novo_termino)}</div>`:'')}</td><td>${falta(x)}</td><td><span class="ads ${x.status.toLowerCase()}">${esc(x.status)}</span>${x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')&&canWrite&&HASLIC?`<div><button class="lnk" data-act="adcItens" data-id="${x.id}">lançar itens ›</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`
      :`${emp('⚖️','Nenhum aditivo registrado','Acompanhe a solicitação, a aprovação e o prazo limite para envio de cada aditivo.',canWrite?'<button class="btn pri" data-act="adcN">+ Novo aditivo</button>':'')}`}
    <p class="meta">O aviso aparece aqui, no Início, em Prazos e alertas e no topo do painel alguns dias antes do prazo limite para envio (padrão: 7 dias; dá para mudar em cada aditivo). Os dias aprovados nos aditivos de prazo já entram no término do contrato.</p></div>`}
 function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solicitado',aviso_dias:7,numero:((ADC||[]).reduce((m,r)=>Math.max(m,r.numero||0),0)+1)};
@@ -2085,6 +2089,7 @@ function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solici
     <span class="adc-c">${f('adVs','Valor solicitado','money',b.valor_solicitado)}</span><span class="adc-p">${f('adPs','Dias solicitados','int',b.dias_solicitados)}</span>
     ${f('adDa','Data da aprovação','date',b.data_aprovacao)}
     <span class="adc-c">${f('adVa','Valor aprovado','money',b.valor_aprovado)}</span><span class="adc-p">${f('adPa','Dias aprovados','int',b.dias_aprovados)}</span>
+    <span class="adc-p">${f('adNt','Novo término da execução (do termo aditivo)','date',b.novo_termino)}</span><span class="adc-p">${f('adNv','Nova vigência do contrato até','date',b.nova_vigencia)}</span>
     ${f('adPe','Prazo limite para envio','date',b.prazo_envio)}
     ${f('adAv','Avisar com quantos dias de antecedência','int',b.aviso_dias??7)}
     <label>Status<select id="adS">${ADST.map(t=>`<option ${t===b.status?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -2097,7 +2102,7 @@ function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solici
   $('adC').onclick=closeDlg;if($('adDel'))$('adDel').onclick=async()=>{if(!confirmDel($('adDel')))return;if(await dbDel('aditivos_ctrl',x.id)){closeDlg();refreshSec()}};
   $('adOk').onclick=async()=>{const t=$('adT').value,num=v=>{v=String(v).replace(/\D/g,'');return v===''?null:parseInt(v,10)},mon=id=>moneyParse($(id).value),ds=$('adDs').value;if(!ds){banner('Informe a data da solicitação.');return}
     const row={tipo:t,numero:num($('adN').value),objeto:$('adO').value.trim(),data_solicitacao:ds,valor_solicitado:t==='custo'?mon('adVs'):null,dias_solicitados:t==='prazo'?num($('adPs').value):null,
-      data_aprovacao:$('adDa').value||null,valor_aprovado:t==='custo'?mon('adVa'):null,dias_aprovados:t==='prazo'?num($('adPa').value):null,prazo_envio:$('adPe').value||null,aviso_dias:num($('adAv').value)??7,
+      data_aprovacao:$('adDa').value||null,valor_aprovado:t==='custo'?mon('adVa'):null,dias_aprovados:t==='prazo'?num($('adPa').value):null,novo_termino:t==='prazo'?($('adNt').value||null):null,nova_vigencia:t==='prazo'?($('adNv').value||null):null,prazo_envio:$('adPe').value||null,aviso_dias:num($('adAv').value)??7,
       status:$('adS').value,data_envio:$('adDe').value||null,obs:$('adX').value.trim(),por:ME,em:Date.now(),obra:OID};
     if(await dbSave('aditivos_ctrl',x?{...row,id:x.id}:{...row,id:uuid()},!x)){closeDlg();refreshSec()}}}
 let HOPEN=null;
