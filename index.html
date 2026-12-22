@@ -287,6 +287,8 @@ h3{font-size:13px;color:var(--mute);margin:16px 18px 8px;font-weight:600}
 .ed{position:fixed;inset:0;background:#0b0b0b;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}.ed[hidden]{display:none}
 .edtop,.edbot{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}
 .edtop .t{flex:1;font-size:14px;min-width:160px}
+.edcor{display:flex;gap:6px;padding:0 4px}.edcor .cor{width:28px;height:28px;border-radius:50%;border:2px solid #555;padding:0;cursor:pointer}.edcor .cor[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px #4a8cff}
+#edtxt{flex:1 1 220px;min-height:38px;border-radius:8px;border:1px solid #444;background:#1b1b1b;color:#fff;padding:6px 10px;font-size:15px}
 .ed button.tool{background:#222;color:#fff;border:1px solid #555;border-radius:8px;min-height:42px;padding:6px 12px;cursor:pointer;font-size:14px}
 .ed button.tool[aria-pressed=true]{background:#ff1744;border-color:#ff1744}
 .edc{position:relative;display:grid;place-items:center;overflow:hidden;min-height:0}
@@ -323,6 +325,7 @@ h3{font-size:13px;color:var(--mute);margin:16px 18px 8px;font-weight:600}
 .rt .sv td{background:#E8EEF8!important;color:#1F3864;font-weight:700;border-color:#c9d2e0;padding:4px 6px}.rt .sv span{font-size:10px}.rt .sv em{float:right;font-style:normal;font-weight:400;color:#5b6a82;font-size:9px}
 .rt tr.isnc td{background:#fff5f5!important}
 .rt .cd{font-weight:700;color:#1F3864;white-space:nowrap}.rt .et{color:#5b6a82;font-size:8.5px}.rt .cr{color:#4a5568;font-size:8.8px;margin-top:1px}.rt .cv{color:#4a5568;font-size:8.8px}.rt .ce{text-align:center;vertical-align:middle}
+.rt .bx{display:inline-block;min-width:22px;height:16px;line-height:14px;border:1.2px solid #1F3864;border-radius:3px;margin:1px 2px;font-size:8px;font-weight:700;color:#1F3864;text-align:center;padding:0 2px}.fvsb td{height:30px}.fvsb td.bl{border-bottom:1px solid #b8c2d4}
 .rt .late,.rcard .late{color:#b3261e;font-weight:700}
 .rchip{display:inline-block;border-radius:99px;padding:1px 7px;font-size:8.5px;font-weight:700;white-space:nowrap;vertical-align:1px}
 .rC{background:#C6EFCE;color:#006100}.rNC{background:#FFC7CE;color:#9C0006}.rNA{background:#E7E6E6;color:#555}.rP{background:#f1f3f6;color:#8a94a6}.rE{background:#FFF2CC;color:#7a5200}
@@ -398,6 +401,10 @@ body.app.in3droom #peek{display:none!important}
 #m3d:has(.r3d:not([hidden])) .h3d{bottom:100px}
 body.app .obrasw{display:none}
 .ncpin{cursor:pointer;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.ncpin:hover{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.ncpin path{fill:#c62828;stroke:#fff;stroke-width:1.6}.ncpin.late path{fill:#7f0000}.ncpin text{fill:#fff;font:700 13px Archivo,sans-serif;text-anchor:middle;pointer-events:none}
+.dks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 12px}.dk{border:1px solid var(--line,#dfe5ef);border-radius:12px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:2px}.dk b{font-size:22px;line-height:1.15;color:#0b1a33}.dk span{font-size:13px;color:#4a5568}.dk small{font-size:12px;color:#7a8699}.dk.zok b,b.zok{color:#1a7f37}.dk.zwarn b,b.zwarn{color:#b26a00}.dk.zbad b,b.zbad{color:#b42318}.dk.zok{border-left:4px solid #1a7f37}.dk.zwarn{border-left:4px solid #d48806}.dk.zbad{border-left:4px solid #b42318}
+.att{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}.chefnote{background:#eef4ff;border-color:#c9daf8}.dtd td,.dtd th{white-space:nowrap}.dtd td:first-child{white-space:normal}
+.paper .resp .pcard{border:1px solid #dfe5ef;border-radius:8px;padding:8px 10px;margin:0 0 8px;break-inside:avoid;box-shadow:none}.paper .resp h2{font-size:12px;margin:0 0 6px;color:#1F3864}.paper .resp .dk b{font-size:15px}.paper .resp .dk{padding:6px 8px}.paper .resp .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.paper .resp .att{font-size:10px}.paper .resp table{font-size:9px}.paper .resp .meta{font-size:8.5px}
+.ncav{margin:8px 0 2px}.ncav .btn{min-height:34px;padding:5px 12px;font-size:13px}
 .ncloc{font-size:13px;color:var(--ink)}.ncloc .btn{min-height:34px;padding:5px 10px;font-size:13px}
 .pickbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;display:flex;gap:10px;align-items:center;background:#c62828;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #0003;font-weight:600;font-size:14px;max-width:calc(100% - 24px)}.pickbar[hidden]{display:none}
 .pickbar .btn{background:#fff;color:#c62828;border:0;min-height:34px}
@@ -726,7 +733,7 @@ canvas.sig{background:#fafbfc url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 <button class="btn" id="lbprev" aria-label="Foto anterior">‹</button><button class="btn" id="lbnext" aria-label="Próxima foto">›</button><a class="btn" id="lbopen" target="_blank" rel="noopener">Abrir original</a><button class="btn del" id="lbdel" hidden>Excluir foto</button><button class="btn pri" id="lbclose">Fechar</button></div></div></div>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="dbox" id="dbox"></div></div>
 <div class="ed" id="ed" hidden role="dialog" aria-label="Marcar foto">
-  <div class="edtop"><span class="t" id="edt"></span><button class="tool" data-tool="circ" aria-pressed="true">◯ Círculo</button><button class="tool" data-tool="seta" aria-pressed="false">↗ Seta</button><button class="tool" data-tool="livre" aria-pressed="false">✎ Livre</button><button class="tool" id="edundo">Desfazer</button></div>
+  <div class="edtop"><span class="t" id="edt"></span><button class="tool" data-tool="circ" aria-pressed="true">◯ Círculo</button><button class="tool" data-tool="seta" aria-pressed="false">↗ Seta</button><button class="tool" data-tool="livre" aria-pressed="false">✎ Livre</button><button class="tool" data-tool="txt" aria-pressed="false">T Texto</button><span class="edcor" role="group" aria-label="Cor"><button class="cor" data-cor="#ff1744" aria-pressed="true" style="background:#ff1744" aria-label="Vermelho"></button><button class="cor" data-cor="#ffd600" aria-pressed="false" style="background:#ffd600" aria-label="Amarelo"></button><button class="cor" data-cor="#ffffff" aria-pressed="false" style="background:#fff" aria-label="Branco"></button></span><button class="tool" id="edundo">Desfazer</button><input type="text" id="edtxt" maxlength="40" placeholder="Digite o texto e toque na foto" aria-label="Texto para colocar na foto" hidden></div>
   <div class="edc" id="edc"><canvas id="edcv"></canvas></div>
   <div class="edbot"><span class="dw edw"><input type="text" id="ednote" placeholder="Descrição curta (opcional) — vai gravada na foto" maxlength="120" aria-label="Descrição"><button type="button" class="mic" data-mic aria-label="Ditar por voz" title="Ditar por voz"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></button></span><button class="btn" id="edcancel">Cancelar</button><button class="btn" id="edall" hidden>Enviar todas sem marcar</button><button class="btn pri" id="edok">Enviar foto</button></div>
 </div>
@@ -735,11 +742,11 @@ canvas.sig{background:#fafbfc url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612220902"></script>
+<script src="config.js?v=202612220939"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612220902"></script>
-<script src="didatica.js?v=202612220902"></script>
-<script src="app.js?v=202612220902"></script>
+<script src="obras.js?v=202612220939"></script>
+<script src="didatica.js?v=202612220939"></script>
+<script src="app.js?v=202612220939"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </body>
 </html>

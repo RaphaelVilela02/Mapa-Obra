@@ -173,6 +173,29 @@ function ncFixHtml(nc,v,it){
   if(isEmp()){const ok=ncHasFix(nc);return `<div class="ncfix emp"><b>Para a empreiteira</b>${rec}<ol><li>Corrija o problema e tire a <b>foto da correção</b>. <button class="btn" data-cam="${v.id}|${it.id}|depois">📷 Foto da correção</button>${ok?' <span class="okk">✓ foto enviada</span>':''}</li>
     <li>Avise o fiscal: <button class="btn pri" data-ncfix="${nc.id}" ${ok?'':'disabled'}>Marcar como corrigida</button>${ok?'':'<div class="meta">Liberado depois da foto da correção.</div>'}</li></ol></div>`}
   return rec}
+// ---------- aviso de NC para a empreiteira (WhatsApp / e-mail / compartilhar) ----------
+const lsG=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function ncLink(n){return location.origin+location.pathname+'?obra='+encodeURIComponent(OID)+'#'+encodeURIComponent(n.setor)}
+function ncFoto(n){const c=CMS.filter(c=>c.s===n.setor&&c.v===n.servico&&c.i===n.item&&c.f&&c.fase==='antes').sort((a,b)=>b.at-a.at)[0]||CMS.filter(c=>c.s===n.setor&&c.v===n.servico&&c.i===n.item&&c.f).sort((a,b)=>b.at-a.at)[0];return c?photoUrl(c.f):''}
+function ncAvisoTxt(n){const s=byId[n.setor],f=ncFoto(n);
+  return [`*${O.tituloCurto||O.titulo} — ${ncNum(n)}*`,'',`*Local:* ${s?s.n:n.setor}`,`*Serviço/item:* ${label(n.servico,n.item)}`,`*Problema:* ${n.descricao||'—'}`,
+    n.acao?`*Ação exigida:* ${n.acao}`:'',n.responsavel?`*Responsável:* ${n.responsavel}`:'',`*Prazo:* ${n.prazo?fmtD(n.prazo):'a combinar'}`,f&&!/^blob:/.test(f)?`*Foto:* ${f}`:'','',
+    `Após corrigir, envie a foto da correção pelo Mapa da Obra: ${ncLink(n)}`,'',`Fiscal: ${ME||''}`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
+function ncAvisoDlg(id){const n=NCS[id];if(!n)return;const fk='empfone_'+OID,mk='empmail_'+OID;
+  const falta=[!n.acao&&'ação exigida',!n.prazo&&'prazo',!ncHasPhoto(n)&&'foto'].filter(Boolean);
+  openDlg(ncNum(n)+' — avisar a empreiteira',`${falta.length?`<div class="warn" style="margin:0">Antes de avisar, vale preencher: <b>${falta.join(', ')}</b>.</div>`:''}
+   <label>Mensagem (pode editar)<textarea id="avT" rows="11">${esc(ncAvisoTxt(n))}</textarea></label>
+   <div class="ad" style="margin:0"><label>WhatsApp da empreiteira<input type="tel" id="avF" inputmode="tel" placeholder="(81) 9 9999-9999" value="${esc(lsG(fk))}"></label><label>E-mail da empreiteira<input type="email" id="avM" placeholder="contato@empreiteira.com.br" value="${esc(lsG(mk))}"></label></div>
+   <p class="meta" style="margin:0">O telefone e o e-mail ficam lembrados neste aparelho. Sem telefone, o WhatsApp abre para você escolher o contato.</p>`,
+   `<span class="meta" id="avS" style="flex:1"></span><button class="btn" id="avC">Fechar</button>${navigator.share?'<button class="btn" id="avSh">Compartilhar com foto</button>':''}<button class="btn" id="avE">✉️ E-mail</button><button class="btn pri" id="avW">📲 WhatsApp</button>`);
+  const save=()=>{lsS(fk,$('avF').value.trim());lsS(mk,$('avM').value.trim())},txt=()=>$('avT').value.trim(),ok=m=>{$('avS').textContent=m};
+  const log=via=>{if(TREINO)return;const cm={id:uuid(),setor:n.setor,servico:n.servico,item:n.item,tipo:'nota',texto:`${ncNum(n)}: empreiteira avisada por ${via}.`,por:ME,em:Date.now()};CMS.push(cRow(cm));send({t:'upsert',tb:'comentarios',rows:[cm],ign:true})};
+  $('avC').onclick=closeDlg;
+  $('avW').onclick=()=>{save();let f=$('avF').value.replace(/\D/g,'');if(f&&f.length<=11)f='55'+f;window.open('https://wa.me/'+(f||'')+'?text='+encodeURIComponent(txt()),'_blank');log('WhatsApp');ok('WhatsApp aberto. É só enviar.')};
+  $('avE').onclick=()=>{save();const t=txt().replace(/\*/g,'');location.href='mailto:'+encodeURIComponent($('avM').value.trim())+'?subject='+encodeURIComponent(`${O.tituloCurto||O.titulo} — ${ncNum(n)} — ${byId[n.setor]?.n||''}`)+'&body='+encodeURIComponent(t);log('e-mail');ok('E-mail aberto. É só enviar.')};
+  if($('avSh'))$('avSh').onclick=async()=>{save();const t=txt().replace(/\*/g,'');let files=[];
+    try{const u=ncFoto(n);if(u){const b=await (await fetch(u)).blob();const fl=new File([b],ncNum(n)+'.jpg',{type:b.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[fl]}))files=[fl]}}catch(e){}
+    try{await navigator.share(files.length?{files,text:t}:{text:t,title:ncNum(n)});log('compartilhamento');ok('Enviado.')}catch(e){if(e&&e.name!=='AbortError')ok('Não foi possível compartilhar neste aparelho.')}}}
 function ncFixDlg(id){const n=NCS[id];if(!n)return;
   openDlg(ncNum(n)+' — informar correção',`<p style="margin:0"><b>${esc(byId[n.setor].n)}</b> · ${esc(label(n.servico,n.item))}</p><p class="meta" style="margin:0">Problema: ${esc(n.descricao||'—')}${n.acao?`<br>Ação exigida: ${esc(n.acao)}`:''}</p>
    <label>O que foi feito<span class="dw"><textarea id="nfT" rows="3" placeholder="Ex.: peças trocadas e rejuntadas"></textarea>${mic()}</span></label>
@@ -237,6 +260,7 @@ function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabl
      <label>Ação exigida<span class="dw"><input type="text" data-nc="acao" data-id="${nc.id}" value="${esc(nc.acao)}" placeholder="O que a empreiteira deve fazer" ${dis}>${canWrite?mic():''}</span></label>
      <div class="two"><label>Responsável<input type="text" data-nc="responsavel" data-id="${nc.id}" value="${esc(nc.responsavel)}" ${dis}></label><label>Prazo<input type="date" data-nc="prazo" data-id="${nc.id}" value="${esc(nc.prazo||'')}" ${dis}></label></div>
      ${ncFixHtml(nc,v,it)}
+     ${canWrite&&!TREINO?`<div class="ncav"><button class="btn" data-ncav="${nc.id}">📲 Avisar a empreiteira</button></div>`:''}
      <div class="ncloc">${nc.px!=null?`📍 Local marcado na planta · <button class="lnk" data-ncsee="${nc.id}">ver</button>${canWrite?` · <button class="lnk" data-ncpick="${nc.id}">remarcar</button>`:''}`:canWrite?`<button class="btn" data-ncpick="${nc.id}">📍 Marcar o local na planta</button>`:''}</div></div>
      ${!ncHasPhoto(nc)&&canWrite?`<div class="warn">Falta a foto da NC. <button class="btn" data-cam="${v.id}|${it.id}|antes">Tirar foto</button></div>`:''}`:''}
    ${ant||dep?`<div class="ad"><figure><figcaption>Antes (NC)</figcaption>${ant?thumb(ant):'<div class="none">sem foto</div>'}</figure><figure><figcaption>Depois (correção)</figcaption>${dep?thumb(dep):`<div class="none">${(canWrite&&!nc)||(isEmp()&&nc)?`<button class="lnk" data-cam="${v.id}|${it.id}|depois">tirar foto</button>`:'aguardando'}</div>`}</figure></div>`:''}
@@ -450,7 +474,8 @@ async function shotTime(f){try{const b=new DataView(await f.slice(0,262144).arra
       let str='';const p=t+u32(d+8);for(let k=0;k<19;k++)str+=String.fromCharCode(b.getUint8(p+k));
       const m2=str.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);if(m2)return new Date(+m2[1],m2[2]-1,+m2[3],+m2[4],+m2[5],+m2[6]).getTime();break}
     if((m&0xFF00)!==0xFF00)break;o+=2+len}}catch(e){}return f.lastModified||Date.now()}
-async function openEditor(files,ctx){ED={files,k:0,ctx,shapes:[],tool:'circ',img:null};geoStart();$('ed').hidden=false;$('edall').hidden=files.length<2;await edLoad()}
+const ED0={};
+async function openEditor(files,ctx){ED={files,k:0,ctx,shapes:[],tool:ED0.tool||'circ',cor:ED0.cor||'#ff1744',img:null};geoStart();$('ed').hidden=false;$('edall').hidden=files.length<2;await edLoad()}
 async function edLoad(){const f=ED.files[ED.k];ED.shapes=[];ED.img=null;$('edok').disabled=true;$('ednote').value='';
   const s=byId[ED.ctx.s];$('edt').textContent=`${ED.files.length>1?`Foto ${ED.k+1} de ${ED.files.length} · `:''}${s?s.n:''} · ${label(ED.ctx.v,ED.ctx.i)}${ED.ctx.fase?(ED.ctx.fase==='antes'?' · foto da NC':' · foto da correção'):''}`;
   try{ED.img=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){const u=URL.createObjectURL(f);ED.img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u})}
@@ -458,18 +483,21 @@ async function edLoad(){const f=ED.files[ED.k];ED.shapes=[];ED.img=null;$('edok'
 function edFit(){if(!ED||!ED.img)return;const c=$('edc').getBoundingClientRect(),cv=$('edcv');const k=Math.min(c.width/cv.width,c.height/cv.height);cv.style.width=Math.floor(cv.width*k)+'px';cv.style.height=Math.floor(cv.height*k)+'px'}
 addEventListener('resize',edFit);
 function drawShapes(g,shapes,W){g.lineCap='round';g.lineJoin='round';
-  for(const sh of shapes){g.strokeStyle='#ff1744';g.lineWidth=Math.max(4,W*.006);g.beginPath();
+  for(const sh of shapes){g.strokeStyle=sh.c||'#ff1744';g.lineWidth=Math.max(4,W*.006);g.beginPath();
+    if(sh.t==='txt'){const fs=Math.max(22,W*.035);g.font=`bold ${fs}px Arial,sans-serif`;g.textBaseline='middle';g.lineWidth=Math.max(3,fs*.16);g.strokeStyle=sh.c==='#ffffff'||sh.c==='#ffd600'?'rgba(0,0,0,.85)':'#fff';g.strokeText(sh.s,sh.a[0],sh.a[1]);g.fillStyle=sh.c||'#ff1744';g.fillText(sh.s,sh.a[0],sh.a[1]);continue}
     if(sh.t==='circ'){const cx=(sh.a[0]+sh.b[0])/2,cy=(sh.a[1]+sh.b[1])/2,rx=Math.abs(sh.b[0]-sh.a[0])/2,ry=Math.abs(sh.b[1]-sh.a[1])/2;g.ellipse(cx,cy,Math.max(rx,2),Math.max(ry,2),0,0,Math.PI*2);g.stroke()}
     else if(sh.t==='seta'){const[x1,y1]=sh.a,[x2,y2]=sh.b,an=Math.atan2(y2-y1,x2-x1),h=Math.max(18,W*.025);g.moveTo(x1,y1);g.lineTo(x2,y2);g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(an-.45),y2-h*Math.sin(an-.45));g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(an+.45),y2-h*Math.sin(an+.45));g.stroke()}
     else{sh.p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}}}
 function edDraw(){if(!ED||!ED.img)return;const cv=$('edcv'),g=cv.getContext('2d');g.drawImage(ED.img,0,0,cv.width,cv.height);drawShapes(g,ED.shapes,cv.width)}
 function edPt(e){const cv=$('edcv'),r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
 {const cv=$('edcv');let cur=null;
- cv.addEventListener('pointerdown',e=>{if(!ED||!ED.img)return;cv.setPointerCapture(e.pointerId);const p=edPt(e);cur=ED.tool==='livre'?{t:'livre',p:[p]}:{t:ED.tool,a:p,b:p};ED.shapes.push(cur);edDraw()});
+ cv.addEventListener('pointerdown',e=>{if(!ED||!ED.img)return;cv.setPointerCapture(e.pointerId);const p=edPt(e);if(ED.tool==='txt'){const t=$('edtxt').value.trim();if(!t){$('edtxt').focus();$('edtxt').placeholder='Primeiro digite o texto aqui';return}ED.shapes.push({t:'txt',a:p,s:t,c:ED.cor});edDraw();return}
+   cur=ED.tool==='livre'?{t:'livre',p:[p],c:ED.cor}:{t:ED.tool,a:p,b:p,c:ED.cor};ED.shapes.push(cur);edDraw()});
  cv.addEventListener('pointermove',e=>{if(!cur)return;const p=edPt(e);if(cur.t==='livre')cur.p.push(p);else cur.b=p;edDraw()});
  const end=()=>{if(cur&&cur.t!=='livre'&&Math.hypot(cur.b[0]-cur.a[0],cur.b[1]-cur.a[1])<8)ED.shapes.pop();cur=null;ED&&edDraw()};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
-document.querySelectorAll('#ed [data-tool]').forEach(b=>b.onclick=()=>{ED.tool=b.dataset.tool;document.querySelectorAll('#ed [data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.querySelectorAll('#ed [data-tool]').forEach(b=>b.onclick=()=>{ED.tool=ED0.tool=b.dataset.tool;document.querySelectorAll('#ed [data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('edtxt').hidden=ED.tool!=='txt';if(ED.tool==='txt')$('edtxt').focus()});
+document.querySelectorAll('#ed [data-cor]').forEach(b=>b.onclick=()=>{ED.cor=ED0.cor=b.dataset.cor;document.querySelectorAll('#ed [data-cor]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('edundo').onclick=()=>{ED.shapes.pop();edDraw()};
 $('edcancel').onclick=()=>{$('ed').hidden=true;ED=null};
 const gpsTxt=c=>c.lat!=null?`<div class="rw">GPS ${String(c.lat).replace('.',',')}; ${String(c.lng).replace('.',',')} (±${c.acc} m)${c.fem&&Math.abs(c.fem-c.at)>9e5?' · tirada em '+fmt(c.fem):''}</div>`:'';
@@ -686,16 +714,17 @@ async function openPkg(){if(!ROLE){banner('Entre com sua conta para montar o pac
     st.textContent+=`@page pkl{size:A4 landscape;margin:9mm 9mm 13mm;${ft}}@page pkp{size:A4 portrait;margin:9mm 9mm 13mm;${ft}}`}}
 function openRelDlg(pre){
   const sc=[...(sel?[['amb','Ambiente selecionado: '+byId[sel].n]]:[]),['planta','Planta: '+viewName(view)],['obra','Obra toda']];
-  openDlg('Relatórios',`<label>Tipo<select id="xT"><option value="fvs" ${pre==='fvs1'?'selected':''}>FVS — ficha de verificação por ambiente</option><option value="fotos">Relatório fotográfico</option><option value="nc">Relatório de não conformidades</option><option value="xls">Planilha FVS (Excel, modelo GBMAR)</option></select></label>
+  openDlg('Relatórios',`<label>Tipo<select id="xT"><option value="fvs" ${pre==='fvs1'?'selected':''}>FVS — ficha de verificação por ambiente</option><option value="fvsb">FVS em branco — para imprimir e levar a campo</option><option value="fotos">Relatório fotográfico</option><option value="nc">Relatório de não conformidades</option><option value="xls">Planilha FVS (Excel, modelo GBMAR)</option></select></label>
    <label>Abrangência<select id="xA">${sc.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
    <div id="xOpt"></div>`,`<button class="btn" id="xc">Cancelar</button><button class="btn pri" id="xok">Gerar</button>`);
   const opt=()=>{const t=$('xT').value;$('xA').disabled=t==='xls';$('xOpt').innerHTML=t==='xls'?'<p class="meta" style="margin:0">Gera o arquivo .xlsx com uma aba FVS por casa, Não Conformidades, Lista de NC e Painel, já com os resultados do mapa.</p>':t==='fvs'?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="xF" checked> Incluir anexo de fotos</label>`
+    :t==='fvsb'?'<p class="meta" style="margin:0">Gera a ficha sem resultados, com quadros C / NC / NA e espaço para observação, para preencher à caneta. Depois, lance no mapa.</p>'
     :t==='fotos'?`<label>Fotos<select id="xQ"><option value="">Todas</option><option value="nc">Só NC (antes e depois)</option><option value="it">Só fotos de itens (sem gerais)</option></select></label><div class="ad" style="margin:0"><label>De<input type="date" id="xDe"></label><label>Até<input type="date" id="xAte"></label></div>`
     :`<label>Situação<select id="xS"><option value="">Todas</option><option value="Aberta">Só abertas</option><option value="late">Só vencidas</option><option value="Resolvida">Só resolvidas</option></select></label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="xF" checked> Incluir fotos antes/depois</label>`};
   $('xT').onchange=opt;opt();$('xc').onclick=closeDlg;
   $('xok').onclick=()=>{const t=$('xT').value,a=$('xA').value;const secs=a==='amb'?[byId[sel]]:a==='planta'?SECTORS.filter(s=>s.v===view):SECTORS;
     const o={fotos:$('xF')?.checked,q:$('xQ')?.value,de:$('xDe')?.value,ate:$('xAte')?.value,st:$('xS')?.value};closeDlg();
-    if(t==='xls'){exportFVS();return}if(t==='fvs')repFVS(secs,o);else if(t==='fotos')repFotos(secs,o);else repNC(secs,o)}}
+    if(t==='xls'){exportFVS();return}if(t==='fvs')repFVS(secs,o);else if(t==='fvsb')repFVS(secs,{branco:true});else if(t==='fotos')repFotos(secs,o);else repNC(secs,o)}}
 let REPCAP=null;
 function showRep(title,html,orient){if(REPCAP){REPCAP.push({title,html,orient:orient||'portrait'});return}$('rept').textContent=title;$('repbody').innerHTML=html;$('rep').hidden=false;
   let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}
@@ -721,9 +750,16 @@ const sigBox=(img,role,name,date)=>`<div class="rsig"><div class="im">${img?`<im
 const fvsNo=s=>'FVS-'+String(SECTORS.indexOf(s)+1).padStart(2,'0');
 const lastAt=s=>Math.max(0,...Object.values(LIB).filter(r=>r.s===s.id&&r.st).map(r=>r.at));
 
-function repFVS(secs,o){
-  const html=secs.map((s,si)=>{const I=info(s),R=REC[s.id],ph=photosOf(s.id).slice().sort((a,b)=>a.at-b.at),no=fvsNo(s);
-    const opn=ncList().filter(n=>n.setor===s.id&&ncIsOpen(n));
+function repFVS(secs,o){const B=!!o.branco;
+  const html=secs.map((s,si)=>{const I=info(s),R=B?null:REC[s.id],ph=photosOf(s.id).slice().sort((a,b)=>a.at-b.at),no=fvsNo(s);
+    const opn=B?[]:ncList().filter(n=>n.setor===s.id&&ncIsOpen(n));
+    if(B){const rowsB=svcsOf(s).map(v=>`<tr class="sv"><td colspan="6"><span>${ixOf(v)}. ${esc(v.n.toUpperCase())}</span></td></tr>`+v.itens.map((it,k)=>`<tr><td class="cd">${ixOf(v)}.${k+1}</td><td class="et">${esc(it.et)}</td><td><b>${esc(it.n)}</b><div class="cr">${esc(it.c)}</div></td><td class="cv">${esc(it.m)}</td><td class="ce"><span class="bx">C</span><span class="bx">NC</span><span class="bx">NA</span></td><td class="bl"></td></tr>`).join('')).join('');
+      return `${si?'<div class="pg"></div>':''}${repHead('Recebimento do acabamento final',`Ficha de verificação de serviço · <b>${esc(s.n)}</b> · <b>EM BRANCO</b>`,no,
+       [['Local',esc(s.n)],['Planta',esc(viewName(s.v))],[s.m?'Extensão':'Área',s.m?nf(s.m)+' m':s.a?nf(s.a)+' m²':'—'],['Data da vistoria','____/____/________'],['Fiscal',''],['Empreiteira','']])}
+     <div class="rnote" style="margin-top:0">Marque com X: <b>C</b> conforme · <b>NC</b> não conforme (descreva na observação e fotografe) · <b>NA</b> não se aplica. Depois, lance os resultados e as fotos no Mapa da Obra.</div>
+     <table class="rt fvs fvsb"><thead><tr><th style="width:4.5%">Item</th><th style="width:8%">Etapa</th><th style="width:31%">O que verificar · critério de aceitação</th><th style="width:19%">Como verificar</th><th style="width:12%">Resultado</th><th>Observação / nº da foto</th></tr></thead><tbody>${rowsB}</tbody></table>
+     <div class="rnote">Só receber o serviço quando todos os itens estiverem C ou NA e não houver NC aberta. Critérios a validar com projetos, caderno de encargos e normas (NBR 9050, 13753/13755, 15575, Corpo de Bombeiros).</div>
+     <div class="rsigs">${sigBox(null,'Fiscal','','')}${sigBox(null,'Responsável da empreiteira','','')}</div>`}
     const status=I.p?['EM AVALIAÇÃO','stE']:opn.length||I.nc?['BLOQUEADO','stB']:['LIBERADO','stL'];
     const rows=svcsOf(s).map(v=>{const x=svcStat(s,v);
       return `<tr class="sv"><td colspan="6"><span>${ixOf(v)}. ${esc(v.n.toUpperCase())}</span><em>${x.c} C · ${x.nc} NC · ${x.na} NA · ${x.p} pendente${x.p===1?'':'s'}</em></td></tr>`+
@@ -743,7 +779,7 @@ function repFVS(secs,o){
      ${ncT}
      <div class="rnote">Só receber o serviço com STATUS = LIBERADO. Item marcado NC permanece registrado; a correção é registrada na NC correspondente. Critérios a validar com projetos, caderno de encargos e normas (NBR 9050, 13753/13755, 15575, Corpo de Bombeiros).</div>
      <div class="rsigs">${sigBox(R&&R.fiscal_assinatura,'Fiscal',R?R.fiscal_nome:'',R?fmtD(R.data):'')}${sigBox(R&&R.emp_assinatura,'Responsável da empreiteira',R?R.emp_nome:'',R?fmtD(R.data):'')}</div>${anexo}`}).join('');
-  showRep(secs.length>1?`FVS — ${secs.length} ambientes`:fvsNo(secs[0])+' — '+secs[0].n,`<div class="paper">${html}</div>`,'landscape')}
+  showRep((B?'FVS em branco':'FVS')+(secs.length>1?` — ${secs.length} ambientes`:' — '+fvsNo(secs[0])+' — '+secs[0].n),`<div class="paper">${html}</div>`,'landscape')}
 
 function repFotos(secs,o){const de=o.de?new Date(o.de+'T00:00').getTime():0,ate=o.ate?new Date(o.ate+'T23:59:59').getTime():Infinity;let n=0,tot=0;
   const fig=c=>{n++;return `<figure><div class="ri"><img src="${esc(photoUrl(c.f))}" alt=""></div><figcaption><b>Foto ${String(n).padStart(2,'0')}</b>${c.v?` · ${esc(code(c.v,c.i))}`:''}${c.fase?` <span class="rchip ${c.fase==='antes'?'rNC':'rC'}">${c.fase==='antes'?'NC · antes':'Correção · depois'}</span>`:''}
@@ -869,6 +905,7 @@ function itemClick(e){const root=e.currentTarget;
   if(e.target.id==='pall'){pAll=true;renderSide();return}
   const pk=e.target.closest('[data-ncpick]');if(pk){pickStart(pk.dataset.ncpick);return}
   const nfx=e.target.closest('[data-ncfix]');if(nfx){ncFixDlg(nfx.dataset.ncfix);return}
+  const nav=e.target.closest('[data-ncav]');if(nav){ncAvisoDlg(nav.dataset.ncav);return}
   const nno=e.target.closest('[data-ncno]');if(nno){ncRefuseDlg(nno.dataset.ncno);return}
   const nok=e.target.closest('[data-ncok]');if(nok){const[v,i]=nok.dataset.ncok.split('|');setStatus(sel,v,i,'C');return}
   const tl=e.target.closest('[data-tl]');if(tl){openTimeline(sel);return}
@@ -945,7 +982,8 @@ async function setUser(session){
       if(error){({data}=await sb.from('membros').select('nome').eq('email',email.toLowerCase()).maybeSingle())}}
     if(data){ROLE=data.papel||'fiscal';EMPRESA=data.empresa||'';canWrite=ROLE==='fiscal'||ROLE==='admin';ME=data.nome||email;if(/não está cadastrado/.test($('banner').textContent))banner('')}else{ME=email;banner('Seu e-mail ('+email+') ainda não está cadastrado na equipe. Peça acesso ao responsável.')}}
   if(email&&O.fonte==='db'&&O.semAcesso&&!sessionStorage.getItem('rl_'+OID)){sessionStorage.setItem('rl_'+OID,'1');location.reload();return}
-  $('authtxt').textContent=email?ME+(isEmp()?' · empreiteira':''):'Somente leitura';document.body.classList.toggle('emp',isEmp());document.body.classList.toggle('memb',!!ROLE);
+  $('authtxt').textContent=email?ME+(isEmp()?' · empreiteira':ROLE==='chefia'?' · consulta':''):'Somente leitura';
+  if(ROLE==='chefia'){let sv='';try{sv=localStorage.getItem('sec_'+OID)||''}catch(e){}if(!sv||sv==='inicio'){if(APP){PSEC='resumo';if(typeof setAt==='function')setAt('painel')}else setTab('resumo')}}document.body.classList.toggle('emp',isEmp());document.body.classList.toggle('memb',!!ROLE);
   $('login').hidden=!!email;$('logout').hidden=!email;$('defsenha').hidden=!email;$('loginbox').hidden=true;
   if(loaded&&was!==canWrite)load();if(loaded)loadAdt();renderAll();if(ROLE)setTimeout(()=>tour(false),900)}
 (async()=>{
@@ -1619,12 +1657,13 @@ window.__exportFVS=exportFVS;
 //  Painel com menu lateral: Início, Mapa, Qualidade, Financeiro, Projetos,
 //  Diário, Prazos e alertas, Ensaios e laudos, Comunicações, Documentos, Equipe
 // =====================================================================
-const IC={cap:'M2 9l10-5 10 5-10 5-10-5Zm4 2v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
+const IC={chart:'M4 20V11m6 9V5m6 15v-7m5 7H3',cap:'M2 9l10-5 10 5-10 5-10-5Zm4 2v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
  doc:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8',book:'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z',
  flask:'M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3M7 15h10',mail:'M3 5h18v14H3zM3 6l9 7 9-7',folder:'M3 6h6l2 2h10v11H3z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',people:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 20a5 5 0 0 0-4-5'};
 const SECS=[
  {id:'inicio',n:'Início',ic:'home',g:'Visão geral'},
  {id:'mapa',n:'Mapa',ic:'map',g:'Visão geral'},
+ {id:'resumo',n:'Resumo para a chefia',ic:'chart',g:'Visão geral',m:1},
  {id:'qualidade',n:'Qualidade e NCs',ic:'check',g:'Acompanhamento'},
  {id:'diario',n:'Diário de obra',ic:'book',g:'Acompanhamento',m:1},
  {id:'financeiro',n:'Financeiro',ic:'money',g:'Contrato',m:1},
@@ -1678,7 +1717,7 @@ async function renderSection(){const box=$('pBody');if(!box)return;const t=APP?P
   const chips=APP?`<div class="secchips">${SECS.filter(x=>x.id!=='mapa'&&(x.id!=='cadastro'||isAdm())).map(x=>`<button data-sec="${x.id}" aria-pressed="${t===x.id}">${x.n}</button>`).join('')}</div>`:'';
   const S=SECS.find(x=>x.id===t)||SECS[0];
   if(S.m&&!ROLE){box.innerHTML=chips+needLogin();return}
-  const f={inicio:secInicio,qualidade:secQual,financeiro:secFin,projetos:secPrj,aditivos:secAdt,diario:secDiario,prazos:secPrazos,ensaios:secEns,comunic:secCom,docs:secDocs,equipe:secEquipe,historico:secHist,cadastro:secCad}[S.id]||secInicio;
+  const f={resumo:secResumo,inicio:secInicio,qualidade:secQual,financeiro:secFin,projetos:secPrj,aditivos:secAdt,diario:secDiario,prazos:secPrazos,ensaios:secEns,comunic:secCom,docs:secDocs,equipe:secEquipe,historico:secHist,cadastro:secCad}[S.id]||secInicio;
   const seq=(renderSection.n=(renderSection.n||0)+1);
   if(ROLE&&!['qualidade','inicio'].includes(S.id)&&!SECLOAD){box.innerHTML=chips+'<p class="meta">Carregando…</p>'}
   if(ROLE)await loadSec();if(seq!==renderSection.n)return;
@@ -1712,8 +1751,85 @@ $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-g
   ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(!r)return;if(rdoOk(r))repRdo(r);else{banner(`Este RDO ainda não pode ser gerado. Falta: ${rdoFalta(r).join(', ')}.`);openRdo(r.data)}},
     med:()=>openMed(),adt:()=>openAdt(),ter:()=>openTermo(),xls:()=>exportFVS(),prj:()=>editPrj(null),prjR:()=>editPrj((PRJ||[]).find(x=>x.id===id),true),prjE:()=>editPrj((PRJ||[]).find(x=>x.id===id)),
     ens:()=>editEns(null),ensE:()=>editEns((ENS||[]).find(x=>x.id===id)),com:()=>editCom(null),comE:()=>editCom((COM||[]).find(x=>x.id===id)),comR:()=>respCom((COM||[]).find(x=>x.id===id)),comP:()=>repCom((COM||[]).find(x=>x.id===id)),
-    prz:()=>editPrazo(null),obs:()=>{PRJOBS=!PRJOBS;renderSection()},lb:()=>{const L=galList();LB={list:L,i:Math.max(0,L.findIndex(c=>c.id===id))};showLB()},qv:()=>{QV=id;renderSection()},nct:()=>{QNC=id;renderSection()},prjd:()=>{PRJD=id;renderSection()}}[k]||(()=>{}))()});
+    prz:()=>editPrazo(null),obs:()=>{PRJOBS=!PRJOBS;renderSection()},lb:()=>{const L=galList();LB={list:L,i:Math.max(0,L.findIndex(c=>c.id===id))};showLB()},qv:()=>{QV=id;renderSection()},nct:()=>{QNC=id;renderSection()},desP:()=>repDesemp(),reaj:()=>editReaj(),reajP:()=>repReaj(),resP:()=>repResumo(),prjd:()=>{PRJD=id;renderSection()}}[k]||(()=>{}))()});
 $('painel').addEventListener('change',e=>{if(e.target.id==='qvSel'){QV=e.target.value;renderSection()}if(e.target.id==='prjQ'){PRJQ=e.target.value;renderSection()}});
+
+// ---------- desempenho da empreiteira ----------
+function desemp(){const all=ncList(),D=864e5,fixAt=n=>n.corrigida_em||n.resolvida_em||null;
+  const days=n=>{const f=fixAt(n);return f?(f-n.aberta_em)/D:null};
+  const inPrazo=n=>{if(!n.prazo)return null;const f=fixAt(n),lim=new Date(n.prazo+'T23:59:59').getTime();if(f)return f<=lim;return Date.now()<=lim?null:false};
+  const grp={};all.forEach(n=>{const k=n.setor+'|'+n.servico+'|'+n.item;(grp[k]=grp[k]||[]).push(n)});
+  const reinc=Object.values(grp).filter(g=>g.length>1);
+  const stat=L=>{const d=L.map(days).filter(x=>x!=null),p=L.map(inPrazo).filter(x=>x!=null);
+    return{n:L.length,ab:L.filter(ncIsOpen).length,late:L.filter(n=>ncIsOpen(n)&&ncLate(n)).length,med:d.length?d.reduce((a,b)=>a+b,0)/d.length:null,
+      prazo:p.length?p.filter(Boolean).length/p.length:null,rec:L.reduce((a,n)=>a+(n.recusas||0),0),nrec:L.filter(n=>n.recusas>0).length}};
+  const ncItems=new Set(Object.keys(grp));let ver=0,first=0;
+  SECTORS.forEach(s=>svcsOf(s).forEach(v=>v.itens.forEach(it=>{const r=rec(s.id,v.id,it.id);if(!r.st)return;ver++;if(r.st!=='NC'&&!ncItems.has(s.id+'|'+v.id+'|'+it.id))first++})));
+  const sv=SVC.map(v=>{const L=all.filter(n=>n.servico===v.id);let t=0,ok=0;SECTORS.forEach(s=>{if(!svcsOf(s).includes(v))return;v.itens.forEach(it=>{const r=rec(s.id,v.id,it.id);if(!r.st)return;t++;if(r.st!=='NC'&&!grp[s.id+'|'+v.id+'|'+it.id])ok++})});
+    return{v,...stat(L),t,first:t?ok/t:null,reinc:reinc.filter(g=>g[0].servico===v.id).length}}).filter(x=>x.n||x.t);
+  return{G:stat(all),ver,first:ver?first/ver:null,reinc,sv}}
+const pc=x=>x==null?'—':Math.round(x*100)+'%',dd=x=>x==null?'—':(x<1?'< 1':x.toFixed(1).replace('.',','))+' dia'+(x>=2?'s':'');
+function desempHtml(print){const d=desemp(),G=d.G;
+  const k=(v,l,cl,sub)=>`<div class="dk ${cl||''}"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  const tone=(x,a,b)=>x==null?'':x>=a?'zok':x>=b?'zwarn':'zbad';
+  const rows=d.sv.sort((a,b)=>b.n-a.n||ixOf(a.v)-ixOf(b.v)).map(x=>`<tr><td>${ixOf(x.v)}. ${esc(x.v.n)}</td><td class="num">${x.t}</td><td class="num"><b class="${tone(x.first,.9,.75)}">${pc(x.first)}</b></td><td class="num">${x.n||'—'}</td><td class="num">${x.ab?`<b class="zbad">${x.ab}</b>`:'—'}</td><td class="num">${dd(x.med)}</td><td class="num">${pc(x.prazo)}</td><td class="num">${x.rec||'—'}</td><td class="num">${x.reinc||'—'}</td></tr>`).join('');
+  return `<div class="dks">${k(pc(d.first),'aprovado na 1ª vistoria',tone(d.first,.9,.75),`${d.ver} itens verificados`)}${k(G.n,'NCs registradas','',`${G.ab} aberta${G.ab===1?'':'s'}${G.late?` · ${G.late} vencida${G.late>1?'s':''}`:''}`)}
+    ${k(dd(G.med),'tempo médio de correção','')}${k(pc(G.prazo),'corrigidas no prazo',tone(G.prazo,.9,.7))}${k(G.rec,'correções recusadas',G.rec?'zwarn':'',G.nrec?`em ${G.nrec} NC${G.nrec>1?'s':''}`:'')}${k(d.reinc.length,'itens reincidentes',d.reinc.length?'zwarn':'','2 ou mais NCs no mesmo item')}</div>
+   ${rows?`<div class="tw"><table class="dt dtd"><thead><tr><th>Serviço</th><th class="num">Itens verif.</th><th class="num">1ª vistoria</th><th class="num">NCs</th><th class="num">Abertas</th><th class="num">Tempo médio</th><th class="num">No prazo</th><th class="num">Recusas</th><th class="num">Reincid.</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="meta">Ainda não há itens verificados.</p>'}
+   <p class="meta">1ª vistoria = itens aceitos (C ou NA) sem nenhuma NC registrada. Tempo de correção = da abertura da NC até a empreiteira informar a correção (ou o fiscal resolver). No prazo = corrigidas até a data-limite da NC; NCs abertas com prazo vencido contam como fora do prazo.</p>`}
+function repDesemp(){showRep('Desempenho da empreiteira',`<div class="paper">${repHead('Desempenho da empreiteira','Qualidade na entrega e atendimento às não conformidades','DES-'+today().replace(/-/g,''),[['Data',fmtD(today())],['Ambientes',SECTORS.length],['Empreiteira',esc(EMPRESA&&isEmp()?EMPRESA:(CFG.empreiteira||'—'))]])}${desempHtml(true)}</div>`,'landscape')}
+
+// ---------- reajuste ----------
+const IDX=['INCC-DI (FGV)','INCC-M (FGV)','IPCA (IBGE)','SINAPI (índice da construção)','Outro'];
+const mAdd=(m,n)=>{const [y,mm]=m.split('-').map(Number),d=new Date(y,mm-1+n,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+const mFmt=m=>m?m.split('-').reverse().join('/'):'—';
+function reajCalc(R){R=R||CFG.reajuste||{};const i0=+R.i0,i1=+R.i1;if(!R.base||!(i0>0)||!(i1>0))return null;
+  const aniv=R.aniv||mAdd(R.base,12),f=i1/i0-1;
+  let contrato=null,medAntes=null;if(window.LICIT){contrato=adtResumo().TA;medAntes=(MEDS||[]).filter(m=>(m.fim||m.data||'')<aniv+'-01').reduce((a,m)=>a+(+m.valor||(m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0)),0)}
+  const saldo=R.valor!=null&&R.valor!==''?+R.valor:contrato!=null?contrato-medAntes:null;
+  return{...R,aniv,f,contrato,medAntes,saldo,val:saldo!=null?saldo*f:null}}
+function reajHtml(){const x=reajCalc(),R=CFG.reajuste||{};
+  if(!x)return `<p class="meta">Informe o índice da data-base e o do mês de aniversário para calcular o reajuste (R = V × (I₁ − I₀) / I₀).</p>${canWrite?'<button class="btn pri" data-act="reaj">Configurar reajuste</button>':''}`;
+  const hoje=today().slice(0,7),ok=hoje>=x.aniv;
+  return `<div class="dks">${`<div class="dk"><b>${(x.f*100).toFixed(2).replace('.',',')}%</b><span>variação do índice</span><small>${esc(x.indice||'')}</small></div>`}<div class="dk"><b>${mFmt(x.aniv)}</b><span>aniversário do contrato</span><small>${ok?'já pode ser pedido':'ainda não completou 12 meses'}</small></div><div class="dk"><b>${brl(x.saldo)}</b><span>valor a reajustar</span><small>${R.valor!=null&&R.valor!==''?'informado manualmente':'saldo após o aniversário'}</small></div><div class="dk zok"><b>${brl(x.val)}</b><span>reajuste estimado</span></div></div>
+   <table class="dt"><tbody><tr><td>Data-base do orçamento</td><td>${mFmt(x.base)}</td><td>Índice I₀</td><td class="num">${nf(x.i0)}</td></tr><tr><td>Mês do reajuste</td><td>${mFmt(x.aniv)}</td><td>Índice I₁</td><td class="num">${nf(x.i1)}</td></tr>
+   ${x.contrato!=null?`<tr><td>Contrato atualizado</td><td>${brl(x.contrato)}</td><td>Medido antes do aniversário</td><td class="num">${brl(x.medAntes)}</td></tr>`:''}</tbody></table>
+   <p class="meta">Cálculo: R = V × (I₁ − I₀) / I₀. Confira os números do índice na publicação oficial (FGV ou IBGE) e a cláusula de reajuste do contrato antes de usar no processo.</p>
+   <div class="sact" style="margin-top:8px">${canWrite?'<button class="btn" data-act="reaj">Alterar dados</button>':''}<button class="btn" data-act="reajP">Imprimir memória de cálculo</button></div>`}
+function editReaj(){const R=CFG.reajuste||{};const base=R.base||(CFG.data_base||'');
+  openDlg('Reajuste do contrato',`<label>Índice do contrato<select id="rjI">${IDX.map(i=>`<option ${i===(R.indice||IDX[0])?'selected':''}>${i}</option>`).join('')}</select></label>
+   <div class="ad" style="margin:0"><label>Data-base do orçamento<input type="month" id="rjB" value="${esc(base)}"></label><label>Índice I₀ (da data-base)<input type="number" step="any" id="rjI0" value="${esc(R.i0??'')}" inputmode="decimal"></label></div>
+   <div class="ad" style="margin:0"><label>Mês do reajuste (aniversário)<input type="month" id="rjA" value="${esc(R.aniv||'')}"></label><label>Índice I₁ (do aniversário)<input type="number" step="any" id="rjI1" value="${esc(R.i1??'')}" inputmode="decimal"></label></div>
+   <label>Valor a reajustar (R$) — deixe vazio para usar o saldo após o aniversário<input type="number" step="0.01" id="rjV" value="${esc(R.valor??'')}"></label>
+   <p class="meta" style="margin:0">Se o mês do reajuste ficar vazio, uso a data-base + 12 meses. Os índices são os números publicados (ex.: INCC-DI de março/2026 = 1.234,567 → digite 1234.567).</p>`,
+   `<span class="meta" id="rjM" style="flex:1"></span><button class="btn" id="rjC">Cancelar</button><button class="btn pri" id="rjS">Salvar</button>`);
+  $('rjC').onclick=closeDlg;
+  $('rjS').onclick=()=>{const v={indice:$('rjI').value,base:$('rjB').value,i0:$('rjI0').value===''?null:+$('rjI0').value,aniv:$('rjA').value||null,i1:$('rjI1').value===''?null:+$('rjI1').value,valor:$('rjV').value===''?null:+$('rjV').value};
+    if(!v.base){$('rjM').textContent='Informe a data-base.';return}CFG.reajuste=v;send({t:'upsert',tb:'config',rows:[{k:'reajuste',v,por:ME,em:Date.now()}]});closeDlg();renderSection()}}
+function repReaj(){const x=reajCalc();if(!x)return;
+  showRep('Memória de cálculo do reajuste',`<div class="paper p">${repHead('Memória de cálculo do reajuste',esc(x.indice||''),'RJ-'+String(x.aniv).replace('-',''),[['Data-base',mFmt(x.base)],['Aniversário',mFmt(x.aniv)],['Índice',esc(x.indice||'')]])}
+   <table class="rt"><tbody><tr><td>Índice da data-base (I₀)</td><td class="n">${nf(x.i0)}</td></tr><tr><td>Índice do aniversário (I₁)</td><td class="n">${nf(x.i1)}</td></tr><tr><td>Variação (I₁ − I₀) / I₀</td><td class="n"><b>${(x.f*100).toFixed(4).replace('.',',')}%</b></td></tr>
+   ${x.contrato!=null?`<tr><td>Contrato atualizado (com aditivos)</td><td class="n">${brl(x.contrato)}</td></tr><tr><td>Medido antes do aniversário</td><td class="n">${brl(x.medAntes)}</td></tr>`:''}<tr><td>Valor a reajustar (V)</td><td class="n">${brl(x.saldo)}</td></tr><tr><td><b>Reajuste R = V × (I₁ − I₀) / I₀</b></td><td class="n"><b>${brl(x.val)}</b></td></tr></tbody></table>
+   <div class="rnote">Valores estimados a partir dos índices informados e das medições registradas. Conferir com a publicação oficial do índice e a cláusula de reajuste do contrato.</div>
+   <div class="rsigs">${sigBox(null,'Fiscal','')}${sigBox(null,'Gestor do contrato','')}</div></div>`,'portrait')}
+
+// ---------- resumo para a chefia ----------
+function secResumo(){const ab=ncList().filter(ncIsOpen),late=ab.filter(ncLate);let t=0,ok=0,lib=0;SECTORS.forEach(s=>{const I=info(s);t+=I.t;ok+=I.c+I.na;if(I.sit==='lib'||I.sit==='rec')lib++});
+  const pct=t?Math.round(ok/t*100):0,fim=contractEnd(),dF=fim?dDays(fim):null,R=window.LICIT?adtResumo():null;
+  const med=(MEDS||[]).reduce((a,m)=>a+(+m.valor||(m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0)),0);
+  const rj=reajCalc(),adc=(ADC||[]).filter(adcAberto),d=desemp(),rdo=(RDOS||[]).slice().sort((a,b)=>b.data.localeCompare(a.data))[0];
+  const ag=agenda().filter(a=>{const x=dDays(a.d);return x<=15}).slice(0,8);
+  const k=(v,l,cl,sub)=>`<div class="dk ${cl||''}"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  const att=[...late.map(n=>`${ncNum(n)} vencida — ${esc(byId[n.setor].n)} · ${esc(label(n.servico,n.item))}`),...adc.map(x=>`${esc(adcNome(x))} em andamento${x.prazo_envio?' · enviar até '+fmtD(x.prazo_envio):''}`),...(dF!=null&&dF<0?[`Prazo contratual vencido há ${-dF} dias`]:dF!=null&&dF<=30?[`Prazo contratual termina em ${dF} dias`]:[])];
+  const body=`<div class="pcard"><h2>Andamento</h2><div class="dks">${k(pct+'%','itens liberados','',`${ok} de ${t}`)}${k(`${lib}/${SECTORS.length}`,SECTORS.some(x=>x.m)?'frentes liberadas':'ambientes liberados')}${k(ab.length,'NCs abertas',ab.length?(late.length?'zbad':'zwarn'):'zok',late.length?`${late.length} vencida${late.length>1?'s':''}`:'')}${k(pc(d.first),'aprovado na 1ª vistoria',d.first==null?'':d.first>=.9?'zok':d.first>=.75?'zwarn':'zbad')}</div></div>
+   ${R?`<div class="pcard"><h2>Contrato</h2><div class="dks">${k(brl(R.TA),'valor atualizado','',R.acr||R.sup?`original ${brl(R.T0)}`:'')}${k(brl(med),'medido',``,R.TA?Math.round(med/R.TA*100)+'% do contrato':'')}${k(brl(R.TA-med),'saldo')}${k((R.pa*100).toFixed(1).replace('.',',')+'%','acréscimos (limite '+R.lim+'%)',R.pa*100>R.lim*.8?'zwarn':'')}${rj?k(brl(rj.val),'reajuste estimado','',`aniversário ${mFmt(rj.aniv)}`):''}</div></div>`:''}
+   <div class="pcard"><h2>Prazo</h2><div class="dks">${k(CFG.inicio?fmtD(CFG.inicio):'—','início')}${k(fim?fmtD(fim):'—','término previsto','',R&&R.dias?`inclui ${R.dias} dias de aditivo`:'')}${k(dF==null?'—':dF<0?`${-dF} dias`:`${dF} dias`,dF!=null&&dF<0?'de atraso':'restantes',dF==null?'':dF<0?'zbad':dF<=30?'zwarn':'zok')}${k(rdo?fmtD(rdo.data):'—','último RDO','',rdo?`efetivo ${(rdo.efetivo||[]).reduce((a,e)=>a+e.n,0)} pessoas`:'')}</div></div>
+   <div class="pgrid"><div class="pcard"><h2>Pontos de atenção</h2>${att.length?`<ul class="att">${att.slice(0,10).map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="meta">Nada pendente que mereça atenção agora.</p>'}</div>
+    <div class="pcard"><h2>Próximos 15 dias</h2>${ag.length?`<ul class="att">${ag.map(a=>{const x=dDays(a.d);return `<li><b>${fmtD(a.d)}</b> ${esc(a.t)} <span class="meta">${x<0?`(vencido há ${-x} d)`:x===0?'(hoje)':`(em ${x} d)`}</span></li>`}).join('')}</ul>`:'<p class="meta">Nenhum prazo nos próximos 15 dias.</p>'}</div></div>
+   <div class="pcard"><h2>Desempenho da empreiteira</h2>${desempHtml()}</div>`;
+  secResumo.last=body;
+  return shead('Resumo para a chefia','Visão geral da obra em uma página: andamento, contrato, prazo, pontos de atenção e desempenho da empreiteira.',`<button class="btn pri" data-act="resP">Imprimir resumo</button>`)+(ROLE==='chefia'?'<div class="pcard chefnote"><b>Acesso de consulta.</b> Você vê tudo da obra, mas não altera nada.</div>':'')+body}
+function repResumo(){secResumo();showRep('Resumo da obra',`<div class="paper">${repHead('Resumo da obra',fmtD(today()),'RES-'+today().replace(/-/g,''),[['Data',fmtD(today())],['Ambientes',SECTORS.length],['NCs abertas',ncList().filter(ncIsOpen).length]])}<div class="resp">${secResumo.last}</div></div>`,'landscape')}
 
 // ---------- Início ----------
 const obRes=id=>{try{return JSON.parse(localStorage.getItem('res_'+id)||'null')}catch(e){return null}};
@@ -1838,6 +1954,7 @@ function secQual(){QV=QV||view;const all=ncList(),L={ab:all.filter(ncIsOpen),cor
   const act=(canWrite?`<button class="btn" data-act="vis">Modo vistoria</button><button class="btn" data-act="lote">Liberar em lote</button>`:'')+(ROLE?`<button class="btn" data-act="ter">Termo de recebimento</button><button class="btn" data-act="xls">Planilha FVS (Excel)</button><button class="btn" data-act="pkg">Pacote para o processo</button>`:'')+`<button class="btn pri" data-act="rel">Relatórios</button>`;
   return shead('Qualidade e NCs','Liberação por serviço, não conformidades e recebimentos.',act)+
    `<div class="pcard"><h2>Liberação por serviço (obra toda)</h2><table class="svt"><tbody>${sv.map(x=>{const p=Math.round((x.c+x.na)/x.t*100),w=n=>(n/x.t*100).toFixed(1)+'%';return `<tr><td>${ixOf(x.v)}. ${esc(x.v.n)}</td><td class="svb"><div class="mini"><span style="width:${w(x.c)};background:var(--c)"></span><span style="width:${w(x.na)};background:var(--na)"></span><span style="width:${w(x.nc)};background:var(--nc)"></span></div></td><td class="num">${p}%</td><td class="num">${x.nc?`<b style="color:var(--nc)">${x.nc} NC</b>`:''}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="pcard"><h2>Desempenho da empreiteira <button class="btn sm" data-act="desP" style="float:right">Imprimir</button></h2>${desempHtml()}</div>
    <div class="pcard"><h2>Não conformidades</h2><div class="ncf">${[['ab','Abertas'],['cor','Corrigidas · conferir'],['late','Vencidas'],['res','Resolvidas']].map(([k,n])=>`<button data-act="nct" data-id="${k}" aria-pressed="${QNC===k}">${n} (${L[k].length})</button>`).join('')}</div>
     ${L[QNC].length?`<div class="tw"><table class="dt"><thead><tr><th>Nº</th><th>Ambiente</th><th>Item</th><th>Descrição</th><th>Responsável</th><th>Prazo</th><th>Retido</th><th>Status</th></tr></thead><tbody>${L[QNC].map(n=>`<tr data-go="nc:${esc(n.setor)}|${esc(n.servico)}|${esc(n.item)}" class="rowlink"><td><b>${ncNum(n)}</b></td><td>${esc(byId[n.setor].n)}<div class="meta">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao||'')}</td><td>${esc(n.responsavel||'—')}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td class="num">${window.LICIT&&ncIsOpen(n)?brl(ncValor(n)):'—'}</td><td>${esc(n.status)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Nenhuma NC nesta lista.</p>'}</div>
    <div class="pcard"><h2>Serviço × Ambiente <select id="qvSel" class="insel">${VIEWS.map(v=>`<option value="${v.id}" ${v.id===QV?'selected':''}>${esc(v.n)}</option>`).join('')}</select></h2><p class="meta">Toque numa célula para abrir o ambiente no serviço. "—" = serviço não existe no ambiente.</p>${svcMatrix(QV)}</div>
@@ -1848,7 +1965,7 @@ function secFin(){const act=(canWrite?`<button class="btn" data-act="med">Novo b
   const meds=(MEDS||[]).slice().reverse();
   return shead('Financeiro','Cronograma, medições, valor retido por NC, curva ABC e equipe.',act)+
    (meds.length?`<div class="pcard"><h2>Boletins de medição (${meds.length})</h2><table class="dt"><thead><tr><th>Nº</th><th>Período</th><th>Emissão</th><th class="num">Valor medido</th></tr></thead><tbody>${meds.map(m=>`<tr><td><b>${m.numero??'—'}</b></td><td>${m.ini?fmtD(m.ini)+' a '+fmtD(m.fim):fmtD(m.data)}</td><td>${fmtD(m.data)}</td><td class="num">${brl((m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0))}</td></tr>`).join('')}</tbody></table><p class="meta" style="margin-top:8px">Para abrir, imprimir ou editar um boletim, use "Novo boletim de medição" (a lista de boletins anteriores fica no topo da janela).</p></div>`:'')+
-   `<div class="pcard"><h2>Cronograma da licitação × realizado</h2><div id="cronBox"><p class="meta">Carregando…</p></div></div><div id="finBox"></div>`}
+   `<div class="pcard"><h2>Reajuste</h2>${reajHtml()}</div><div class="pcard"><h2>Cronograma da licitação × realizado</h2><div id="cronBox"><p class="meta">Carregando…</p></div></div><div id="finBox"></div>`}
 
 // ---------- Projetos ----------
 const DISC=['Arquitetura','Estrutura','Fundações','Elétrica','Hidrossanitário','Incêndio (PPCI)','Climatização','Cabeamento / CFTV','SPDA','Paisagismo','Orçamento / memorial','Outros'];
@@ -2013,11 +2130,11 @@ function secEquipe(){if(MEMB===null){loadMemb();return shead('Equipe e acessos')
 // =====================================================================
 //  Equipe por obra, histórico de alterações (auditoria) e cadastro de obras
 // =====================================================================
-const PAPN={admin:'Administrador',fiscal:'Fiscal',empreiteira:'Empreiteira'};
+const PAPN={admin:'Administrador',fiscal:'Fiscal',empreiteira:'Empreiteira',chefia:'Chefia (só consulta)'};
 loadMemb=async function(){try{const q=HASOBRA?sb.from('obra_membros').select('email,nome,papel,empresa').eq('obra',OID):sb.from('membros').select('email,nome,papel,empresa');
   const {data,error}=await q;if(error)throw error;MEMB=data||[]}catch(e){MEMB=[]}if((APP?PSEC:tab)==='equipe')renderSection()};
 secEquipe=function(){if(MEMB===null){loadMemb();return shead('Equipe e acessos')+'<p class="meta">Carregando…</p>'}
-  const G=[['admin','Administradores'],['fiscal','Fiscalização'],['empreiteira','Empreiteira']];
+  const G=[['admin','Administradores'],['fiscal','Fiscalização'],['empreiteira','Empreiteira'],['chefia','Chefia (só consulta)']];
   const tb=L=>L.length?`<table class="dt"><thead><tr><th>Nome</th><th>E-mail</th><th>Empresa</th>${isAdm()?'<th></th>':''}</tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.nome||'—')}</b></td><td>${esc(m.email)}</td><td>${esc(m.empresa||'—')}</td>${isAdm()?`<td class="ra"><button class="btn sm" data-act="memE" data-id="${esc(m.email)}">Editar</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="meta">Ninguém cadastrado.</p>';
   return shead('Equipe e acessos',`Quem pode entrar nesta obra. Administradores cuidam da equipe e do cadastro da obra; fiscais marcam e alteram tudo; a empreiteira só informa a correção das NCs, com foto.`,isAdm()&&HASOBRA?`<button class="btn pri" data-act="mem">+ Incluir pessoa</button>`:'')+
    (HASOBRA?'':`<div class="pcard warn">A equipe por obra ainda não foi ativada no banco: rode o arquivo <code>SQL-estrutura-v2.sql</code> no Supabase.</div>`)+
