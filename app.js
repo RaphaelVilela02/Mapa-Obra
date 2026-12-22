@@ -1564,12 +1564,13 @@ function renderPrev(){const box=$('prevBox');if(!box)return;if(!window.LICIT||!C
   // ritmo: média desde o início da obra até a última medição
   const rate=last&&last.d>0?last.v/last.d:0,dProj=rate>0?last.d+(T-last.v)/rate:null,proj=dProj!=null?dd(Math.round(dProj)):null;
   const needRate=last&&dTerm&&dTerm>last.d?(T-last.v)/(dTerm-last.d):null;
-  const dBase=Math.max(nPer*30,dTerm||0,D(day)),dMax=Math.max(dBase,dProj?Math.min(dProj,dBase*1.8):0)+20,fora=dProj&&dProj>dMax;
+  const dMax=Math.max(dTerm||nPer*30,D(day))+12;
   // meses
   const m0=new Date(ini+'T12:00');const months=[];{let y=m0.getFullYear(),m=m0.getMonth();for(;;){const s=`${y}-${pad(m+1)}-01`,ds=Math.max(0,D(s));if(ds>dMax)break;const e=new Date(y,m+1,1),de=D(`${e.getFullYear()}-${pad(e.getMonth()+1)}-01`);months.push({y,m,ds,de,lab:MES3[m]+'/'+String(y).slice(2)});m++;if(m>11){m=0;y++}}}
-  const curAt=d=>{let v=0;mp.forEach(p=>{if(p.d<=d)v=p.v});return v},projAt=d=>!last||d<=last.d?null:Math.min(T,last.v+rate*(d-last.d));
+  const curAt=d=>{let v=0;mp.forEach(p=>{if(p.d<=d)v=p.v});return v},projAt=d=>!last||d<=last.d?null:Math.min(T,last.v+rate*(Math.min(d,dTerm??d)-last.d)),needAt=d=>!needRate||d<=last.d?null:Math.min(T,last.v+needRate*(Math.min(d,dTerm)-last.d));
   months.forEach(M=>{M.prevAc=prevAt(M.de);M.prevMes=prevAt(M.de)-prevAt(M.ds);M.medAc=M.ds<=(last?last.d:-1)?curAt(M.de):null;M.medMes=mp.reduce((a,p)=>{if(p.lote){const o=Math.max(0,Math.min(M.de,p.d)-Math.max(M.ds,p.d0));return a+p.m*o/(p.d-p.d0)}return a+(p.d>=M.ds&&p.d<M.de?p.m:0)},0);
-    M.projAc=projAt(M.de);M.projMes=M.projAc!=null?M.projAc-Math.max(last.v,projAt(M.ds)??last.v):null});
+    M.projAc=M.ds<(dTerm??Infinity)?projAt(M.de):null;M.projMes=M.projAc!=null?M.projAc-Math.max(last.v,projAt(M.ds)??last.v):null;M.needAc=M.ds<(dTerm??0)?needAt(M.de):null;M.needMes=M.needAc!=null?M.needAc-Math.max(last.v,needAt(M.ds)??last.v):null});
+  const projTerm=dTerm&&last?projAt(dTerm):null;
   const k=(v,l,cl,sub)=>`<div class="dk ${cl||''}"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`,mf=d=>{const x=new Date(d+'T12:00');return MES3[x.getMonth()]+'/'+x.getFullYear()};
   const atraso=proj&&TERM?Math.round((new Date(proj+'T12:00')-new Date(TERM+'T12:00'))/864e5/30.4):null;
   box.innerHTML=`<div class="dks">${k(last?brl(last.v).replace(/,\d\d$/,''):'—','medido até a última medição',``,last?`${(last.v/T*100).toFixed(1).replace('.',',')}% · BM nº ${last.n} (${fmtD(last.dt)})`:'')}
@@ -1577,36 +1578,37 @@ function renderPrev(){const box=$('prevBox');if(!box)return;if(!window.LICIT||!C
      ${k(proj?mf(proj):'—','conclusão prevista no ritmo atual',atraso==null?'':atraso>0?'zbad':'zok',atraso==null?'':atraso>0?`${atraso} ${atraso===1?'mês':'meses'} depois do prazo`:'dentro do prazo')}
      ${k(TERM?fmtD(TERM):'—','prazo contratual','',needRate?`exige ${brl(needRate*30.4).replace(/,\d\d$/,'')}/mês`:'')}</div>
    <div class="pvh"><div class="pvseg" role="group"><button data-pvm="acum" aria-pressed="${PVM==='acum'}">Acumulado</button><button data-pvm="mes" aria-pressed="${PVM==='mes'}">Mensal</button></div>
-    <div class="pvleg"><span><i style="background:#2f6fd0"></i>Previsto (licitação)</span><span><i style="background:#1a9e5f"></i>Medido</span><span><i class="dash" style="border-color:#f28c28"></i>Projeção no ritmo atual</span>${TERM?'<span><i class="vl" style="border-color:#b42318"></i>Prazo contratual</span>':''}</div></div>
+    <div class="pvleg"><span><i style="background:#1a9e5f"></i>Medido</span><span><i class="dash" style="border-color:#f28c28"></i>Projeção no ritmo atual</span>${needRate?'<span><i class="dash" style="border-color:#1d4f91"></i>Necessário para concluir no prazo</span>':''}${TERM?'<span><i class="vl" style="border-color:#b42318"></i>Fim do aditivo</span>':''}</div></div>
    <div class="pvfig" id="pvFig"><svg></svg><div class="pvtip" id="pvTip" hidden></div></div>
-   <p class="meta">${mp.some(p=>p.lote)?`Trecho verde pontilhado: o BM nº ${mp.filter(p=>p.lote).map(p=>p.n).join(', ')} reúne vários meses de medição lançados juntos, por isso não mostra a evolução mês a mês (no modo Mensal ele aparece dividido igualmente pelos meses do período). `:''}Projeção = valor que falta medir dividido pelo ritmo médio medido desde o início da obra (${rate?brl(rate*30.4)+' por mês':'—'}). É uma estimativa: muda a cada boletim. ${needRate?`Para concluir em ${fmtD(TERM)}, seria preciso medir ${brl(needRate*30.4)} por mês, ${(needRate/rate).toFixed(1).replace('.',',')} vezes o ritmo atual.`:''}</p>`;
+   <p class="meta">${mp.some(p=>p.lote)?`Trecho verde pontilhado: o BM nº ${mp.filter(p=>p.lote).map(p=>p.n).join(', ')} reúne vários meses de medição lançados juntos, por isso não mostra a evolução mês a mês (no modo Mensal ele aparece dividido igualmente pelos meses do período). `:''}Linha laranja: o que se mede até o fim do prazo mantendo o ritmo médio desde o início da obra (${rate?brl(rate*30.4)+' por mês':'—'}). Linha azul: o necessário para chegar a 100% no fim do aditivo. É uma estimativa: muda a cada boletim. ${needRate?`Para concluir em ${fmtD(TERM)}, seria preciso medir ${brl(needRate*30.4)} por mês, ${(needRate/rate).toFixed(1).replace('.',',')} vezes o ritmo atual.`:''}</p>`;
   box.querySelectorAll('[data-pvm]').forEach(b=>b.onclick=()=>{PVM=b.dataset.pvm;renderPrev()});
   const s=$('pvFig').querySelector('svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=58,pr=16,pt=14,pb=30;
   const X=d=>pl+d/dMax*(W-pl-pr),acum=PVM==='acum';
-  const vmax=acum?T*1.05:Math.max(1,...months.map(M=>Math.max(M.prevMes,M.medMes||0,M.projMes||0)))*1.15,Y=v=>pt+(1-v/vmax)*(H-pt-pb);
+  const vmax=acum?T*1.05:Math.max(1,...months.map(M=>Math.max(M.medMes||0,M.projMes||0,M.needMes||0)))*1.15,Y=v=>pt+(1-v/vmax)*(H-pt-pb);
   const fmtV=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1).replace('.',',')+' mi':v>=1e3?Math.round(v/1e3)+' mil':Math.round(v)+'';
   const tk=(()=>{const r=vmax/4,e=Math.pow(10,Math.floor(Math.log10(r))),st=[1,2,2.5,5,10].map(m=>m*e).find(m=>m>=r);const o=[];for(let v=0;v<=vmax+1e-6;v+=st)o.push(v);return o})();
   const gy=tk.map(v=>{return `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6eaf0"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#6b7686">${fmtV(v)}</text>`}).join('');
-  const step=Math.max(1,Math.ceil(months.length/14)),gx=months.map((M,i)=>i%step?'':`<text x="${X((M.ds+M.de)/2)}" y="${H-9}" text-anchor="middle" font-size="11" fill="#6b7686">${M.lab}</text>`).join('');
-  const tD=D(day),vl=(d,c,t,dy)=>`<line x1="${X(d)}" x2="${X(d)}" y1="${pt}" y2="${H-pb}" stroke="${c}" stroke-dasharray="4 4"/><text x="${X(d)+4}" y="${pt+10+(dy||0)}" font-size="11" font-weight="600" fill="${c}">${t}</text>`;
+  const step=Math.max(1,Math.ceil(months.length/14)),gx=months.map((M,i)=>i%step||X((M.ds+M.de)/2)>W-pr-12?'':`<text x="${X((M.ds+M.de)/2)}" y="${H-9}" text-anchor="middle" font-size="11" fill="#6b7686">${M.lab}</text>`).join('');
+  const tD=D(day),vl=(d,c,t,y)=>{const r=X(d)>W-110;return `<line x1="${X(d)}" x2="${X(d)}" y1="${pt}" y2="${H-pb}" stroke="${c}" stroke-dasharray="4 4"/><text x="${X(d)+(r?-4:4)}" y="${y}" text-anchor="${r?'end':'start'}" font-size="11" font-weight="600" fill="${c}">${t}</text>`};
   let body='';
-  if(acum){const pp=[];for(let d=0;d<=Math.min(dMax,nPer*30+1);d+=3)pp.push([d,prevAt(d)]);pp.push([dMax,T]);
-    const pth='M'+pp.map(([d,v])=>X(d)+','+Y(v)).join(' L');body+=`<path d="${pth} L${X(dMax)},${Y(0)} L${X(0)},${Y(0)}Z" fill="#2f6fd0" fill-opacity=".08"/><path d="${pth}" fill="none" stroke="#2f6fd0" stroke-width="2.4"/>`;
+  if(acum){body+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(T)}" y2="${Y(T)}" stroke="#1F3864" stroke-opacity=".5" stroke-dasharray="2 3"/><text x="${pl+6}" y="${Y(T)-6}" font-size="11" fill="#5d6674">valor do contrato ${brl(T).replace(/,\d\d$/,'')}</text>`;
     if(mp.length){let px=0,pv=0;mp.forEach(p=>{const x0=p.lote?Math.max(px,p.d0):px;
       if(p.lote){body+=`<path d="M${X(px)},${Y(pv)} L${X(p.d)},${Y(p.v)}" fill="none" stroke="#1a9e5f" stroke-width="2" stroke-dasharray="3 4" stroke-opacity=".8"/>`;
         const xm=X((px+p.d)/2),ym=Y((pv+p.v)/2);body+=`<text x="${xm}" y="${ym-6}" text-anchor="middle" font-size="11" fill="#1a7a4c" transform="rotate(${-Math.atan2(Y(pv)-Y(p.v),X(p.d)-X(px))*180/Math.PI} ${xm} ${ym})">BM nº ${p.n}: ${p.d-p.d0>200?'várias medições somadas':'período longo'}</text>`}
       else body+=`<path d="M${X(px)},${Y(pv)} L${X(p.d)},${Y(p.v)}" fill="none" stroke="#1a9e5f" stroke-width="2.6"/>`;px=p.d;pv=p.v});
      body+=mp.map(p=>`<circle cx="${X(p.d)}" cy="${Y(p.v)}" r="3.5" fill="#1a9e5f"/>`).join('')}
-    if(dProj){const de=Math.min(dProj,dMax);body+=`<path d="M${X(last.d)},${Y(last.v)} L${X(de)},${Y(projAt(de)??T)}" fill="none" stroke="#f28c28" stroke-width="2.4" stroke-dasharray="8 6"/>${dProj<=dMax?`<circle cx="${X(dProj)}" cy="${Y(T)}" r="5" fill="#f28c28" stroke="#fff" stroke-width="2"/><text x="${X(dProj)-8}" y="${Y(T)-8}" text-anchor="end" font-size="11.5" font-weight="700" fill="#b35f00">conclusão prevista ${mf(proj)}</text>`:`<text x="${X(de)-4}" y="${Y(projAt(de))-10}" text-anchor="end" font-size="11.5" font-weight="700" fill="#b35f00">continua → conclusão prevista ${mf(proj)}</text>`}`}}
-  else{const bw=Math.max(3,(X(30)-X(0))/4);months.forEach(M=>{const cx=X((M.ds+M.de)/2);
-    if(M.prevMes>0)body+=`<rect x="${cx-bw*1.5}" y="${Y(M.prevMes)}" width="${bw}" height="${Y(0)-Y(M.prevMes)}" rx="2" fill="#2f6fd0"/>`;
+    if(needRate)body+=`<path d="M${X(last.d)},${Y(last.v)} L${X(dTerm)},${Y(T)}" fill="none" stroke="#1d4f91" stroke-width="2.2" stroke-dasharray="8 6"/><circle cx="${X(dTerm)}" cy="${Y(T)}" r="5" fill="#1d4f91" stroke="#fff" stroke-width="2"/><text x="${X(dTerm)-8}" y="${Y(T)+22}" text-anchor="end" font-size="11.5" font-weight="700" fill="#1d4f91">necessário: ${fmtV(needRate*30.4)}/mês</text>`;
+    if(dProj&&dTerm&&dProj<=dTerm){body+=`<path d="M${X(last.d)},${Y(last.v)} L${X(dProj)},${Y(T)}" fill="none" stroke="#f28c28" stroke-width="2.4" stroke-dasharray="8 6"/><circle cx="${X(dProj)}" cy="${Y(T)}" r="5" fill="#f28c28" stroke="#fff" stroke-width="2"/>`}
+    else if(projTerm!=null){body+=`<path d="M${X(last.d)},${Y(last.v)} L${X(dTerm)},${Y(projTerm)}" fill="none" stroke="#f28c28" stroke-width="2.4" stroke-dasharray="8 6"/><circle cx="${X(dTerm)}" cy="${Y(projTerm)}" r="5" fill="#f28c28" stroke="#fff" stroke-width="2"/><text x="${X(dTerm)-8}" y="${Y(projTerm)+18}" text-anchor="end" font-size="11.5" font-weight="700" fill="#b35f00">no ritmo atual: ${fmtV(projTerm)} (${(projTerm/T*100).toFixed(0)}%) em ${fmtD(TERM)}</text>`}}
+  else{const bw=Math.max(4,(X(30)-X(0))/3.2);months.forEach(M=>{const cx=X((M.ds+M.de)/2);
     if(M.medMes>0)body+=`<rect x="${cx-bw/2}" y="${Y(M.medMes)}" width="${bw}" height="${Y(0)-Y(M.medMes)}" rx="2" fill="#1a9e5f"/>`;
-    if(M.projMes>0)body+=`<rect x="${cx+bw/2}" y="${Y(M.projMes)}" width="${bw}" height="${Y(0)-Y(M.projMes)}" rx="2" fill="none" stroke="#f28c28" stroke-width="1.5" stroke-dasharray="3 2"/>`})}
-  s.innerHTML=gy+gx+body+(TERM?vl(dTerm,'#b42318','prazo '+fmtD(TERM).slice(0,5)+'/'+TERM.slice(2,4),14):'')+vl(tD,'#6b7686','hoje')+`<line id="pvCur" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#1F3864" stroke-opacity=".35" hidden/>`;
+    if(M.needMes>0)body+=`<rect x="${cx-bw/2-1}" y="${Y(M.needMes)}" width="${bw/2}" height="${Y(0)-Y(M.needMes)}" rx="2" fill="none" stroke="#1d4f91" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    if(M.projMes>0)body+=`<rect x="${cx+1}" y="${Y(M.projMes)}" width="${bw/2}" height="${Y(0)-Y(M.projMes)}" rx="2" fill="#f28c28" fill-opacity=".25" stroke="#f28c28" stroke-width="1.5" stroke-dasharray="3 2"/>`})}
+  s.innerHTML=gy+gx+body+(TERM?vl(dTerm,'#b42318','fim do aditivo '+fmtD(TERM),pt+10):'')+vl(tD,'#6b7686','hoje',pt+10)+`<line id="pvCur" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#1F3864" stroke-opacity=".35" hidden/>`;
   const tip=$('pvTip'),cur=s.querySelector('#pvCur');
   s.onmousemove=e=>{const r=s.getBoundingClientRect(),x=e.clientX-r.left,d=(x-pl)/(W-pl-pr)*dMax;const M=months.find(M=>d>=M.ds&&d<M.de);if(!M){tip.hidden=true;cur.setAttribute('hidden','');return}
     cur.removeAttribute('hidden');cur.setAttribute('x1',X((M.ds+M.de)/2));cur.setAttribute('x2',X((M.ds+M.de)/2));
-    const L=acum?[['Previsto',M.prevAc,'#2f6fd0'],['Medido',M.medAc,'#1a9e5f'],['Projeção',M.projAc,'#f28c28']]:[['Previsto',M.prevMes,'#2f6fd0'],['Medido',M.medMes||null,'#1a9e5f'],['Projeção',M.projMes,'#f28c28']];
+    const L=acum?[['Medido',M.medAc,'#1a9e5f'],['Ritmo atual',M.projAc,'#f28c28'],['Necessário',M.needAc,'#1d4f91']]:[['Medido',M.medMes||null,'#1a9e5f'],['Ritmo atual',M.projMes,'#f28c28'],['Necessário',M.needMes,'#1d4f91']];
     tip.innerHTML=`<b>${M.lab} ${acum?'(acumulado)':'(no mês)'}</b>${L.filter(x=>x[1]!=null&&(acum||x[1]>0)).map(([n,v,c])=>`<div><i style="background:${c}"></i>${n}: <b>${brl(v)}</b>${acum?` <small>${(v/T*100).toFixed(1).replace('.',',')}%</small>`:''}</div>`).join('')||'<div class="meta">sem valores</div>'}`;
     tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(4,x+14),W-tw-4)+'px';tip.style.top='8px'};
   s.onmouseleave=()=>{tip.hidden=true;cur.setAttribute('hidden','')}}

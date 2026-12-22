@@ -1,6 +1,6 @@
 // Mapa da Obra — funciona sem internet (arquivos do site e fotos já vistas ficam guardados)
-const V='mo-202612221608';
-const SHELL=['./','index.html','app.js?v=202612221608','obras.js?v=202612221608','catalogo.js?v=202612221608','didatica.js?v=202612221608','config.js?v=202612221608','manifest.webmanifest','icone-192.png',
+const V='mo-202612221613';
+const SHELL=['./','index.html','app.js?v=202612221613','obras.js?v=202612221613','catalogo.js?v=202612221613','didatica.js?v=202612221613','config.js?v=202612221613','manifest.webmanifest','icone-192.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 // o resto (dados, plantas e planilha de cada obra) fica guardado quando é aberto pela primeira vez
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
