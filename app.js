@@ -32,6 +32,7 @@ $('sub').innerHTML=(O.etiquetas||[O.subtitulo]).map(x=>`<span class="chip">${esc
 
 // ---------- estado ----------
 let LIB={},CMS=[],NCS={},REC={},canWrite=false,ME='',ROLE='',EMPRESA='',localImg={},VI=null;
+const emp=(ic,t,sub,btn)=>`<div class="empty2"><span class="ei">${ic}</span><b>${t}</b>${sub?`<span>${sub}</span>`:''}${btn?`<div>${btn}</div>`:''}</div>`;
 const isEmp=()=>ROLE==='empreiteira',isAdm=()=>ROLE==='admin';
 let view=VIEWS[0].id,sel=null,mode='geral',filt='',vb=null,tab='mapa',draft={t:'',v:'',i:''},cmOpen=false,pf='',pAll=false,LB=null,open=new Set(),ncTab='ab';
 const H=location.hash.slice(1);if(byId[H]){sel=H;view=byId[H].v}
@@ -291,7 +292,7 @@ function renderSide(){
   const gal=photos.length?`<div class="gal-f"><label class="meta" for="pf">Mostrar</label><select id="pf"><option value="">Todas as fotos do ambiente (${photos.length})</option>${nn?`<option value="nc" ${pf==='nc'?'selected':''}>Só NC — antes e depois (${nn})</option>`:''}${ng?`<option value="geral" ${pf==='geral'?'selected':''}>Ambiente em geral (${ng})</option>`:''}${og}</select></div>
    <div class="gal">${shown.slice(0,lim).map(c=>`<button class="th" data-lb="${esc(c.id)}" aria-label="Abrir foto: ${esc(label(c.v,c.i))}"><img src="${esc(photoUrl(c.f))}" alt="" loading="lazy">${c.v?`<span>${c.fase?(c.fase==='antes'?'NC · ':'Correção · '):''}${esc(code(c.v,c.i)+' '+(c.i&&itemOf(c.v,c.i)?itemOf(c.v,c.i).n:svcName(c.v)))}</span>`:''}</button>`).join('')}</div>
    ${shown.length>lim?`<button class="btn" id="pall">Ver todas (${shown.length})</button>`:''}`
-   :`<p class="meta">Nenhuma foto ainda. Use o botão de câmera de cada item ou "Adicionar fotos" nos comentários.</p>`;
+   :`${emp('📷','Nenhuma foto ainda','Use o botão de câmera de cada item ou "Adicionar fotos" nos comentários.')}`;
   const svcHtml=svcsOf(s).map(v=>{const x=svcStat(s,v),isO=open.has(v.id);let lastEt='',body='';
     if(isO){const nref=CMS.filter(c=>c.v===v.id&&c.ref&&c.f).length;body=licitHtml(s,v)+`<div class="items"><button class="howbtn" data-how="${v.id}">📘 Como fazer e como deve ficar<small>${nref?nref+' foto'+(nref>1?'s':'')+' de referência':'passo a passo'}</small></button>${canWrite&&x.p?`<div class="svcact"><button class="lnk" data-allna="${v.id}">Não se aplica a este ambiente (marcar pendentes como NA)</button></div>`:''}`+
       v.itens.map((it,k)=>{const h=it.et!==lastEt?`<div class="et">${esc(it.et)}</div>`:'';lastEt=it.et;return h+itemHtml(s,v,it,k)}).join('')+'</div>'}
@@ -328,18 +329,22 @@ function setAt(x){AT=x;document.body.dataset.at=x;document.querySelectorAll('#ap
 $('legend').addEventListener('click',e=>{if(e.target.closest('[data-sym]')){openSimbolos();return}if(e.target.closest('[data-lg]'))$('legend').classList.toggle('open')});
 $('appnav').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(b)setAt(b.dataset.at)});
 // move elementos entre o layout do site e o do app
-const HOME={};['obx','auth','kpis','gMode','gFilt','gAct'].forEach(id=>{const n=$(id);HOME[id]=[n.parentNode,n.nextSibling]});
+const HOME={};['bell','obx','auth','kpis','gMode','gFilt','gAct'].forEach(id=>{const n=$(id);HOME[id]=[n.parentNode,n.nextSibling]});
 function buildMais(){if($('mAuth'))return;$('mais').innerHTML=`<div class="mcard"><h2>Conta</h2><div id="mAuth"></div></div>
   <div class="mcard"><h2>Obra</h2><b>${esc(O.titulo)}</b><div class="chips">${(O.etiquetas||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>${OBRAS.length>1?'<button class="btn" id="mObra" style="margin-top:10px">Trocar de obra</button>':''}</div>
   <div class="mcard"><h2>Mapa</h2><div id="mExib" style="display:grid;gap:10px"></div></div>
-  <div class="mcard"><h2>Ações</h2><div id="mAct"></div>${ROLE?'<button class="btn" id="mHelp">Ajuda rápida</button> ':''}<button class="btn" id="mTr">Modo treinamento</button> ${isStandalone()?'':'<button class="btn" id="mInst">Instalar app</button>'}</div>`;
+  <div class="mcard"><h2>Ações</h2><div id="mAct"></div>${ROLE?'<button class="btn" id="mHelp">Ajuda rápida</button> ':''}<button class="btn" id="mTr">Modo treinamento</button> <button class="btn" id="mSol">${document.body.classList.contains('sol')?'☀️ Desligar modo sol':'☀️ Modo sol'}</button> ${isStandalone()?'':'<button class="btn" id="mInst">Instalar app</button>'}</div>`;
   const mh=$('mHelp');if(mh)mh.onclick=()=>tour(true);const mt=$('mTr');if(mt)mt.onclick=()=>{treino(!TREINO);setAt('mapa')};
   const mi=$('mInst');if(mi)mi.onclick=()=>$('inst').click();const mo=$('mObra');if(mo)mo.onclick=()=>openObras()}
 function applyLayout(){const app=mqApp.matches||(isStandalone()&&matchMedia('(max-width:1100px)').matches);if(app===APP)return;APP=app;document.body.classList.toggle('app',app);
-  if(app){buildMais();$('atSync').appendChild($('obx'));$('mAuth').appendChild($('auth'));$('pKpis').appendChild($('kpis'));$('mExib').append($('gMode'),$('gFilt'));$('mAct').appendChild($('gAct'));
+  if(app){buildMais();$('atSync').after($('bell'));$('atSync').appendChild($('obx'));$('mAuth').appendChild($('auth'));$('pKpis').appendChild($('kpis'));$('mExib').append($('gMode'),$('gFilt'));$('mAct').appendChild($('gAct'));
     $('main').hidden=false;$('painel').hidden=false;setAt(AT);renderAll()}
-  else{for(const id of ['gAct','gFilt','gMode','kpis','auth','obx']){const[p,n]=HOME[id];p.insertBefore($(id),n&&n.parentNode===p?n:null)}$('peek').hidden=true;setTab(tab)}}
-function banner(t){$('banner').textContent=t||'';$('banner').classList.toggle('on',!!t)}
+  else{for(const id of ['gAct','gFilt','gMode','kpis','auth','obx','bell']){const[p,n]=HOME[id];p.insertBefore($(id),n&&n.parentNode===p?n:null)}$('peek').hidden=true;setTab(tab)}}
+const PERS=/Sem internet|Somente leitura|permissão|não está cadastrado|Erro ao conectar|ainda não foi ativada|Recurso ainda não ativado/i;
+function banner(t){if(!t){$('banner').textContent='';$('banner').classList.remove('on');return}if(PERS.test(t)){$('banner').textContent=t;$('banner').classList.add('on')}else toast(t)}
+function toast(t,ms){const box=$('toasts');if(!box)return;[...box.children].forEach(x=>{if(x.textContent===t)x.remove()});const el=document.createElement('div');
+  el.className='toast'+(/Não foi possível|Falha|inválid|Erro|Confira|Preencha|Informe|Escolha|não pode|Nada a incluir/i.test(t)?' err':'');el.setAttribute('role','status');el.innerHTML=`<span>${esc(t)}</span>`;box.appendChild(el);
+  while(box.children.length>3)box.firstChild.remove();requestAnimationFrame(()=>el.classList.add('on'));const k=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)};setTimeout(k,ms||(t.length>90?7000:4000));el.onclick=k}
 $('banner').addEventListener('click',()=>banner(''));
 
 // =====================================================================
@@ -393,7 +398,7 @@ async function load(){
     const o={};for(const r of a.data)if(byId[r.setor])o[r.id]=fromRow(r);LIB=o;
     const local=CMS.filter(x=>localImg[x.f]);CMS=b.data.map(cRow).concat(local.filter(x=>!b.data.some(r=>r.id===x.id)));
     NCS=Object.fromEntries(c.data.map(r=>[r.id,nRow(r)]));REC=Object.fromEntries(d.data.map(r=>[r.setor,r]));
-    loaded=true;renderAll();if(canWrite){const k=Object.values(NCS).filter(n=>n.status==='Corrigida').length;if(k&&!$('banner').textContent)banner(`${k} NC${k>1?'s':''} corrigida${k>1?'s':''} pela empreiteira aguardando sua reverificação (aba Corrigidas, no painel de NCs).`)}kvSet('snap-'+OID,{LIB,CMS:CMS.filter(x=>!localImg[x.f]),NCS,REC:Object.fromEntries(Object.entries(REC).map(([k,v])=>[k,{...v,fiscal_assinatura:null,emp_assinatura:null}])),at:Date.now()});
+    loaded=true;renderAll();renderBell();kvSet('snap-'+OID,{LIB,CMS:CMS.filter(x=>!localImg[x.f]),NCS,REC:Object.fromEntries(Object.entries(REC).map(([k,v])=>[k,{...v,fiscal_assinatura:null,emp_assinatura:null}])),at:Date.now()});
     if(/Sem internet: mostrando/.test($('banner').textContent))banner('')}
   catch(e){console.error(e);const s=await kvGet('snap-'+OID);
     if(s&&!Object.keys(LIB).length){LIB=s.LIB||{};CMS=s.CMS||[];NCS=s.NCS||{};REC=s.REC||{};renderAll()}
@@ -705,7 +710,7 @@ async function openPkg(){if(!ROLE){banner('Entre com sua conta para montar o pac
     if(!caps.length){banner('Nada a incluir nesse período.');return}
     const code='PKG-'+today().replace(/-/g,'');
     const capa=`<div class="paper p">${repHead('Pacote de documentos da fiscalização',`Período de ${fmtD(de)} a ${fmtD(ate)}`,code,[['Período',`${fmtD(de)} a ${fmtD(ate)}`],['Processo',esc(proc||'—')],['Abrangência',secs.length===SECTORS.length?'Obra toda':esc(viewName(view))],['Documentos',String(caps.length)]])}
-      <div class="rsec">Índice</div><ol class="pkidx">${parts.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+      ${capaFig()}<div class="rsec">Índice</div><ol class="pkidx">${parts.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
       <p class="rw" style="margin-top:14px">Documentos gerados pelo Mapa da Obra a partir dos registros de campo (liberações, fotos, não conformidades, diários e medições). Cada documento traz seu próprio código e data de emissão.</p>
       <div class="rsigs">${sigBox(null,'Fiscal do contrato',ME,'')}</div></div>`;
     const body=[{html:capa,orient:'portrait'},...caps].map((c,i)=>`<div class="pkpart pk-${c.orient==='landscape'?'l':'p'}${i?' pkbr':''}">${c.html}</div>`).join('');
@@ -985,7 +990,7 @@ async function setUser(session){
   $('authtxt').textContent=email?ME+(isEmp()?' · empreiteira':ROLE==='chefia'?' · consulta':''):'Somente leitura';
   if(ROLE==='chefia'){let sv='';try{sv=localStorage.getItem('sec_'+OID)||''}catch(e){}if(!sv||sv==='inicio'){if(APP){PSEC='resumo';if(typeof setAt==='function')setAt('painel')}else setTab('resumo')}}document.body.classList.toggle('emp',isEmp());document.body.classList.toggle('memb',!!ROLE);
   $('login').hidden=!!email;$('logout').hidden=!email;$('defsenha').hidden=!email;$('loginbox').hidden=true;
-  if(loaded&&was!==canWrite)load();if(loaded)loadAdt();renderAll();if(ROLE)setTimeout(()=>tour(false),900)}
+  if(loaded&&was!==canWrite)load();if(loaded)loadAdt();renderAll();if(ROLE)setTimeout(()=>tour(false),900);if(ROLE&&!isEmp())loadSec().then(renderBell);else renderBell()}
 (async()=>{
   try{const r=await sb.from('obras').select('id').limit(1);HASOBRA=!r.error}catch(e){HASOBRA=false}
   const fromLink=/type=(magiclink|recovery|signup|invite)/.test(location.hash);$('auth').hidden=false;
@@ -1290,17 +1295,17 @@ async function renderFin(){const box=$('finBox');if(!box)return;if(!await needLi
   box.innerHTML=`
    <div class="pgrid">
 
-   <section class="pcard"><h2>Valor retido por NC</h2><div class="mtot"><div><span>NCs abertas</span><b>${retN}</b></div><div><span>Valor retido</span><b style="color:var(--nc)">${brl(ret)}</b></div></div>
+   <section class="pcard" data-ft="ret"><h2>Valor retido por NC</h2><div class="mtot"><div><span>NCs abertas</span><b>${retN}</b></div><div><span>Valor retido</span><b style="color:var(--nc)">${brl(ret)}</b></div></div>
      ${retN?`<table class="cront"><thead><tr><th>Responsável</th><th>NCs</th><th>Retido</th></tr></thead><tbody>${Object.entries(ncList().filter(ncIsOpen).reduce((o,n)=>{const k=n.responsavel||'Sem responsável';o[k]=o[k]||[0,0];o[k][0]++;o[k][1]+=ncValor(n)||0;return o},{})).sort((a,b)=>b[1][1]-a[1][1]).map(([k,[c,v]])=>`<tr><td>${esc(k)}</td><td>${c}</td><td class="n">${brl(v)}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhuma NC aberta.</p>'}
      <p class="meta">Valor do serviço (itens da licitação) no ambiente da NC, proporcional à área. Fica fora da medição até a correção.</p></section>
    </div>
-   <section class="pcard"><h2>Curva ABC — onde está o dinheiro</h2><p class="meta"><b>${nA}</b> itens (de ${A.out.length}) somam <b>${pc(vA/A.T)}</b> do contrato (${brl(vA)}): são a classe A, para fiscalizar com mais rigor.</p>
+   <section class="pcard" data-ft="abc"><h2>Curva ABC — onde está o dinheiro</h2><p class="meta"><b>${nA}</b> itens (de ${A.out.length}) somam <b>${pc(vA/A.T)}</b> do contrato (${brl(vA)}): são a classe A, para fiscalizar com mais rigor.</p>
      <div class="mx"><table class="cront"><thead><tr><th>#</th><th>Item</th><th>Descrição</th><th>Local</th><th>Total</th><th>% acum.</th><th>FVS no mapa</th></tr></thead><tbody>
      ${A.out.filter(o=>o.c==='A').map((o,i)=>{const x=o.x,p=x[9]?pctOf(x[8],x[9],cache):null;return `<tr><td>${i+1}</td><td><b>${x[0]}</b></td><td>${esc(x[3].length>90?x[3].slice(0,88)+'…':x[3])}</td><td>${esc({casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa',geral:'Geral'}[x[8]]||'')}</td><td class="n">${brl(x[7])}</td><td class="n">${pc(o.p)}</td><td>${x[9]?`${esc(svcName(x[9]))} · ${p==null?'—':Math.round(p*100)+'% liberado'}`:'<span class="meta">sem FVS</span>'}</td></tr>`}).join('')}</tbody></table></div></section>
-   <details class="pcard fold" ${PQ.length?'':'hidden'}><summary><h2>Quantidades: orçamento × planta</h2><span class="meta">abrir</span></summary><p class="meta">Soma das áreas dos ambientes do mapa (área do selo do projeto) comparada com a quantidade orçada. Ambientes marcados NA no serviço saem da soma. Diferença acima de 5% merece conferência; acima de 15% pode indicar erro de quantitativo e motivo de aditivo ou supressão.</p>
+   <details class="pcard fold" data-ft="qtd" open ${PQ.length?'':'hidden'}><summary><h2>Quantidades: orçamento × planta</h2><span class="meta">abrir</span></summary><p class="meta">Soma das áreas dos ambientes do mapa (área do selo do projeto) comparada com a quantidade orçada. Ambientes marcados NA no serviço saem da soma. Diferença acima de 5% merece conferência; acima de 15% pode indicar erro de quantitativo e motivo de aditivo ou supressão.</p>
      <div class="mx"><table class="cront"><thead><tr><th>Local</th><th>Serviço</th><th>Orçado (m²)</th><th>Planta (m²)</th><th>Diferença</th><th>Ambientes somados</th></tr></thead><tbody>
      ${PQ.map(r=>{const a=r.dif==null?null:Math.abs(r.dif),cl=a==null?'':a>0.15?'neg':a>0.05?'warn':'pos';return `<tr><td>${esc(r.loc)}</td><td>${esc(r.nome)}</td><td class="n">${nfm(r.orc)}</td><td class="n">${nfm(r.pl)}</td><td class="n ${cl}">${r.dif==null?'—':(r.dif>0?'+':'')+(r.dif*100).toFixed(1).replace('.',',')+'%'}</td><td><small>${r.secs.length} ambiente${r.secs.length===1?'':'s'}: ${esc(r.secs.slice(0,6).join(', '))}${r.secs.length>6?'…':''}</small></td></tr>`}).join('')}</tbody></table></div></details>
-   ${ROLE?`<details class="pcard fold"><summary><h2>Equipe necessária × efetivo do último RDO</h2><span class="meta">abrir</span></summary>${!CFG.inicio?'<p class="meta">Informe a data de início da obra (no quadro do cronograma) para calcular.</p>':!EQ||!EQ.length||!itensAtuais().some(x=>(x[10]||[]).length)?'<p class="meta">A planilha desta obra não traz as composições de mão de obra, então não dá para calcular a equipe necessária. O efetivo e os equipamentos de cada dia ficam no Diário de obra.</p>':`
+   ${ROLE?`<details class="pcard fold" data-ft="qtd" open><summary><h2>Equipe necessária × efetivo do último RDO</h2><span class="meta">abrir</span></summary>${!CFG.inicio?'<p class="meta">Informe a data de início da obra (no quadro do cronograma) para calcular.</p>':!EQ||!EQ.length||!itensAtuais().some(x=>(x[10]||[]).length)?'<p class="meta">A planilha desta obra não traz as composições de mão de obra, então não dá para calcular a equipe necessária. O efetivo e os equipamentos de cada dia ficam no Diário de obra.</p>':`
      <p class="meta">Horas de mão de obra que faltam (composições da licitação × quantidade ainda não medida nem liberada), divididas pelos dias úteis até o fim de cada etapa no cronograma${R.dias?` (com ${R.dias} dias de prorrogação)`:''}. Efetivo do RDO de ${C.r.length?fmtD(C.r[C.r.length-1].data):'—'}.</p>
      <div class="mx"><table class="cront"><thead><tr><th>Função</th><th>Horas que faltam</th><th>Equipe necessária</th><th>Efetivo no RDO</th><th>Situação</th></tr></thead><tbody>
      ${EQ.map(r=>{const n=Math.ceil(r.need-0.05),dif=r.ef-n;return `<tr><td>${esc(r.g)}</td><td class="n">${nfm(r.hh,0)} h</td><td class="n">${r.late?'<b style="color:var(--nc)">prazo vencido</b>':n+' pessoa'+(n===1?'':'s')}</td><td class="n">${r.ef}</td><td class="${r.late||dif<0?'neg':'pos'}">${r.late?`${nfm(r.late,0)} h já em atraso`:dif<0?`faltam ${-dif}`:'suficiente'}</td></tr>`}).join('')}</tbody></table></div>
@@ -1390,7 +1395,15 @@ function repAdt(a){const prev=adtAprov().filter(x=>x.id!==a.id&&(x.numero||0)<(a
 
 // ---------- cronograma da licitação × realizado (Painel) ----------
 let CFG={};
-async function loadCfg(){try{const {data}=await qO(sb.from('config').select('*'),'config');if(data)CFG=Object.fromEntries(data.map(r=>[r.k,r.v]))}catch(e){}}
+function capaUrl(){return CFG.capa?photoUrl(CFG.capa):''}
+async function pickCapa(){if(!canWrite)return;const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;if(TREINO){toast('Modo treinamento: nada foi salvo.');return}toast('Enviando a foto de capa…');
+    try{let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bm=await new Promise((r,j)=>{const im=new Image();im.onload=()=>r(im);im.onerror=j;im.src=URL.createObjectURL(f)})}
+      const k=Math.min(1,1800/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.84)),path=`${OID}/capa-${uuid().slice(0,8)}.jpg`;const up=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+      CFG.capa=path;send({t:'upsert',tb:'config',rows:[{k:'capa',v:path,por:ME,em:Date.now()}]});renderSection();toast('Foto de capa atualizada.')}catch(e){toast('Não foi possível enviar a foto: '+(e.message||e))}};i.click()}
+function capaFig(){const u=capaUrl();return u?`<div class="rcapa"><img src="${esc(u)}" alt=""></div>`:''}
+async function loadCfg(){try{const {data}=await qO(sb.from('config').select('*'),'config');if(data){CFG=Object.fromEntries(data.map(r=>[r.k,r.v]));if(CFG.capa&&(APP?PSEC:tab)==='inicio')renderSection()}}catch(e){}}
 function cronPrev(ini,day){const L=LICIT.cron,d=(new Date(day+'T12:00')-new Date(ini+'T12:00'))/864e5,per=d/30;
   return L.lin.map(([it,n,tot,p])=>{let f=0;for(let k=0;k<p.length;k++){if(per>=k+1)f+=p[k];else if(per>k)f+=p[k]*(per-k)}return{it,n,tot,f:Math.max(0,Math.min(1,f))}})}
 async function renderCron(){const box=$('cronBox');if(!box)return;if(!await needLicit()){box.innerHTML='<p class="meta">Planilha de licitação indisponível.</p>';return}
@@ -1657,7 +1670,7 @@ window.__exportFVS=exportFVS;
 //  Painel com menu lateral: Início, Mapa, Qualidade, Financeiro, Projetos,
 //  Diário, Prazos e alertas, Ensaios e laudos, Comunicações, Documentos, Equipe
 // =====================================================================
-const IC={chart:'M4 20V11m6 9V5m6 15v-7m5 7H3',cap:'M2 9l10-5 10 5-10 5-10-5Zm4 2v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
+const IC={sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5v2m0 16v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M2 12h2m16 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',chart:'M4 20V11m6 9V5m6 15v-7m5 7H3',cap:'M2 9l10-5 10 5-10 5-10-5Zm4 2v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
  doc:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8',book:'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z',
  flask:'M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3M7 15h10',mail:'M3 5h18v14H3zM3 6l9 7 9-7',folder:'M3 6h6l2 2h10v11H3z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',people:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 20a5 5 0 0 0-4-5'};
 const SECS=[
@@ -1698,15 +1711,33 @@ const needLogin=()=>`<div class="pcard"><h2>Entre para ver esta seção</h2><p c
 const shead=(t,d,act)=>`<div class="shead"><div><h2>${t}</h2>${d?`<p class="meta">${d}</p>`:''}</div>${act?`<div class="sact">${act}</div>`:''}</div>`;
 
 // ---------- menu lateral ----------
-function renderNav(){const n=$('snav');if(!n)return;const ab=ncList().filter(ncIsOpen).length,al=APP?0:alertCount();
+// ---------- sino de avisos ----------
+function goTo(go){const[k,v]=String(go).split(/:(.*)/);$('bellPop').hidden=true;
+  if(k==='sec'){APP?(PSEC=v,setAt('painel')):setTab(v)}else if(k==='nc'){const[a,b,c]=v.split('|');if(APP)setAt('mapa');else setTab('mapa');goItem(a,b,c)}else if(k==='prz'){editPrazo((PRZ||[]).find(x=>x.id===v))}else if(k==='adc'){editAdc((ADC||[]).find(x=>x.id===v))}}
+function bellItems(){const L=[];if(!ROLE)return L;
+  if(!isEmp())ncList().filter(n=>n.status==='Corrigida').forEach(n=>L.push({ic:'🔧',t:`${ncNum(n)} corrigida pela empreiteira — conferir no local`,s:byId[n.setor].n+' · '+label(n.servico,n.item),go:`nc:${n.setor}|${n.servico}|${n.item}`,o:-1}));
+  if(isEmp())ncList().filter(n=>n.status==='Aberta').forEach(n=>L.push({ic:ncLate(n)?'⛔':'⚠️',t:`${ncNum(n)} — corrigir`,s:byId[n.setor].n+(n.prazo?' · prazo '+fmtD(n.prazo):''),go:`nc:${n.setor}|${n.servico}|${n.item}`,o:0,late:ncLate(n)}));
+  else if(SECLOAD&&ADC!==null)agenda().forEach(a=>{const d=dDays(a.d);if(d<=(a.aviso||7))L.push({ic:d<0?'⛔':d===0?'⏰':'📅',t:a.t,s:d<0?`venceu há ${-d} dia${-d>1?'s':''} · ${fmtD(a.d)}`:d===0?'vence hoje':`faltam ${d} dia${d>1?'s':''} · ${fmtD(a.d)}`,go:a.go,o:d,late:d<0})});
+  return L.sort((a,b)=>a.o-b.o)}
+function renderBell(){const b=$('bell');if(!b)return;b.hidden=!ROLE;if(!ROLE)return;const L=bellItems(),n=L.length;$('bellN').hidden=!n;$('bellN').textContent=n>99?'99+':n;
+  b.classList.toggle('hot',L.some(x=>x.late||x.o<0));b.setAttribute('aria-label',n?`Avisos: ${n}`:'Avisos');if(!$('bellPop').hidden)bellPop()}
+function bellPop(){const L=bellItems(),p=$('bellPop');
+  p.innerHTML=`<div class="bph"><b>Avisos</b><span>${L.length?L.length+' pendente'+(L.length>1?'s':''):''}</span></div>${L.length?`<ul>${L.map(x=>`<li><button data-bgo="${esc(x.go)}" class="${x.late?'late':''}"><span class="bi">${x.ic}</span><span class="bt"><b>${esc(x.t)}</b><small>${esc(x.s||'')}</small></span></button></li>`).join('')}</ul>`:`<div class="bempty">🔔<b>Nenhum aviso agora</b><span>Prazos, NCs vencidas e correções para conferir aparecem aqui.</span></div>`}`;p.hidden=false}
+$('bell').addEventListener('click',e=>{e.stopPropagation();const p=$('bellPop');if(!p.hidden){p.hidden=true;return}bellPop();if(ROLE&&!isEmp())loadSec().then(()=>{renderBell();if(!p.hidden)bellPop()})});
+$('bellPop').addEventListener('click',e=>{const b=e.target.closest('[data-bgo]');if(b)goTo(b.dataset.bgo)});
+document.addEventListener('click',e=>{if(!e.target.closest('#bellPop,#bell'))$('bellPop').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bellPop').hidden=true});
+function sol(on){document.body.classList.toggle('sol',on);try{localStorage.setItem('sol',on?'1':'')}catch(e){}renderNav();if(typeof buildMais==='function'&&APP)buildMais()}
+try{if(localStorage.getItem('sol'))document.body.classList.add('sol')}catch(e){}
+function renderNav(){renderBell();const n=$('snav');if(!n)return;const ab=ncList().filter(ncIsOpen).length,al=APP?0:alertCount();
   let g=null,h='';
   for(const x of SECS.filter(x=>x.g)){if(x.g!==g){g=x.g;h+=`<div class="sng">${g}</div>`}
     const b=x.id==='qualidade'&&ab?`<span class="snb">${ab}</span>`:x.id==='prazos'&&al?`<span class="snb w">${al}</span>`:'';
     h+=`<button class="sni" data-sec="${x.id}" aria-current="${tab===x.id}" title="${x.n}">${ico(x.ic)}<span>${x.n}</span>${b}</button>`}
   $('snavList').innerHTML=h;
-  $('snavFoot').innerHTML=SECS.filter(x=>!x.g&&(x.id!=='cadastro'||isAdm())).map(e=>`<button class="sni" data-sec="${e.id}" aria-current="${tab===e.id}" title="${e.n}">${ico(e.ic)}<span>${e.n}</span></button>`).join('');$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snTr" title="Praticar sem salvar nada">${ico('cap')}<span>Modo treinamento</span></button>`);if(ROLE)$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snHelp" title="Ajuda rápida">${ico('help')}<span>Ajuda</span></button>`);if(!standalone())$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snInst" title="Instalar o app">${ico('down')}<span>Instalar o app</span></button>`);
+  $('snavFoot').innerHTML=SECS.filter(x=>!x.g&&(x.id!=='cadastro'||isAdm())).map(e=>`<button class="sni" data-sec="${e.id}" aria-current="${tab===e.id}" title="${e.n}">${ico(e.ic)}<span>${e.n}</span></button>`).join('');$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snSol" aria-pressed="${document.body.classList.contains('sol')}" title="Mais contraste e letras maiores, para ler no sol">${ico('sun')}<span>Modo sol${document.body.classList.contains('sol')?' (ligado)':''}</span></button><button class="sni" id="snTr" title="Praticar sem salvar nada">${ico('cap')}<span>Modo treinamento</span></button>`);if(ROLE)$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snHelp" title="Ajuda rápida">${ico('help')}<span>Ajuda</span></button>`);if(!standalone())$('snavFoot').insertAdjacentHTML('beforeend',`<button class="sni" id="snInst" title="Instalar o app">${ico('down')}<span>Instalar o app</span></button>`);
   $('snObra').innerHTML=`<span class="sno-l">Obra</span><b>${esc(O.tituloCurto||O.titulo)}</b>${OBRAS.length>1?'<span class="sno-c">▾</span>':''}`}
-document.addEventListener('click',e=>{if(e.target.closest('#snInst')){$('inst').click();return}if(e.target.closest('#snHelp')){tour(true);return}if(e.target.closest('#snTr')){treino(!TREINO);return}const b=e.target.closest('button[data-sec],a[data-sec]');if(b){if(APP){PSEC=b.dataset.sec;if(PSEC==='mapa'){setAt('mapa');return}setAt('painel');return}setTab(b.dataset.sec);document.body.classList.remove('navopen');return}
+document.addEventListener('click',e=>{if(e.target.closest('#snInst')){$('inst').click();return}if(e.target.closest('#snHelp')){tour(true);return}if(e.target.closest('#snTr')){treino(!TREINO);return}if(e.target.closest('#snSol,#mSol')){sol(!document.body.classList.contains('sol'));return}const b=e.target.closest('button[data-sec],a[data-sec]');if(b){if(APP){PSEC=b.dataset.sec;if(PSEC==='mapa'){setAt('mapa');return}setAt('painel');return}setTab(b.dataset.sec);document.body.classList.remove('navopen');return}
   const d=e.target.closest('[data-doc]');if(d){openDoc(d.dataset.doc);return}});
 $('snObra').onclick=()=>{if(OBRAS.length>1)openObras();else setTab('inicio')};
 $('snTog').onclick=()=>{const c=document.body.classList.toggle('navmini');try{localStorage.setItem('navmini',c?'1':'')}catch(e){}};
@@ -1719,11 +1750,13 @@ async function renderSection(){const box=$('pBody');if(!box)return;const t=APP?P
   if(S.m&&!ROLE){box.innerHTML=chips+needLogin();return}
   const f={resumo:secResumo,inicio:secInicio,qualidade:secQual,financeiro:secFin,projetos:secPrj,aditivos:secAdt,diario:secDiario,prazos:secPrazos,ensaios:secEns,comunic:secCom,docs:secDocs,equipe:secEquipe,historico:secHist,cadastro:secCad}[S.id]||secInicio;
   const seq=(renderSection.n=(renderSection.n||0)+1);
-  if(ROLE&&!['qualidade','inicio'].includes(S.id)&&!SECLOAD){box.innerHTML=chips+'<p class="meta">Carregando…</p>'}
+  if(ROLE&&!['qualidade','inicio'].includes(S.id)&&!SECLOAD){box.innerHTML=chips+'<div class="skel" aria-label="Carregando"><i></i><i></i><i></i></div>'}
   if(ROLE)await loadSec();if(seq!==renderSection.n)return;
-  box.innerHTML=chips+f();afterSec(S.id)}
+  box.innerHTML=chips+f();cardify(box);afterSec(S.id)}
+function cardify(root){if(!root)return;root.querySelectorAll('table.dt,table.cront').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(!h.length)return;t.classList.add('cdz');
+  t.querySelectorAll('tbody tr').forEach(tr=>{let i=0;[...tr.children].forEach(td=>{if(!td.hasAttribute('data-l'))td.setAttribute('data-l',h[i]||'');i+=+(td.getAttribute('colspan')||1)})})})}
 function afterSec(id){if(id==='inicio'){drawEvo();renderNav()}
-  if(id==='financeiro'){if($('cronBox'))renderCron();if($('finBox'))renderFin()}
+  if(id==='financeiro'){applyFt();if($('cronBox'))renderCron();if($('finBox'))renderFin().then(()=>{applyFt();cardify($('finBox'))})}
   if(id==='aditivos')renderAdtLim();
   if(id==='diario')loadWeather()}
 function refreshSec(){SECLOAD=null;renderSection();renderNav()}
@@ -1751,7 +1784,7 @@ $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-g
   ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(!r)return;if(rdoOk(r))repRdo(r);else{banner(`Este RDO ainda não pode ser gerado. Falta: ${rdoFalta(r).join(', ')}.`);openRdo(r.data)}},
     med:()=>openMed(),adt:()=>openAdt(),ter:()=>openTermo(),xls:()=>exportFVS(),prj:()=>editPrj(null),prjR:()=>editPrj((PRJ||[]).find(x=>x.id===id),true),prjE:()=>editPrj((PRJ||[]).find(x=>x.id===id)),
     ens:()=>editEns(null),ensE:()=>editEns((ENS||[]).find(x=>x.id===id)),com:()=>editCom(null),comE:()=>editCom((COM||[]).find(x=>x.id===id)),comR:()=>respCom((COM||[]).find(x=>x.id===id)),comP:()=>repCom((COM||[]).find(x=>x.id===id)),
-    prz:()=>editPrazo(null),obs:()=>{PRJOBS=!PRJOBS;renderSection()},lb:()=>{const L=galList();LB={list:L,i:Math.max(0,L.findIndex(c=>c.id===id))};showLB()},qv:()=>{QV=id;renderSection()},nct:()=>{QNC=id;renderSection()},desP:()=>repDesemp(),reaj:()=>editReaj(),reajP:()=>repReaj(),resP:()=>repResumo(),prjd:()=>{PRJD=id;renderSection()}}[k]||(()=>{}))()});
+    prz:()=>editPrazo(null),obs:()=>{PRJOBS=!PRJOBS;renderSection()},lb:()=>{const L=galList();LB={list:L,i:Math.max(0,L.findIndex(c=>c.id===id))};showLB()},qv:()=>{QV=id;renderSection()},nct:()=>{QNC=id;renderSection()},ftab:()=>{FTAB=id;applyFt()},capa:()=>pickCapa(),desP:()=>repDesemp(),reaj:()=>editReaj(),reajP:()=>repReaj(),resP:()=>repResumo(),prjd:()=>{PRJD=id;renderSection()}}[k]||(()=>{}))()});
 $('painel').addEventListener('change',e=>{if(e.target.id==='qvSel'){QV=e.target.value;renderSection()}if(e.target.id==='prjQ'){PRJQ=e.target.value;renderSection()}});
 
 // ---------- desempenho da empreiteira ----------
@@ -1829,7 +1862,7 @@ function secResumo(){const ab=ncList().filter(ncIsOpen),late=ab.filter(ncLate);l
    <div class="pcard"><h2>Desempenho da empreiteira</h2>${desempHtml()}</div>`;
   secResumo.last=body;
   return shead('Resumo para a chefia','Visão geral da obra em uma página: andamento, contrato, prazo, pontos de atenção e desempenho da empreiteira.',`<button class="btn pri" data-act="resP">Imprimir resumo</button>`)+(ROLE==='chefia'?'<div class="pcard chefnote"><b>Acesso de consulta.</b> Você vê tudo da obra, mas não altera nada.</div>':'')+body}
-function repResumo(){secResumo();showRep('Resumo da obra',`<div class="paper">${repHead('Resumo da obra',fmtD(today()),'RES-'+today().replace(/-/g,''),[['Data',fmtD(today())],['Ambientes',SECTORS.length],['NCs abertas',ncList().filter(ncIsOpen).length]])}<div class="resp">${secResumo.last}</div></div>`,'landscape')}
+function repResumo(){secResumo();showRep('Resumo da obra',`<div class="paper">${repHead('Resumo da obra',fmtD(today()),'RES-'+today().replace(/-/g,''),[['Data',fmtD(today())],['Ambientes',SECTORS.length],['NCs abertas',ncList().filter(ncIsOpen).length]])}${capaFig()}<div class="resp">${secResumo.last}</div></div>`,'landscape')}
 
 // ---------- Início ----------
 const obRes=id=>{try{return JSON.parse(localStorage.getItem('res_'+id)||'null')}catch(e){return null}};
@@ -1854,7 +1887,7 @@ const ADST=['Solicitado','Aprovado','Enviado','Indeferido'];
 const adcAberto=x=>x.status!=='Enviado'&&x.status!=='Indeferido';
 const adcNome=x=>`Aditivo de ${x.tipo==='custo'?'custo':'prazo'}${x.numero?' nº '+x.numero:''}`;
 function adcFalta(x){if(!adcAberto(x)||!x.prazo_envio)return null;return dDays(x.prazo_envio)}
-function adcAviso(){if(adcAviso.feito||!ROLE||isEmp())return;const L=(ADC||[]).filter(x=>{const d=adcFalta(x);return d!=null&&d<=(x.aviso_dias||7)});if(!L.length)return;adcAviso.feito=1;
+function adcAviso(){renderBell();return;if(adcAviso.feito||!ROLE||isEmp())return;const L=(ADC||[]).filter(x=>{const d=adcFalta(x);return d!=null&&d<=(x.aviso_dias||7)});if(!L.length)return;adcAviso.feito=1;
   const x=L.sort((a,b)=>a.prazo_envio.localeCompare(b.prazo_envio))[0],d=adcFalta(x);
   banner(`⚠ ${adcNome(x)}: ${d<0?`prazo para envio venceu há ${-d} dia(s)`:d===0?'o prazo para envio termina hoje':`faltam ${d} dia(s) para o prazo de envio`} (${fmtD(x.prazo_envio)})${L.length>1?` · mais ${L.length-1} aditivo(s) perto do prazo`:''}.`)}
 function adcAlerta(){if(!ROLE)return'';const perto=(ADC||[]).filter(x=>{const d=adcFalta(x);return d!=null&&d<=(x.aviso_dias||7)});if(!perto.length)return'';
@@ -1880,7 +1913,7 @@ function adcCard(){if(!ROLE)return'';const L=(ADC||[]).slice().sort((a,b)=>(adcA
    ${perto.length?`<div class="adal">⚠ <b>${perto.length} aditivo${perto.length>1?'s':''}</b> perto do prazo limite para envio: ${perto.map(x=>`${esc(adcNome(x))} (${fmtD(x.prazo_envio)})`).join(', ')}.</div>`:''}
    <div class="mtot"><div><span>Em andamento</span><b>${ab.length}</b></div><div><span>Custo solicitado</span><b>${brl(vS)}</b></div><div><span>Custo aprovado</span><b>${brl(vA)}</b></div><div><span>Prazo aprovado</span><b>${dA} dias</b></div></div>
    ${L.length?`<div class="tw"><table class="dt adt"><thead><tr><th>Aditivo</th><th>Tipo</th><th>Solicitação</th><th>Solicitado</th><th>Aprovação</th><th>Aprovado</th><th>Prazo p/ envio</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr class="rowlink ${adcAberto(x)?'':'obs'}" data-act="adcE" data-id="${x.id}"><td><b>${esc(x.numero?'Nº '+x.numero:'—')}</b>${x.objeto?`<div class="meta">${esc(x.objeto)}</div>`:''}</td><td><span class="adk ${x.tipo}">${x.tipo==='custo'?'Custo':'Prazo'}</span></td><td>${fmtD(x.data_solicitacao)||'—'}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados!=null?x.dias_solicitados+' dias':'—')}</td><td>${fmtD(x.data_aprovacao)||'—'}</td><td>${x.tipo==='custo'?(x.valor_aprovado!=null?brl(x.valor_aprovado):'—'):(x.dias_aprovados!=null?x.dias_aprovados+' dias':'—')}</td><td>${falta(x)}</td><td><span class="ads ${x.status.toLowerCase()}">${esc(x.status)}</span>${x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')&&canWrite&&HASLIC?`<div><button class="lnk" data-act="adcItens" data-id="${x.id}">lançar itens ›</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`
-     :`<p class="meta">Nenhum aditivo registrado.${canWrite?' Use “+ Novo aditivo” para acompanhar a solicitação, a aprovação e o prazo limite para envio.':''}</p>`}
+     :`${emp('⚖️','Nenhum aditivo registrado','Acompanhe a solicitação, a aprovação e o prazo limite para envio de cada aditivo.',canWrite?'<button class="btn pri" data-act="adcN">+ Novo aditivo</button>':'')}`}
    <p class="meta">O aviso aparece aqui, no Início, em Prazos e alertas e no topo do painel alguns dias antes do prazo limite para envio (padrão: 7 dias; dá para mudar em cada aditivo). Os dias aprovados nos aditivos de prazo já entram no término do contrato.</p></div>`}
 function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solicitado',aviso_dias:7,numero:((ADC||[]).reduce((m,r)=>Math.max(m,r.numero||0),0)+1)};
   const f=(id,lab,type,val,extra)=>`<label ${extra||''}>${lab}<input type="${type}" id="${id}" value="${esc(val??'')}" ${type==='number'?'step="0.01" min="0"':''}></label>`;
@@ -1934,7 +1967,7 @@ function secInicio(){const ab=ncList().filter(ncIsOpen);let lib=0;SECTORS.forEac
   setTimeout(ncOutras,0);
   const dF=fim?dDays(fim):null,late=ab.filter(ncLate).length;
   const stat=(ic,v,l,sub,cl)=>`<div class="hst ${cl||''}"><span class="hsi">${ic}</span><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
-  const hero=`<div class="hhero"><div class="hh-ring">${ring(pct,132)}<span>dos itens<br>liberados</span></div>
+  const cu=capaUrl(),hero=`<div class="hhero${cu?' hcapa':''}"${cu?` style="--capa:url('${esc(cu)}')"`:''}>${canWrite&&!APP?`<button class="hcapab" data-act="capa" title="${cu?'Trocar':'Colocar'} a foto de capa da obra">📷 ${cu?'Trocar foto':'Foto de capa'}</button>`:''}<div class="hh-ring">${ring(pct,132)}<span>dos itens<br>liberados</span></div>
     <div class="hh-main"><span class="hh-k">${esc((O.etiquetas||[])[0]||'Obra')}</span><h2>${esc(O.tituloCurto||O.titulo)}</h2>
      <div class="hh-stats">${stat('🏠',`${lib}<em>/${SECTORS.length}</em>`,SECTORS.some(x=>x.m)?'frentes liberadas':'ambientes liberados')}
       ${stat('⚠️',ab.length,'NCs abertas',late?`${late} vencida${late>1?'s':''}`:'',ab.length?'bad':'ok')}
@@ -1956,16 +1989,19 @@ function secQual(){QV=QV||view;const all=ncList(),L={ab:all.filter(ncIsOpen),cor
    `<div class="pcard"><h2>Liberação por serviço (obra toda)</h2><table class="svt"><tbody>${sv.map(x=>{const p=Math.round((x.c+x.na)/x.t*100),w=n=>(n/x.t*100).toFixed(1)+'%';return `<tr><td>${ixOf(x.v)}. ${esc(x.v.n)}</td><td class="svb"><div class="mini"><span style="width:${w(x.c)};background:var(--c)"></span><span style="width:${w(x.na)};background:var(--na)"></span><span style="width:${w(x.nc)};background:var(--nc)"></span></div></td><td class="num">${p}%</td><td class="num">${x.nc?`<b style="color:var(--nc)">${x.nc} NC</b>`:''}</td></tr>`}).join('')}</tbody></table></div>
    <div class="pcard"><h2>Desempenho da empreiteira <button class="btn sm" data-act="desP" style="float:right">Imprimir</button></h2>${desempHtml()}</div>
    <div class="pcard"><h2>Não conformidades</h2><div class="ncf">${[['ab','Abertas'],['cor','Corrigidas · conferir'],['late','Vencidas'],['res','Resolvidas']].map(([k,n])=>`<button data-act="nct" data-id="${k}" aria-pressed="${QNC===k}">${n} (${L[k].length})</button>`).join('')}</div>
-    ${L[QNC].length?`<div class="tw"><table class="dt"><thead><tr><th>Nº</th><th>Ambiente</th><th>Item</th><th>Descrição</th><th>Responsável</th><th>Prazo</th><th>Retido</th><th>Status</th></tr></thead><tbody>${L[QNC].map(n=>`<tr data-go="nc:${esc(n.setor)}|${esc(n.servico)}|${esc(n.item)}" class="rowlink"><td><b>${ncNum(n)}</b></td><td>${esc(byId[n.setor].n)}<div class="meta">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao||'')}</td><td>${esc(n.responsavel||'—')}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td class="num">${window.LICIT&&ncIsOpen(n)?brl(ncValor(n)):'—'}</td><td>${esc(n.status)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Nenhuma NC nesta lista.</p>'}</div>
+    ${L[QNC].length?`<div class="tw"><table class="dt"><thead><tr><th>Nº</th><th>Ambiente</th><th>Item</th><th>Descrição</th><th>Responsável</th><th>Prazo</th><th>Retido</th><th>Status</th></tr></thead><tbody>${L[QNC].map(n=>`<tr data-go="nc:${esc(n.setor)}|${esc(n.servico)}|${esc(n.item)}" class="rowlink"><td><b>${ncNum(n)}</b></td><td>${esc(byId[n.setor].n)}<div class="meta">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao||'')}</td><td>${esc(n.responsavel||'—')}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td class="num">${window.LICIT&&ncIsOpen(n)?brl(ncValor(n)):'—'}</td><td>${esc(n.status)}</td></tr>`).join('')}</tbody></table></div>`:emp('✅','Nenhuma NC nesta lista','')}</div>
    <div class="pcard"><h2>Serviço × Ambiente <select id="qvSel" class="insel">${VIEWS.map(v=>`<option value="${v.id}" ${v.id===QV?'selected':''}>${esc(v.n)}</option>`).join('')}</select></h2><p class="meta">Toque numa célula para abrir o ambiente no serviço. "—" = serviço não existe no ambiente.</p>${svcMatrix(QV)}</div>
-   <div class="pcard"><h2>Recebimentos (${recs.length})</h2>${recs.length?`<table class="dt"><thead><tr><th>Ambiente</th><th>Data</th><th>Fiscal</th><th>Empreiteira</th></tr></thead><tbody>${recs.map(r=>`<tr><td>${esc(byId[r.setor].n)}</td><td>${fmtD(r.data)}</td><td>${esc(r.fiscal_nome||'')}</td><td>${esc(r.emp_nome||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhum ambiente recebido ainda. O recebimento é feito na ficha do ambiente, depois de todos os serviços liberados.</p>'}</div>`}
+   <div class="pcard"><h2>Recebimentos (${recs.length})</h2>${recs.length?`<table class="dt"><thead><tr><th>Ambiente</th><th>Data</th><th>Fiscal</th><th>Empreiteira</th></tr></thead><tbody>${recs.map(r=>`<tr><td>${esc(byId[r.setor].n)}</td><td>${fmtD(r.data)}</td><td>${esc(r.fiscal_nome||'')}</td><td>${esc(r.emp_nome||'')}</td></tr>`).join('')}</tbody></table>`:emp('🏁','Nenhum ambiente recebido ainda','O recebimento é feito na ficha do ambiente, depois de todos os serviços liberados.')}</div>`}
 
 // ---------- Financeiro ----------
+let FTAB='med';const FTABS=[['med','Medições'],['cron','Cronograma'],['reaj','Reajuste'],['ret','Retido por NC'],['abc','Curva ABC'],['qtd','Quantidades e equipe']];
+function applyFt(){document.querySelectorAll('#pBody [data-ft]').forEach(e=>e.classList.toggle('ftoff',e.dataset.ft!==FTAB));document.querySelectorAll('#pBody [data-act="ftab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===FTAB))}
 function secFin(){const act=(canWrite?`<button class="btn" data-act="med">Novo boletim de medição</button>`:'')+(ROLE?`<button class="btn" data-act="pkg">Pacote para o processo</button>`:'')+`<button class="btn" data-go="sec:aditivos">Aditivos ›</button>`;
   const meds=(MEDS||[]).slice().reverse();
   return shead('Financeiro','Cronograma, medições, valor retido por NC, curva ABC e equipe.',act)+
-   (meds.length?`<div class="pcard"><h2>Boletins de medição (${meds.length})</h2><table class="dt"><thead><tr><th>Nº</th><th>Período</th><th>Emissão</th><th class="num">Valor medido</th></tr></thead><tbody>${meds.map(m=>`<tr><td><b>${m.numero??'—'}</b></td><td>${m.ini?fmtD(m.ini)+' a '+fmtD(m.fim):fmtD(m.data)}</td><td>${fmtD(m.data)}</td><td class="num">${brl((m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0))}</td></tr>`).join('')}</tbody></table><p class="meta" style="margin-top:8px">Para abrir, imprimir ou editar um boletim, use "Novo boletim de medição" (a lista de boletins anteriores fica no topo da janela).</p></div>`:'')+
-   `<div class="pcard"><h2>Reajuste</h2>${reajHtml()}</div><div class="pcard"><h2>Cronograma da licitação × realizado</h2><div id="cronBox"><p class="meta">Carregando…</p></div></div><div id="finBox"></div>`}
+   `<div class="ftabs" role="tablist">${FTABS.map(([k,n])=>`<button role="tab" data-act="ftab" data-id="${k}" aria-selected="${FTAB===k}">${n}</button>`).join('')}</div>`+
+   (meds.length?`<div class="pcard" data-ft="med"><h2>Boletins de medição (${meds.length})</h2><table class="dt"><thead><tr><th>Nº</th><th>Período</th><th>Emissão</th><th class="num">Valor medido</th></tr></thead><tbody>${meds.map(m=>`<tr><td><b>${m.numero??'—'}</b></td><td>${m.ini?fmtD(m.ini)+' a '+fmtD(m.fim):fmtD(m.data)}</td><td>${fmtD(m.data)}</td><td class="num">${brl((m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0))}</td></tr>`).join('')}</tbody></table><p class="meta" style="margin-top:8px">Para abrir, imprimir ou editar um boletim, use "Novo boletim de medição" (a lista de boletins anteriores fica no topo da janela).</p></div>`:'')+
+   `<div class="pcard" data-ft="reaj"><h2>Reajuste</h2>${reajHtml()}</div><div class="pcard" data-ft="cron"><h2>Cronograma da licitação × realizado</h2><div id="cronBox"><div class="skel" aria-label="Carregando"><i></i><i></i><i></i></div></div></div><div id="finBox"></div>`}
 
 // ---------- Projetos ----------
 const DISC=['Arquitetura','Estrutura','Fundações','Elétrica','Hidrossanitário','Incêndio (PPCI)','Climatização','Cabeamento / CFTV','SPDA','Paisagismo','Orçamento / memorial','Outros'];
@@ -2027,8 +2063,8 @@ function wxHtml(w){if(!w||!w.daily)return'<p class="meta">Previsão indisponíve
 function galList(){const d0=Date.now()-14*864e5;return CMS.filter(c=>c.f&&c.at>=d0&&byId[c.s]&&photoUrl(c.f)).sort((a,b)=>b.at-a.at)}
 function secDiario(){const R=RDOS||[],tot=r=>(r.efetivo||[]).reduce((a,e)=>a+(+e.n||0),0);const G=galList(),days={};G.forEach(c=>{const k=new Date(c.at).toDateString();(days[k]=days[k]||[]).push(c)});
   return shead('Diário de obra','RDO do dia, efetivo, clima e fotos recentes.',canWrite?`<button class="btn pri" data-act="rdo">RDO de hoje</button><button class="btn" data-act="res">Resumo do dia</button>`:`<button class="btn" data-act="res">Resumo do dia</button>`)+
-   `<div class="pgrid"><div class="pcard"><h2>Tempo na obra</h2><div id="wxBox"><p class="meta">Carregando previsão…</p></div></div>
-    <div class="pcard"><h2>Últimos RDOs</h2>${R.length?`<table class="dt"><thead><tr><th>Nº</th><th>Data</th><th>Tempo</th><th class="num">Efetivo</th><th></th></tr></thead><tbody>${R.slice(0,12).map(r=>`<tr><td><b>${String(r.numero||0).padStart(3,'0')}</b></td><td>${fmtD(r.data)}</td><td>${esc(r.clima_manha||'—')} / ${esc(r.clima_tarde||'—')}</td><td class="num">${tot(r)}</td><td class="ra"><button class="btn sm" data-act="rdo" data-id="${esc(r.data)}">Abrir</button>${rdoOk(r)?`<button class="btn sm" data-act="rdoP" data-id="${r.id}">Imprimir</button>`:'<span class="meta" title="Faltam assinaturas">rascunho</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhum RDO registrado ainda.</p>'}</div></div>
+   `<div class="pgrid"><div class="pcard"><h2>Tempo na obra</h2><div id="wxBox"><div class="skel" aria-label="Carregando"><i></i><i></i><i></i></div></div></div>
+    <div class="pcard"><h2>Últimos RDOs</h2>${R.length?`<table class="dt"><thead><tr><th>Nº</th><th>Data</th><th>Tempo</th><th class="num">Efetivo</th><th></th></tr></thead><tbody>${R.slice(0,12).map(r=>`<tr><td><b>${String(r.numero||0).padStart(3,'0')}</b></td><td>${fmtD(r.data)}</td><td>${esc(r.clima_manha||'—')} / ${esc(r.clima_tarde||'—')}</td><td class="num">${tot(r)}</td><td class="ra"><button class="btn sm" data-act="rdo" data-id="${esc(r.data)}">Abrir</button>${rdoOk(r)?`<button class="btn sm" data-act="rdoP" data-id="${r.id}">Imprimir</button>`:'<span class="meta" title="Faltam assinaturas">rascunho</span>'}</td></tr>`).join('')}</tbody></table>`:emp('📓','Nenhum RDO ainda','Registre o diário de hoje: clima, efetivo, atividades e ocorrências.',canWrite?'<button class="btn pri" data-act="rdo">Registrar o RDO de hoje</button>':'')}</div></div>
    <div class="pcard"><h2>Fotos dos últimos 14 dias (${G.length})</h2>${G.length?Object.entries(days).map(([k,L])=>`<h3 class="dh">${new Date(L[0].at).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} · ${L.length} foto${L.length>1?'s':''}</h3><div class="pgal">${L.map(c=>`<button class="th" data-act="lb" data-id="${esc(c.id)}" title="${esc(byId[c.s].n+' — '+label(c.v,c.i))}"><img src="${esc(photoUrl(c.f))}" alt="" loading="lazy"><span>${esc(byId[c.s].n)}</span></button>`).join('')}</div>`).join(''):'<p class="meta">Nenhuma foto nos últimos 14 dias.</p>'}</div>`}
 
 // ---------- Prazos e alertas ----------
@@ -2036,7 +2072,7 @@ function secPrazos(){const A=agenda(),late=A.filter(a=>dDays(a.d)<0),w=A.filter(
   const grp=(t,L,c)=>L.length?`<div class="pcard"><h2 class="${c||''}">${t} (${L.length})</h2><ul class="agl">${L.map(agRow).join('')}</ul></div>`:'';
   return shead('Prazos e alertas','Junta automaticamente os prazos das NCs, das comunicações, a validade de ensaios e laudos, as medições e o término do contrato. Prazos avulsos (ART, seguro, licenças, alvará) podem ser incluídos à mão.',canWrite?`<button class="btn pri" data-act="prz">+ Prazo</button>`:'')+sqlWarn()+
    (CFG.inicio?'':`<div class="pcard warn">Informe a <b>data de início da obra</b> no Financeiro (cronograma) para calcular as medições e o término do contrato.</div>`)+
-   (A.length?grp('Vencidos',late,'late')+grp('Próximos 7 dias',w,'soon')+grp('De 8 a 30 dias',m)+grp('Depois de 30 dias',l):'<div class="pcard"><p class="meta">Nenhum prazo registrado.</p></div>')}
+   (A.length?grp('Vencidos',late,'late')+grp('Próximos 7 dias',w,'soon')+grp('De 8 a 30 dias',m)+grp('Depois de 30 dias',l):'<div class="pcard">'+emp('📅','Nenhum prazo registrado','Cadastre vencimentos de garantia, licenças e outros prazos para receber o aviso a tempo.',canWrite?'<button class="btn pri" data-act="prz">+ Novo prazo</button>':'')+'</div>')}
 const PRZT=['ART / RRT','Seguro-garantia','Licença / alvará','Vistoria Bombeiros','Concessionária','Reunião','Entrega','Outro'];
 function editPrazo(x){if(!canWrite)return;const b=x||{};
   openDlg(x?'Editar prazo':'Novo prazo',`<div class="fgrid"><label class="w2">Descrição<input type="text" id="pzT" value="${esc(b.titulo||'')}" placeholder="Ex.: Vencimento do seguro-garantia"></label>
@@ -2054,7 +2090,7 @@ const RESC={Aprovado:'tok',Reprovado:'tbad',Pendente:'tg'};
 function secEns(){const L=ENS||[];const ap=L.filter(x=>x.resultado==='Aprovado').length,rp=L.filter(x=>x.resultado==='Reprovado').length,pe=L.filter(x=>x.resultado==='Pendente').length,vc=L.filter(x=>x.validade&&dDays(x.validade)<0).length;
   return shead('Ensaios e laudos','Testes, laudos e ARTs da obra, com o arquivo, o resultado e a validade.',canWrite?`<button class="btn pri" data-act="ens">+ Ensaio ou laudo</button>`:'')+sqlWarn()+
    `<div class="pcard"><div class="mtot">${[['Aprovados',ap],['Reprovados',rp],['Pendentes',pe],['Vencidos',vc]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-   ${L.length?`<div class="tw"><table class="dt"><thead><tr><th>Tipo</th><th>Local / descrição</th><th>Data</th><th>Resultado</th><th>Validade</th><th>Responsável</th><th>Arquivo</th>${canWrite?'<th></th>':''}</tr></thead><tbody>${L.map(x=>{const dv=dDays(x.validade);return `<tr><td><b>${esc(x.tipo)}</b></td><td>${esc(x.local||'')}${x.descricao?`<div class="meta">${esc(x.descricao)}</div>`:''}</td><td>${fmtD(x.data)||'—'}</td><td><span class="tag ${RESC[x.resultado]||''}">${esc(x.resultado)}</span></td><td class="${dv!=null&&dv<0?'late':dv!=null&&dv<=30?'soonc':''}">${x.validade?fmtD(x.validade)+(dv<0?' · vencido':dv<=30?` · ${dv} d`:''):'—'}</td><td>${esc(x.responsavel||'—')}</td><td>${fileBtn(x.arquivo)}</td>${canWrite?`<td><button class="btn sm" data-act="ensE" data-id="${x.id}">Editar</button></td>`:''}</tr>`}).join('')}</tbody></table></div>`:'<p class="meta">Nenhum ensaio ou laudo registrado.</p>'}</div>`}
+   ${L.length?`<div class="tw"><table class="dt"><thead><tr><th>Tipo</th><th>Local / descrição</th><th>Data</th><th>Resultado</th><th>Validade</th><th>Responsável</th><th>Arquivo</th>${canWrite?'<th></th>':''}</tr></thead><tbody>${L.map(x=>{const dv=dDays(x.validade);return `<tr><td><b>${esc(x.tipo)}</b></td><td>${esc(x.local||'')}${x.descricao?`<div class="meta">${esc(x.descricao)}</div>`:''}</td><td>${fmtD(x.data)||'—'}</td><td><span class="tag ${RESC[x.resultado]||''}">${esc(x.resultado)}</span></td><td class="${dv!=null&&dv<0?'late':dv!=null&&dv<=30?'soonc':''}">${x.validade?fmtD(x.validade)+(dv<0?' · vencido':dv<=30?` · ${dv} d`:''):'—'}</td><td>${esc(x.responsavel||'—')}</td><td>${fileBtn(x.arquivo)}</td>${canWrite?`<td><button class="btn sm" data-act="ensE" data-id="${x.id}">Editar</button></td>`:''}</tr>`}).join('')}</tbody></table></div>`:emp('🧪','Nenhum ensaio ou laudo','Guarde aqui os laudos, ARTs e ensaios, com a validade de cada um.',canWrite?'<button class="btn pri" data-act="ens">+ Registrar ensaio ou laudo</button>':'')}</div>`}
 // lista com "Outro": ao escolher, aparece uma caixa para digitar o que é
 const OUTRO=/^Outros?$/;
 function selOutro(id,list,val,def){const v=val||def||list[0],known=list.includes(v),oth=list.find(t=>OUTRO.test(t));
@@ -2081,7 +2117,7 @@ function secCom(){const L=COM||[],ab=L.filter(c=>c.status==='Aberta');
   return shead('Comunicações','Notificações, ofícios e solicitações formais à empreiteira, com número, prazo de resposta e situação.',canWrite?`<button class="btn pri" data-act="com">+ Nova comunicação</button>`:'')+sqlWarn()+
    `<div class="pcard"><div class="mtot">${[['Total',L.length],['Aguardando resposta',ab.length],['Com prazo vencido',ab.filter(c=>c.prazo&&dDays(c.prazo)<0).length],['Respondidas / encerradas',L.length-ab.length]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
    ${L.length?`<div class="tw"><table class="dt"><thead><tr><th>Nº</th><th>Tipo</th><th>Data</th><th>Assunto</th><th>Para</th><th>Prazo</th><th>Situação</th><th></th></tr></thead><tbody>${L.map(c=>{const dv=dDays(c.prazo);return `<tr><td><b>${String(c.numero||0).padStart(3,'0')}</b></td><td>${esc(c.tipo)}</td><td>${fmtD(c.data)}</td><td>${esc(c.assunto)}${c.resposta?`<div class="meta">Resposta${c.respondida_em?' em '+fmtD(c.respondida_em):''}: ${esc(c.resposta)}</div>`:''}</td><td>${esc(c.destinatario||'—')}</td><td class="${c.status==='Aberta'&&dv<0?'late':''}">${fmtD(c.prazo)||'—'}</td><td><span class="tag ${c.status==='Aberta'?'tbad':c.status==='Respondida'?'tok':'tg'}">${esc(c.status)}</span></td>
-     <td class="ra"><button class="btn sm" data-act="comP" data-id="${c.id}">Imprimir</button>${canWrite?`${c.status==='Aberta'?`<button class="btn sm" data-act="comR" data-id="${c.id}">Registrar resposta</button>`:''}<button class="btn sm" data-act="comE" data-id="${c.id}">Editar</button>`:''}${fileBtn(c.arquivo).replace('<span class="meta">—</span>','')}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="meta">Nenhuma comunicação registrada.</p>'}</div>`}
+     <td class="ra"><button class="btn sm" data-act="comP" data-id="${c.id}">Imprimir</button>${canWrite?`${c.status==='Aberta'?`<button class="btn sm" data-act="comR" data-id="${c.id}">Registrar resposta</button>`:''}<button class="btn sm" data-act="comE" data-id="${c.id}">Editar</button>`:''}${fileBtn(c.arquivo).replace('<span class="meta">—</span>','')}</td></tr>`}).join('')}</tbody></table></div>`:emp('✉️','Nenhuma comunicação','Registre ofícios, notificações e respostas, com o prazo de cada uma.',canWrite?'<button class="btn pri" data-act="com">+ Nova comunicação</button>':'')}</div>`}
 function editCom(x){if(!canWrite)return;const b=x||{},nxt=Math.max(0,...(COM||[]).map(c=>+c.numero||0))+1;
   openDlg(x?`Editar comunicação nº ${b.numero}`:`Nova comunicação nº ${nxt}`,`<div class="fgrid"><label>Tipo${selOutro('cmT',COMT,b.tipo)}</label>
    <label>Data<input type="date" id="cmD" value="${esc(b.data||today())}"></label>
@@ -2120,7 +2156,7 @@ function secDocs(){const card=(k,ic,t,d)=>`<button class="doccard" data-act="${k
 
 // ---------- Equipe e acessos ----------
 async function loadMemb(){try{const {data,error}=await sb.from('membros').select('email,nome,papel,empresa');if(error)throw error;MEMB=data||[]}catch(e){MEMB=[]}if((APP?PSEC:tab)==='equipe')renderSection()}
-function secEquipe(){if(MEMB===null){loadMemb();return shead('Equipe e acessos')+'<p class="meta">Carregando…</p>'}
+function secEquipe(){if(MEMB===null){loadMemb();return shead('Equipe e acessos')+'<div class="skel" aria-label="Carregando"><i></i><i></i><i></i></div>'}
   const f=MEMB.filter(m=>(m.papel||'fiscal')==='fiscal'),e=MEMB.filter(m=>m.papel==='empreiteira');
   const tb=L=>L.length?`<table class="dt"><thead><tr><th>Nome</th><th>E-mail</th><th>Empresa</th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.nome||'—')}</b></td><td>${esc(m.email)}</td><td>${esc(m.empresa||'—')}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Ninguém cadastrado.</p>';
   return shead('Equipe e acessos','Quem pode entrar no painel. Fiscais marcam e alteram tudo; a empreiteira só informa correções de NC com foto.')+
@@ -2133,7 +2169,7 @@ function secEquipe(){if(MEMB===null){loadMemb();return shead('Equipe e acessos')
 const PAPN={admin:'Administrador',fiscal:'Fiscal',empreiteira:'Empreiteira',chefia:'Chefia (só consulta)'};
 loadMemb=async function(){try{const q=HASOBRA?sb.from('obra_membros').select('email,nome,papel,empresa').eq('obra',OID):sb.from('membros').select('email,nome,papel,empresa');
   const {data,error}=await q;if(error)throw error;MEMB=data||[]}catch(e){MEMB=[]}if((APP?PSEC:tab)==='equipe')renderSection()};
-secEquipe=function(){if(MEMB===null){loadMemb();return shead('Equipe e acessos')+'<p class="meta">Carregando…</p>'}
+secEquipe=function(){if(MEMB===null){loadMemb();return shead('Equipe e acessos')+'<div class="skel" aria-label="Carregando"><i></i><i></i><i></i></div>'}
   const G=[['admin','Administradores'],['fiscal','Fiscalização'],['empreiteira','Empreiteira'],['chefia','Chefia (só consulta)']];
   const tb=L=>L.length?`<table class="dt"><thead><tr><th>Nome</th><th>E-mail</th><th>Empresa</th>${isAdm()?'<th></th>':''}</tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.nome||'—')}</b></td><td>${esc(m.email)}</td><td>${esc(m.empresa||'—')}</td>${isAdm()?`<td class="ra"><button class="btn sm" data-act="memE" data-id="${esc(m.email)}">Editar</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="meta">Ninguém cadastrado.</p>';
   return shead('Equipe e acessos',`Quem pode entrar nesta obra. Administradores cuidam da equipe e do cadastro da obra; fiscais marcam e alteram tudo; a empreiteira só informa a correção das NCs, com foto.`,isAdm()&&HASOBRA?`<button class="btn pri" data-act="mem">+ Incluir pessoa</button>`:'')+
@@ -2171,15 +2207,15 @@ function audDesc(a){const r=a.depois||a.antes||{},sx=byId[r.setor],amb=sx?sx.n:(
     if(ch.length)t+=`<div class="audch">${ch.slice(0,4).map(k=>`${esc(k)}: ${esc(shortV(a.antes[k]))} → ${esc(shortV(a.depois[k]))}`).join(' · ')}${ch.length>4?' …':''}</div>`}
   return t}
 const audRow=a=>`<li class="aud ${a.acao.toLowerCase()}"><span class="audw"><b>${new Date(a.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</b><small>${esc(a.usuario||'')}</small></span><span class="audt"><span class="agk">${esc(TBN[a.tabela]||a.tabela)}</span>${esc(ACN[a.acao]||a.acao)} · ${audDesc(a)}</span></li>`;
-function secHist(){if(AUD===null){loadAud().then(()=>{if((APP?PSEC:tab)==='historico')renderSection()});return shead('Histórico de alterações')+'<p class="meta">Carregando…</p>'}
+function secHist(){if(AUD===null){loadAud().then(()=>{if((APP?PSEC:tab)==='historico')renderSection()});return shead('Histórico de alterações')+'<div class="skel" aria-label="Carregando"><i></i><i></i><i></i></div>'}
   if(AUD.err)return shead('Histórico de alterações')+`<div class="pcard warn">${AUD.err==='sql'?'O histórico ainda não foi ativado no banco: rode o arquivo <code>SQL-estrutura-v2.sql</code> no Supabase.':'Não foi possível carregar o histórico (sem internet).'}</div>`;
   const us=[...new Set(AUD.map(a=>a.usuario).filter(Boolean))].sort(),tbs=[...new Set(AUD.map(a=>a.tabela))];
   const L=AUD.filter(a=>(!AUDF.t||a.tabela===AUDF.t)&&(!AUDF.u||a.usuario===AUDF.u)).slice(0,400);
   return shead('Histórico de alterações','Tudo o que foi incluído, alterado ou excluído nesta obra, com quem fez e quando. Este registro é gravado pelo próprio banco e ninguém consegue alterar ou apagar — nem o fiscal.',`<button class="btn" data-act="audR">Atualizar</button>`)+
    `<div class="pcard"><div class="prjbar"><label>Tipo <select id="audT" class="insel"><option value="">Todos</option>${tbs.map(t=>`<option value="${t}" ${AUDF.t===t?'selected':''}>${esc(TBN[t]||t)}</option>`).join('')}</select></label>
      <label>Pessoa <select id="audU" class="insel"><option value="">Todas</option>${us.map(u=>`<option ${AUDF.u===u?'selected':''}>${esc(u)}</option>`).join('')}</select></label><span class="meta">${L.length} de ${AUD.length} registros</span></div>
-    ${L.length?`<ul class="audl">${L.map(audRow).join('')}</ul>`:'<p class="meta">Nenhuma alteração registrada ainda. O histórico começa a contar a partir da ativação no banco.</p>'}</div>`}
-async function openHist(sid){const s=byId[sid];if(!s)return;openDlg('Histórico — '+esc(s.n),'<p class="meta">Carregando…</p>','<button class="btn pri" id="hiX">Fechar</button>',true);$('hiX').onclick=closeDlg;
+    ${L.length?`<ul class="audl">${L.map(audRow).join('')}</ul>`:emp('🕓','Nenhuma alteração registrada ainda','Tudo o que for incluído, alterado ou excluído aparece aqui, com quem fez e quando.')}</div>`}
+async function openHist(sid){const s=byId[sid];if(!s)return;openDlg('Histórico — '+esc(s.n),'<div class="skel" aria-label="Carregando"><i></i><i></i><i></i></div>','<button class="btn pri" id="hiX">Fechar</button>',true);$('hiX').onclick=closeDlg;
   await loadAud();const L=(AUD||[]).filter(a=>{const r=a.depois||a.antes||{};return r.setor===sid});
   if(!$('hiX'))return;$('dbox').querySelector('.dbody').innerHTML=AUD.err?'<p class="meta">Histórico ainda não ativado no banco.</p>':L.length?`<ul class="audl">${L.map(audRow).join('')}</ul>`:'<p class="meta">Nenhuma alteração registrada neste ambiente desde a ativação do histórico.</p>'}
 $('painel').addEventListener('change',e=>{if(e.target.id==='audT'){AUDF.t=e.target.value;renderSection()}if(e.target.id==='audU'){AUDF.u=e.target.value;renderSection()}});
