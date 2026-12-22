@@ -259,7 +259,7 @@ h3{font-size:13px;color:var(--mute);margin:16px 18px 8px;font-weight:600}
 .medt tr.sg td{background:#f3f5f9;color:#41506b;font-weight:600;font-size:12px}
 .cronh{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:12px;align-items:end;margin-bottom:8px}.cronh label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 @media(max-width:700px){.cronh{grid-template-columns:1fr}}
-#cronFig{height:240px}#cronFig svg{width:100%;height:100%}
+#cronFig{height:380px;margin:6px 0 4px}#cronFig svg{width:100%;height:100%}@media(max-width:700px){#cronFig{height:280px}}
 .cront{width:100%;border-collapse:collapse;font-size:13px}.cront th{text-align:left;font-size:12px;color:var(--mute);padding:6px;border-bottom:1px solid var(--line)}.cront td{padding:6px;border-bottom:1px solid #eef0f3}.cront td.n{text-align:right;white-space:nowrap}.cront small{color:var(--mute)}.cront td.neg{color:var(--nc);font-weight:700}.cront td.pos{color:var(--c);font-weight:700}
 .licit{margin:6px 0 10px;border:1px solid #d5dbe5;border-radius:10px;background:#f7f9fc;padding:0 10px;font-size:13px}div.licit{padding:8px 10px}
 .licit summary{cursor:pointer;padding:9px 0;font-weight:600;color:#1F3864}.licit .lw{overflow:auto;max-height:340px}
@@ -843,6 +843,10 @@ body.app .fchips,body:not([data-sec=mapa]) .fchips{display:none}body:not(.app) #
 .svt.svq{max-width:1000px;margin:6px auto 0;table-layout:fixed}.svt.svq th{font-size:12px;color:var(--mute);font-weight:600;padding:6px;border-bottom:2px solid var(--line)}
 .svt.svq th:nth-child(1),.svt.svq td:nth-child(1){width:44%}.svt.svq th:nth-child(2),.svt.svq td:nth-child(2){width:30%}.svt.svq th:nth-child(3),.svt.svq td:nth-child(3){width:12%}.svt.svq th:nth-child(4),.svt.svq td:nth-child(4){width:14%}
 .svt.svq td{padding:8px 6px}.svt.svq .svb .mini{width:100%;max-width:260px;height:10px}
+
+.bmtag{display:inline-block;font-size:11.5px;font-weight:600;color:#1d4f91;background:#eef4ff;border-radius:6px;padding:0 6px;margin-left:2px}.bmtag.over{color:#8a4b00;background:#fff3e0}
+.bmover{color:#b26a00}.bmov{margin-top:12px;padding:10px 12px;border:1px solid #f5d28a;background:#fffaf0;border-radius:12px}.bmov>b{display:block;margin-bottom:6px;color:#8a4b00}
+.svt.svq.bmq th:nth-child(1),.svt.svq.bmq td:nth-child(1){width:38%}.svt.svq.bmq th:nth-child(2),.svt.svq.bmq td:nth-child(2){width:26%}.svt.svq.bmq th:nth-child(n+3),.svt.svq.bmq td:nth-child(n+3){width:12%}
 </style>
 </head>
 <body>
@@ -913,11 +917,11 @@ body.app .fchips,body:not([data-sec=mapa]) .fchips{display:none}body:not(.app) #
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612221512"></script>
+<script src="config.js?v=202612221539"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612221512"></script>
-<script src="didatica.js?v=202612221512"></script>
-<script src="app.js?v=202612221512"></script>
+<script src="obras.js?v=202612221539"></script>
+<script src="didatica.js?v=202612221539"></script>
+<script src="app.js?v=202612221539"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </body>
 </html>
