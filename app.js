@@ -2007,14 +2007,14 @@ function repMensal(ym,fotos){const [y,m]=ym.split('-').map(Number),t0=new Date(y
 // ---------- comparativo entre obras ----------
 let CMP=null;
 async function loadCmp(){const out=[];for(const o of OBRAS){const r={o,res:obRes(o.id),err:false};
-  try{const [nc,me,rd,ad,cf]=await Promise.all([sb.from('ncs').select('status,prazo,aberta_em').eq('obra',o.id),sb.from('medicoes').select('valor,linhas,fim,data').eq('obra',o.id),sb.from('rdo').select('data,efetivo,seguranca').eq('obra',o.id).order('data',{ascending:false}).limit(1),sb.from('aditivos_ctrl').select('status,tipo').eq('obra',o.id),sb.from('config').select('k,v').eq('obra',o.id)]);
+  try{const [nc,me,rd,ad,cf]=await Promise.all([sb.from('ncs').select('status,prazo,aberta_em').eq('obra',o.id),sb.from('medicoes').select('valor,linhas,fim,data').eq('obra',o.id),sb.from('rdo').select('data,efetivo,seguranca').eq('obra',o.id).order('data',{ascending:false}).limit(1),sb.from('aditivos_ctrl').select('status,tipo,novo_termino').eq('obra',o.id),sb.from('config').select('k,v').eq('obra',o.id)]);
     if(nc.error)throw nc.error;const N=nc.data||[],open=N.filter(n=>n.status!=='Resolvida');r.nc=open.length;r.late=open.filter(n=>n.status==='Aberta'&&n.prazo&&n.prazo<today()).length;
-    r.med=(me.data||[]).reduce((a,m)=>a+medVal(m),0);r.rdo=(rd.data||[])[0]||null;r.adc=(ad.data||[]).filter(x=>!['Aprovado','Indeferido','Cancelado','Arquivado'].includes(x.status)).length;
+    r.med=(me.data||[]).reduce((a,m)=>a+medVal(m),0);r.rdo=(rd.data||[])[0]||null;r.adc=(ad.data||[]).filter(x=>!['Aprovado','Enviado','Indeferido','Cancelado','Arquivado'].includes(x.status)).length;r.term=(ad.data||[]).filter(x=>x.tipo==='prazo'&&(x.status==='Aprovado'||x.status==='Enviado')&&x.novo_termino).map(x=>String(x.novo_termino).slice(0,10)).sort().pop()||null;
     const C=Object.fromEntries((cf.data||[]).map(x=>[x.k,x.v]));r.inicio=C.inicio||null}catch(e){r.err=true}out.push(r)}
   CMP=out;if((APP?PSEC:tab)==='compar')renderSection()}
 function secCompar(){if(!CMP){loadCmp();return shead('Comparativo de obras')+'<div class="skel"><i></i><i></i></div>'}
   const k=(v,l,cl)=>`<div class="cmk ${cl||''}"><b>${v}</b><span>${l}</span></div>`;
-  const cards=CMP.map(r=>{const s=r.res,pct=s?s.pct:null,fim=s&&s.fim,dF=fim?dDays(fim):null,cur=r.o.id===OID;
+  const cards=CMP.map(r=>{const s=r.res,pct=s?s.pct:null,fim=r.o.id===OID?(contractEnd()||(s&&s.fim)):(r.term||(s&&s.fim)),dF=fim?dDays(fim):null,cur=r.o.id===OID;
     return `<div class="cmc${cur?' cur':''}"><div class="cmh">${ring(pct||0,70)}<div><b>${esc(r.o.n)}</b><small>${esc(r.o.d||'')}</small>${cur?'<em>obra aberta agora</em>':''}</div></div>
      ${r.err?'<p class="meta">Sem acesso aos dados desta obra.</p>':`<div class="cmks">${k(s?`${s.lib}/${s.n}`:'—','liberados')}${k(r.nc,'NCs abertas',r.late?'zbad':r.nc?'zwarn':'zok')}${k(r.late,'NCs vencidas',r.late?'zbad':'')}
        ${k(s&&s.tot?Math.round(r.med/s.tot*100)+'%':brl(r.med).replace(/,\d\d$/,''),s&&s.tot?'medido':'medido (R$)')}${k(dF==null?'—':dF<0?`${-dF} d`:`${dF} d`,dF!=null&&dF<0?'de atraso':'até o término',dF==null?'':dF<0?'zbad':dF<=30?'zwarn':'')}${k(r.adc,'aditivos em andamento',r.adc?'zwarn':'')}</div>
@@ -2024,7 +2024,7 @@ function secCompar(){if(!CMP){loadCmp();return shead('Comparativo de obras')+'<d
   return shead('Comparativo de obras','As obras lado a lado: avanço, NCs, medição, prazo e aditivos.',`<button class="btn" data-act="cmpR">Atualizar</button>`)+
    `<div class="cmg">${cards}</div>
    ${rows.length>1?`<div class="pcard"><h2>Tabela comparativa</h2><div class="tw"><table class="dt"><thead><tr><th>Indicador</th>${rows.map(r=>`<th>${esc(r.o.n)}</th>`).join('')}</tr></thead><tbody>
-    ${[['Avanço (itens liberados)',r=>r.res?r.res.pct+'%':'—'],['Ambientes / frentes liberados',r=>r.res?`${r.res.lib} de ${r.res.n}`:'—'],['NCs abertas',r=>r.nc],['NCs vencidas',r=>r.late?`<b style="color:#b42318">${r.late}</b>`:'0'],['Valor do contrato',r=>r.res&&r.res.tot?brl(r.res.tot):'—'],['Medido',r=>brl(r.med)+(r.res&&r.res.tot?` (${Math.round(r.med/r.res.tot*100)}%)`:'')],['Término previsto',r=>r.res&&r.res.fim?fmtD(r.res.fim):'—'],['Início',r=>r.inicio?fmtD(r.inicio):'—'],['Aditivos em andamento',r=>r.adc],['Último RDO',r=>r.rdo?fmtD(r.rdo.data):'—']].map(([n,f])=>`<tr><td><b>${n}</b></td>${rows.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`:''}`}
+    ${[['Avanço (itens liberados)',r=>r.res?r.res.pct+'%':'—'],['Ambientes / frentes liberados',r=>r.res?`${r.res.lib} de ${r.res.n}`:'—'],['NCs abertas',r=>r.nc],['NCs vencidas',r=>r.late?`<b style="color:#b42318">${r.late}</b>`:'0'],['Valor do contrato',r=>r.res&&r.res.tot?brl(r.res.tot):'—'],['Medido',r=>brl(r.med)+(r.res&&r.res.tot?` (${Math.round(r.med/r.res.tot*100)}%)`:'')],['Término previsto',r=>{const f=r.o.id===OID?(contractEnd()||(r.res&&r.res.fim)):(r.term||(r.res&&r.res.fim));return f?fmtD(f):'—'}],['Início',r=>r.inicio?fmtD(r.inicio):'—'],['Aditivos em andamento',r=>r.adc],['Último RDO',r=>r.rdo?fmtD(r.rdo.data):'—']].map(([n,f])=>`<tr><td><b>${n}</b></td>${rows.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`:''}`}
 
 // ---------- Início ----------
 const obRes=id=>{try{return JSON.parse(localStorage.getItem('res_'+id)||'null')}catch(e){return null}};
