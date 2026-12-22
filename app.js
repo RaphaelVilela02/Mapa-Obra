@@ -69,7 +69,10 @@ const ncIsOpen=n=>n.status==='Aberta'||n.status==='Corrigida';
 const ncOpen=(s,v,i)=>ncList().find(n=>n.setor===s&&n.servico===v&&n.item===i&&ncIsOpen(n));
 const ncLate=n=>ncIsOpen(n)&&n.prazo&&n.prazo<today();
 const ncDays=n=>Math.max(0,Math.floor(((n.resolvida_em||Date.now())-n.aberta_em)/864e5));
-function ncNum(n){const all=ncList().sort((a,b)=>a.aberta_em-b.aberta_em||String(a.id).localeCompare(b.id));return 'NC-'+String(all.indexOf(n)+1).padStart(3,'0')}
+// número fixo da NC (gravado pelo banco ao criar); enquanto não chega do banco, número provisório depois do maior conhecido
+function ncNum(n){if(n&&n.numero)return 'NC-'+String(n.numero).padStart(3,'0');const all=ncList(),mx=Math.max(0,...all.map(x=>x.numero||0));
+  if(!mx){const o=all.sort((a,b)=>a.aberta_em-b.aberta_em||String(a.id).localeCompare(b.id));return 'NC-'+String(o.indexOf(n)+1).padStart(3,'0')}
+  const sem=all.filter(x=>!x.numero).sort((a,b)=>a.aberta_em-b.aberta_em||String(a.id).localeCompare(b.id));return 'NC-'+String(mx+sem.indexOf(n)+1).padStart(3,'0')}
 const photosOf=s=>CMS.filter(c=>c.s===s&&c.f&&photoUrl(c.f)).sort((a,b)=>b.at-a.at);
 const ncHasPhoto=n=>CMS.some(c=>c.s===n.setor&&c.v===n.servico&&c.i===n.item&&c.f&&c.at>=n.aberta_em-60000&&c.fase!=='depois');
 function passFilter(s){if(!filt)return true;const I=info(s);
@@ -142,7 +145,8 @@ function renderMap(){
    (V.links||[]).map(L=>{const st=viewStat(L.to),fs=Math.max(V.b[2]/48,20);return `<g class="blk" data-lk="${L.to}"><title>Abrir a planta da ${esc(L.n)}</title><polygon points="${L.p}"/>
     <text x="${L.c[0]}" y="${L.c[1]}" font-size="${fs}" text-anchor="middle">${esc(L.n)} ›</text><text class="blks" x="${L.c[0]}" y="${L.c[1]+fs*1.15}" font-size="${fs*.62}" text-anchor="middle">${st.pct}% liberado${st.nc?` · ${st.nc} NC`:''}</text></g>`}).join('')+
    ncList().filter(n=>ncIsOpen(n)&&n.px!=null&&byId[n.setor].v===view).map(n=>`<g class="ncpin${ncLate(n)?' late':''}" data-ncpin="${n.setor}|${n.servico}|${n.item}" transform="translate(${n.px} ${n.py}) scale(.7)"><title>${ncNum(n)} — ${esc(byId[n.setor].n)}: ${esc(label(n.servico,n.item))}</title>${pushpin(n.status==='Corrigida'?'fix':ncLate(n))}</g>`).join('')}
-function renderLeft(){
+function renderLeft(){return keepTyping(_renderLeft)}
+function _renderLeft(){
   const all=ncList(),ab=all.filter(n=>ncIsOpen(n)),late=ab.filter(ncLate),res=all.filter(n=>n.status==='Resolvida'),cor=all.filter(n=>n.status==='Corrigida');if(ncTab==='cor'&&!cor.length)ncTab='ab';
   const L={ab,late,res,cor}[ncTab].sort((a,b)=>ncTab==='res'?b.resolvida_em-a.resolvida_em:(a.prazo||'9')<(b.prazo||'9')?-1:(a.prazo||'9')>(b.prazo||'9')?1:b.aberta_em-a.aberta_em);
   $('nccard').innerHTML=`<h2>Não conformidades <span class="count ${ab.length?'bad':''}">${ab.length} abertas</span></h2>
@@ -289,7 +293,8 @@ function licitHtml(s,v){if(!HASLIC)return '';if(!window.LICIT){if(!licitHtml.p)l
    ${L.map(([it,cod,b,d,u,q,pu,t])=>`<tr><td><b>${it}</b>${abcOf(it)?`<span class="abc ${abcOf(it)}" title="Curva ABC: classe ${abcOf(it)}">${abcOf(it)}</span>`:''}<small>${esc(b)} ${esc(cod)}</small></td><td>${esc(d)}</td><td>${esc(u)}</td><td class="n">${nfm(q)}</td><td class="n">${brl(pu)}</td><td class="n">${brl(t)}</td></tr>`).join('')}</tbody></table></div>
    <p class="meta">Quantidades e valores ${x8(L)}, conforme a proposta nº 28 (Revisão Nunes 1) — não só deste ambiente.</p></details>`}
 const x8=L=>L.some(x=>x[8]==='geral')?'da obra toda (limpeza é item único)':'do local inteiro';
-function renderSide(){
+function renderSide(){return keepTyping(_renderSide)}
+function _renderSide(){
   const el=$('side');
   if(!sel){el.innerHTML=`<div class="empty"><h2>Selecione um ambiente no mapa</h2><p>Toque em um ambiente colorido (ou na bolinha, nos ambientes pequenos). Cada serviço abre a lista de itens a verificar, na ordem de execução, para marcar <b>C</b> (conforme), <b>NC</b> (não conforme) ou <b>NA</b> (não se aplica), anotar e fotografar.</p><p>Arraste para mover a planta; use a roda do mouse, o gesto de pinça ou os botões + e − para aproximar.</p></div>`;return}
   const s=byId[sel],I=info(s),[sn,sc]=SIT[I.sit],dis=canWrite?'':'disabled',R=REC[s.id];
@@ -331,7 +336,8 @@ function renderSide(){
    <ul class="feed">${feed.map(c=>`<li><div class="t">${c.v?`<span class="tag">${esc(label(c.v,c.i))}</span>`:''}${c.fase?`<span class="tag">${c.fase==='antes'?'NC':'Correção'}</span>`:''}${esc(c.by||'')} · ${fmt(c.at)}</div>
      ${c.t?`<div>${esc(c.t)}</div>`:''}${c.f&&photoUrl(c.f)?thumb(c,'sm'):''}</li>`).join('')||'<li class="meta">Nenhum comentário ainda.</li>'}</ul>
    ${hist.length?`<details class="hist"><summary>Histórico de liberações (${hist.length})</summary><ul class="feed">${hist.map(c=>`<li><div class="t">${c.v?`<span class="tag">${esc(label(c.v,c.i))}</span>`:''}${esc(c.by||'')} · ${fmt(c.at)}</div><div>Marcou <b style="color:${COL[c.st]||'var(--mute)'}">${esc(c.st||'pendente')}</b>${c.t?' — '+esc(c.t):''}</div></li>`).join('')}</ul></details>`:''}</div>`}
-function renderAll(){renderKpis();renderBar();if(VI)renderVis();if(window.V3D&&V3D.on)V3D.update();
+function renderAll(){return keepTyping(_renderAll)}
+function _renderAll(){renderKpis();renderBar();if(VI)renderVis();if(window.V3D&&V3D.on)V3D.update();
   if(APP){renderMap();renderLeft();renderSide();renderLegend();renderPeek();if(AT==='painel')renderPainel();return}
   if(tab==='mapa'){renderMap();renderLeft();renderSide();renderLegend()}else renderPainel();renderNav()}
 function renderPeek(){const p=$('peek');if(!APP||AT!=='mapa'||!sel){p.hidden=true;return}const s=byId[sel],I=info(s),[sn,sc]=SIT[I.sit];
@@ -466,24 +472,71 @@ function realtime(){
 // =====================================================================
 //  Escrita
 // =====================================================================
-function setStatus(sid,vid,iid,st){if(!canWrite)return;
+function setStatus(sid,vid,iid,st,force){if(!canWrite)return;
   const k=key(sid,vid,iid),cur=LIB[k]||{};const nst=cur.st===st?null:st,now=Date.now();
+  const nc0=ncOpen(sid,vid,iid);
+  // desmarcar um NC que já tem NC registrada com dados: pergunta antes, para não apagar sem querer
+  if(!force&&nc0&&!nst&&ncTemDados(nc0)){ncDesmarcarDlg(sid,vid,iid,nc0);return}
+  const ncLab=nc0?ncNum(nc0):'',undo={k,prev:LIB[k]?{...LIB[k]}:null,nc:nc0?{...nc0}:null,ncNew:null};
   const doc={s:sid,v:vid,i:iid,st:nst,obs:cur.obs||'',by:ME,at:now};LIB[k]=doc;
   send({t:'upsert',tb:'liberacoes',rows:[{id:k,setor:sid,servico:vid,item:iid,st:nst,obs:doc.obs,por:ME,em:now}]});
   const cm={id:uuid(),setor:sid,servico:vid,item:iid,tipo:'status',st:nst,texto:doc.obs,por:ME,em:now};CMS.push(cRow(cm));
   send({t:'upsert',tb:'comentarios',rows:[cm],ign:true});
   const nc=ncOpen(sid,vid,iid);let ask=null;
   if(nst==='NC'&&!nc){const n={id:uuid(),setor:sid,servico:vid,item:iid,descricao:doc.obs,acao:'',responsavel:'',prazo:null,status:'Aberta',aberta_em:now,resolvida_em:null,reverificacao:null,por:ME,em:now};
-    NCS[n.id]=n;send({t:'upsert',tb:'ncs',rows:[n]});ask='antes'}
+    NCS[n.id]=n;send({t:'upsert',tb:'ncs',rows:[n]});ask='antes';undo.ncNew=n.id}
   else if(nc&&(nst==='C'||nst==='NA')){const patch={status:'Resolvida',resolvida_em:now,reverificacao:today(),em:now};Object.assign(nc,patch);send({t:'update',tb:'ncs',id:nc.id,patch});if(nst==='C')ask='depois'}
   else if(nc&&!nst){delete NCS[nc.id];send({t:'delete',tb:'ncs',id:nc.id})}
-  renderAll();return ask}
+  renderAll();
+  if(cur.st&&(!nst||(nc&&nst!=='NC'))){const it=(svcById[vid]?.itens||[]).find(x=>x.id===iid);
+    undoToast(`${it?'“'+it.n+'”: ':''}${!nst?'marcação '+cur.st+' retirada':'marcado '+nst}${nc&&!nst?' e '+ncLab+' excluída':nc&&nst!=='NC'?' e '+ncLab+' resolvida':''}.`,()=>undoStatus(undo))}
+  return ask}
+// a NC tem informação que se perderia? (ação, responsável, prazo, correção, ou foi aberta há mais de 10 min)
+const ncTemDados=n=>!!(n.acao||n.responsavel||n.prazo||n.correcao||n.corrigida_em||(Date.now()-(n.aberta_em||0)>10*60*1000));
+function ncDesmarcarDlg(sid,vid,iid,nc){
+  openDlg('Desmarcar NC?',`<p>Este item tem a <b>${ncNum(nc)}</b> aberta${nc.acao?' com ação exigida':''}${nc.responsavel?', responsável '+esc(nc.responsavel):''}${nc.prazo?', prazo '+fmtD(nc.prazo):''}.</p>
+    <p class="meta">Se o problema foi corrigido, marque o item como <b>C</b>: a NC fica registrada como resolvida no histórico. Excluir apaga a NC como se nunca tivesse existido.</p>`,
+    `<button class="btn" id="ndX">Cancelar</button><button class="btn danger" id="ndDel">Excluir a NC</button><button class="btn pri" id="ndC">Item corrigido: marcar C</button>`);
+  $('ndX').onclick=closeDlg;$('ndC').onclick=()=>{closeDlg();setStatus(sid,vid,iid,'C',true)};
+  $('ndDel').onclick=e=>{if(!armBtn(e.currentTarget,'Toque de novo para excluir'))return;closeDlg();setStatus(sid,vid,iid,'NC',true)}}
+function undoStatus(u){const now=Date.now(),p=u.prev,[sid,vid,iid]=[p?p.s:u.nc?.setor,p?p.v:u.nc?.servico,p?p.i:u.nc?.item];
+  if(p){LIB[u.k]={...p,by:ME,at:now};send({t:'upsert',tb:'liberacoes',rows:[{id:u.k,setor:p.s,servico:p.v,item:p.i,st:p.st??null,obs:p.obs||'',por:ME,em:now}]});
+    const cm={id:uuid(),setor:p.s,servico:p.v,item:p.i,tipo:'status',st:p.st??null,texto:'Desfeito',por:ME,em:now};CMS.push(cRow(cm));send({t:'upsert',tb:'comentarios',rows:[cm],ign:true})}
+  if(u.ncNew&&NCS[u.ncNew]){delete NCS[u.ncNew];send({t:'delete',tb:'ncs',id:u.ncNew})}
+  if(u.nc){const old=u.nc;NCS[old.id]=old;
+    const row={};['id','setor','servico','item','descricao','acao','responsavel','prazo','status','aberta_em','resolvida_em','reverificacao','por','em','px','py','corrigida_em','corrigida_por','correcao','recusas','numero'].forEach(f=>{if(old[f]!==undefined)row[f]=old[f]});
+    send({t:'upsert',tb:'ncs',rows:[row]})}
+  renderAll();toast('Desfeito.')}
+// re-desenhar a tela não apaga o que está sendo digitado (observação, comentário, campos da NC)
+let KEEPD=0;
+function keepTyping(fn){if(KEEPD)return fn();KEEPD++;let snap=[];
+  try{const ae=document.activeElement;
+    document.querySelectorAll('#side input[type=text],#side textarea,#side input:not([type]),#left input[type=text],#left textarea,#vis input[type=text],#vis textarea,#peek input[type=text],#peek textarea').forEach(el=>{
+      const dirty=el.value!==el.defaultValue,foc=el===ae;if(!dirty&&!foc)return;const k=fieldKey(el);if(!k)return;
+      snap.push({k,v:el.value,dirty,foc,ss:foc?el.selectionStart:null,se:foc?el.selectionEnd:null})})}catch(e){snap=[]}
+  try{return fn()}finally{KEEPD--;if(snap.length)snap.forEach(o=>{const el=findField(o.k);if(!el)return;if(o.dirty&&el.value===el.defaultValue)el.value=o.v;
+    if(o.foc&&document.activeElement!==el){try{el.focus({preventScroll:true});if(o.ss!=null)el.setSelectionRange(o.ss,o.se)}catch(e){}}})}}
+function fieldKey(el){const it=el.closest('[data-i]'),box=el.closest('#side,#left,#vis,#peek');if(!box)return null;
+  const at=[...el.attributes].filter(a=>a.name.startsWith('data-')||a.name==='id'||a.name==='name').map(a=>a.name+'='+a.value).join('&');
+  return box.id+'|'+(it?(it.dataset.v||'')+'/'+it.dataset.i:'')+'|'+el.tagName+'|'+at}
+function findField(k){const [bid,it,tag]=k.split('|'),box=$(bid);if(!box)return null;return [...box.querySelectorAll(tag)].find(e=>fieldKey(e)===k)||null}
+function undoToast(t,fn,ms=9000){const box=$('toasts');if(!box)return;const el=document.createElement('div');el.className='toast undo';el.setAttribute('role','status');
+  el.innerHTML=`<span>${esc(t)}</span><button class="undob">Desfazer</button>`;box.appendChild(el);while(box.children.length>3)box.firstChild.remove();
+  requestAnimationFrame(()=>el.classList.add('on'));const k=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)};const tm=setTimeout(k,ms);
+  el.querySelector('.undob').onclick=ev=>{ev.stopPropagation();clearTimeout(tm);k();fn()}}
+// botão que pede um segundo toque para confirmar
+function armBtn(b,msg){if(b.dataset.arm)return true;const t0=b.textContent;b.dataset.arm=1;b.classList.add('arm');b.textContent=msg;setTimeout(()=>{if(!b.isConnected)return;delete b.dataset.arm;b.classList.remove('arm');b.textContent=t0},4000);return false}
 function allNA(sid,vid){if(!canWrite)return;const v=svcById[vid],now=Date.now();
   const its=v.itens.filter(it=>!rec(sid,vid,it.id).st);if(!its.length)return;
+  const prev=its.map(it=>[key(sid,vid,it.id),LIB[key(sid,vid,it.id)]?{...LIB[key(sid,vid,it.id)]}:null,it.id]);
+  setTimeout(()=>undoToast(`${its.length} ite${its.length>1?'ns marcados':'m marcado'} como NA em ${v.n}.`,()=>undoBulk(sid,vid,prev)),50);
   const rows=its.map(it=>{const k=key(sid,vid,it.id);LIB[k]={s:sid,v:vid,i:it.id,st:'NA',obs:'Não se aplica a este ambiente',by:ME,at:now};return{id:k,setor:sid,servico:vid,item:it.id,st:'NA',obs:'Não se aplica a este ambiente',por:ME,em:now}});
   send({t:'upsert',tb:'liberacoes',rows});
   const cm={id:uuid(),setor:sid,servico:vid,item:null,tipo:'status',st:'NA',texto:`Serviço não se aplica a este ambiente (${rows.length} itens)`,por:ME,em:now};CMS.push(cRow(cm));
   send({t:'upsert',tb:'comentarios',rows:[cm],ign:true});renderAll()}
+function undoBulk(sid,vid,prev){const now=Date.now();const rows=prev.map(([k,p,iid])=>{if(p)LIB[k]={...p,by:ME,at:now};else delete LIB[k];return{id:k,setor:sid,servico:vid,item:iid,st:p?p.st??null:null,obs:p?p.obs||'':'',por:ME,em:now}});
+  send({t:'upsert',tb:'liberacoes',rows});const cm={id:uuid(),setor:sid,servico:vid,item:null,tipo:'status',st:null,texto:`Desfeito: ${rows.length} item(ns) voltaram a pendente`,por:ME,em:now};CMS.push(cRow(cm));
+  send({t:'upsert',tb:'comentarios',rows:[cm],ign:true});renderAll();toast('Desfeito.')}
 function setObs(sid,vid,iid,obs){if(!canWrite)return;
   const k=key(sid,vid,iid),cur=LIB[k]||{};if((cur.obs||'')===obs)return;const now=Date.now();
   LIB[k]={s:sid,v:vid,i:iid,st:cur.st||null,obs,by:ME,at:now};
@@ -668,7 +721,8 @@ function goVis(k){if(!VI)return;VI.end=k>=VI.list.length;VI.k=Math.max(0,Math.mi
   const s=byId[id],v=svcById[VI.v],first=v.itens.find(it=>{const st=rec(id,v.id,it.id).st;return !st||st==='NC'});
   if(first&&v.itens.indexOf(first)>1)setTimeout(()=>{const el=$('vbody').querySelector(`.it[data-i="${first.id}"]`);el&&el.scrollIntoView({block:'center'})},60)}
 function closeVis(){VI=null;$('vis').hidden=true;document.body.classList.remove('visopen');renderAll()}
-function renderVis(){if(!VI)return;const v=svcById[VI.v],N=VI.list.length,box=$('vbody'),top=box.scrollTop;
+function renderVis(){return keepTyping(_renderVis)}
+function _renderVis(){if(!VI)return;const v=svcById[VI.v],N=VI.list.length,box=$('vbody'),top=box.scrollTop;
   const doneAmb=VI.list.filter(id=>!pendOf(byId[id],v)).length;
   $('vtit').innerHTML=`<b>${ixOf(v)}. ${esc(v.n)}</b><small>${VI.end?'Vistoria concluída':`Ambiente ${VI.k+1} de ${N}`} · ${doneAmb} de ${N} concluído${doneAmb===1?'':'s'}</small>`;
   $('vprog').innerHTML=`<i style="width:${(doneAmb/N*100).toFixed(1)}%"></i><span>${Math.round(doneAmb/N*100)}%</span>`;
@@ -688,6 +742,8 @@ function renderVis(){if(!VI)return;const v=svcById[VI.v],N=VI.list.length,box=$(
   $('vnav').innerHTML=`<button class="btn" id="vPrev" ${VI.k?'':'disabled'}>‹ Anterior</button><span class="vnext-n">${prox?'Próximo: '+esc(prox.n):'Último ambiente'}</span><button class="btn ${done?'pri':''}" id="vNext">${prox?'Próximo ›':'Concluir ✓'}</button>`}
 function visAllC(){const s=byId[VI.list[VI.k]],v=svcById[VI.v],now=Date.now();
   const its=v.itens.filter(it=>!rec(s.id,v.id,it.id).st);if(!its.length)return;
+  const prev=its.map(it=>[key(s.id,v.id,it.id),LIB[key(s.id,v.id,it.id)]?{...LIB[key(s.id,v.id,it.id)]}:null,it.id]);
+  setTimeout(()=>undoToast(`${its.length} ite${its.length>1?'ns marcados':'m marcado'} como C em ${v.n}.`,()=>undoBulk(s.id,v.id,prev)),50);
   const rows=its.map(it=>{const k=key(s.id,v.id,it.id);LIB[k]={s:s.id,v:v.id,i:it.id,st:'C',obs:'',by:ME,at:now};return{id:k,setor:s.id,servico:v.id,item:it.id,st:'C',obs:'',por:ME,em:now}});
   send({t:'upsert',tb:'liberacoes',rows});
   const cm={id:uuid(),setor:s.id,servico:v.id,item:null,tipo:'status',st:'C',texto:`Vistoria: ${rows.length} item(ns) de ${v.n} marcados como C`,por:ME,em:now};CMS.push(cRow(cm));
@@ -975,7 +1031,7 @@ function itemClick(e){const root=e.currentTarget;
       const nx=its.slice(k+1).find(x=>!rec(sel,v,x.id).st);if(nx)setTimeout(()=>{const el=root.querySelector(`.it[data-v="${v}"][data-i="${nx.id}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash')}},120)}
     return}
   const tg=e.target.closest('[data-tog]');if(tg){const v=tg.dataset.tog;open.has(v)?open.delete(v):open.add(v);renderSide();return}
-  const na=e.target.closest('[data-allna]');if(na){allNA(sel,na.dataset.allna);return}
+  const na=e.target.closest('[data-allna]');if(na){if(!armBtn(na,'Toque de novo para marcar todos os pendentes como NA'))return;allNA(sel,na.dataset.allna);return}
   const cam=e.target.closest('[data-cam]');if(cam){const[v,i,f]=cam.dataset.cam.split('|');capture({s:sel,v,i,fase:f||(ncOpen(sel,v,i)?'antes':null)},true);return}
   const rp=e.target.closest('[data-rep]');if(rp){repFVS([byId[sel]],{fotos:true});return}
   if(e.target.id==='recnew'){openRec();return}
