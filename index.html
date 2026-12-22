@@ -783,6 +783,22 @@ body.app #side .svcs{padding:0 8px 6px}
 #painel table th,#painel table td,#side table th,#side table td,#dbox table th,#dbox table td,#main table th,#main table td{text-align:center!important;vertical-align:middle!important}
 #painel table td .meta,#painel table td small,#painel table td div,#dbox table td .meta,#side table td .meta{text-align:center}
 #painel table td.ra,#dbox table td.ra{text-align:center!important}#painel td.ra .btn{margin:2px}#painel .svt .mini,#painel table .gbar{margin-left:auto;margin-right:auto}
+
+.rdq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:#eef4ff;border:1px solid #cfdcf5}.rdq .meta{flex:1 1 260px;color:#1d3d6b}
+.segf{display:grid;gap:8px}.segi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.segn b{display:block;font-size:14px}.segn small{display:block;font-size:12px;color:var(--mute)}
+.segb{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.segb button{border:0;border-left:1px solid var(--line);background:var(--panel);padding:8px 12px;font:700 13px inherit;font-family:inherit;color:var(--mute);cursor:pointer;min-width:46px}.segb button:first-child{border-left:0}
+.segb button[data-on=ok]{background:#1a7f37;color:#fff}.segb button[data-on=nok]{background:#b42318;color:#fff}.segb button[data-on=na]{background:#6b7280;color:#fff}
+.segx{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.segx[hidden]{display:none}.segx input{flex:1 1 220px}.segph{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+@media(max-width:520px){.segi{grid-template-columns:1fr}.segb{justify-self:stretch}.segb button{flex:1}}
+.ret0{background:#eef1f5!important;color:#5b6a82!important}
+.cmg{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.cmc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}.cmc.cur{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 18%,transparent)}
+.cmh{display:flex;gap:12px;align-items:center}.cmh b{display:block;font-size:17px}.cmh small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}.cmh em{display:inline-block;margin-top:4px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--acc);background:#eef4ff;border-radius:99px;padding:1px 8px}
+.cmh .ring .rt{stroke:#e6ecf4}.cmh .ring .rv{stroke:var(--acc)}.cmh .ring text{fill:var(--ink);font-size:24px}
+.cmks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cmk{border:1px solid var(--line);border-radius:10px;padding:7px 8px;text-align:center;display:grid}.cmk b{font-size:17px}.cmk span{font-size:11.5px;color:var(--mute)}
+.cmk.zok b{color:#1a7f37}.cmk.zwarn b{color:#b26a00}.cmk.zbad b{color:#b42318}.cmk.zbad{border-color:#f3c0bb}
+.cmf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cmn{margin:0;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -852,11 +868,11 @@ body.app #side .svcs{padding:0 8px 6px}
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612221126"></script>
+<script src="config.js?v=202612221139"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612221126"></script>
-<script src="didatica.js?v=202612221126"></script>
-<script src="app.js?v=202612221126"></script>
+<script src="obras.js?v=202612221139"></script>
+<script src="didatica.js?v=202612221139"></script>
+<script src="app.js?v=202612221139"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </body>
 </html>

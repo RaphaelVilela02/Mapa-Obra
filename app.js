@@ -728,17 +728,18 @@ async function openPkg(){if(!ROLE){banner('Entre com sua conta para montar o pac
     st.textContent+=`@page pkl{size:A4 landscape;margin:9mm 9mm 13mm;${ft}}@page pkp{size:A4 portrait;margin:9mm 9mm 13mm;${ft}}`}}
 function openRelDlg(pre){
   const sc=[...(sel?[['amb','Ambiente selecionado: '+byId[sel].n]]:[]),['planta','Planta: '+viewName(view)],['obra','Obra toda']];
-  openDlg('Relatórios',`<label>Tipo<select id="xT"><option value="fvs" ${pre==='fvs1'?'selected':''}>FVS — ficha de verificação por ambiente</option><option value="fvsb">FVS em branco — para imprimir e levar a campo</option><option value="fotos">Relatório fotográfico</option><option value="nc">Relatório de não conformidades</option><option value="xls">Planilha FVS (Excel, modelo GBMAR)</option></select></label>
+  openDlg('Relatórios',`<label>Tipo<select id="xT"><option value="fvs" ${pre==='fvs1'?'selected':''}>FVS — ficha de verificação por ambiente</option><option value="fvsb">FVS em branco — para imprimir e levar a campo</option><option value="mensal">Relatório mensal da fiscalização</option><option value="fotos">Relatório fotográfico</option><option value="nc">Relatório de não conformidades</option><option value="xls">Planilha FVS (Excel, modelo GBMAR)</option></select></label>
    <label>Abrangência<select id="xA">${sc.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
    <div id="xOpt"></div>`,`<button class="btn" id="xc">Cancelar</button><button class="btn pri" id="xok">Gerar</button>`);
   const opt=()=>{const t=$('xT').value;$('xA').disabled=t==='xls';$('xOpt').innerHTML=t==='xls'?'<p class="meta" style="margin:0">Gera o arquivo .xlsx com uma aba FVS por casa, Não Conformidades, Lista de NC e Painel, já com os resultados do mapa.</p>':t==='fvs'?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="xF" checked> Incluir anexo de fotos</label>`
+    :t==='mensal'?'<p class="meta" style="margin:0">Na próxima tela você escolhe o mês. Junta avanço, NCs, medições, diários, segurança, aditivos e fotos.</p>'
     :t==='fvsb'?'<p class="meta" style="margin:0">Gera a ficha sem resultados, com quadros C / NC / NA e espaço para observação, para preencher à caneta. Depois, lance no mapa.</p>'
     :t==='fotos'?`<label>Fotos<select id="xQ"><option value="">Todas</option><option value="nc">Só NC (antes e depois)</option><option value="it">Só fotos de itens (sem gerais)</option></select></label><div class="ad" style="margin:0"><label>De<input type="date" id="xDe"></label><label>Até<input type="date" id="xAte"></label></div>`
     :`<label>Situação<select id="xS"><option value="">Todas</option><option value="Aberta">Só abertas</option><option value="late">Só vencidas</option><option value="Resolvida">Só resolvidas</option></select></label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="xF" checked> Incluir fotos antes/depois</label>`};
   $('xT').onchange=opt;opt();$('xc').onclick=closeDlg;
   $('xok').onclick=()=>{const t=$('xT').value,a=$('xA').value;const secs=a==='amb'?[byId[sel]]:a==='planta'?SECTORS.filter(s=>s.v===view):SECTORS;
     const o={fotos:$('xF')?.checked,q:$('xQ')?.value,de:$('xDe')?.value,ate:$('xAte')?.value,st:$('xS')?.value};closeDlg();
-    if(t==='xls'){exportFVS();return}if(t==='fvs')repFVS(secs,o);else if(t==='fvsb')repFVS(secs,{branco:true});else if(t==='fotos')repFotos(secs,o);else repNC(secs,o)}}
+    if(t==='xls'){exportFVS();return}if(t==='mensal'){openMensal();return}if(t==='fvs')repFVS(secs,o);else if(t==='fvsb')repFVS(secs,{branco:true});else if(t==='fotos')repFotos(secs,o);else repNC(secs,o)}}
 let REPCAP=null;
 function showRep(title,html,orient){if(REPCAP){REPCAP.push({title,html,orient:orient||'portrait'});return}$('rept').textContent=title;$('repbody').innerHTML=html;$('rep').hidden=false;
   let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}
@@ -1145,20 +1146,43 @@ function eqGrid(t,dis){const {m,resto}=eqParse(t);const ls=[...O.equipamentos,..
    <label>Outros equipamentos<input type="text" id="rdEqO" value="${esc(resto)}" placeholder="Ex.: gerador, bomba submersível" ${dis}></label></fieldset>`}
 function eqText(){const out=[];$('dbox').querySelectorAll('[data-eqn]').forEach(i=>{const n=+i.value;if(n>0){const h=$('dbox').querySelector(`[data-eqh="${CSS.escape(i.dataset.eqn)}"]`).value;out.push(`${i.dataset.eqn}: ${n} un${h?` · ${String(h).replace('.',',')} h`:''}`)}});
   const o=$('rdEqO').value.trim();if(o)out.push(o);return out.join('; ')}
+// ---------- RDO: tempo do dia (Open-Meteo) e segurança do trabalho ----------
+async function rdoClima(day){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${OBRA_LL[0]}&longitude=${OBRA_LL[1]}&hourly=precipitation,weather_code,cloud_cover&timezone=America%2FRecife&start_date=${day}&end_date=${day}`);const w=await r.json();if(!w.hourly)return null;
+    const H=w.hourly,per=(a,b)=>{let mm=0,cc=0,n=0,code=0;H.time.forEach((t,i)=>{const h=+t.slice(11,13);if(h>=a&&h<b){mm+=H.precipitation[i]||0;cc+=H.cloud_cover[i]||0;n++;code=Math.max(code,H.weather_code[i]||0)}});mm=Math.round(mm*10)/10;
+      return{v:mm>=1||code>=61?'Chuvoso':(n&&cc/n>=60)||code>=3?'Nublado':'Bom',mm}};
+    const m=per(7,12),t=per(12,17);return{m:m.v,t:t.v,mm:{m:m.mm?String(m.mm).replace('.',','):'',t:t.mm?String(t.mm).replace('.',','):''}}}catch(e){return null}}
+const SEG=[['epi','Uso de EPI','capacete, botina, luvas, óculos e protetor auricular'],['alt','Trabalho em altura','andaime/escada travados, guarda-corpo, cinto e linha de vida'],['sin','Sinalização e isolamento','áreas de risco isoladas e sinalizadas'],['ele','Instalações elétricas provisórias','quadros fechados, cabos protegidos, sem emendas expostas'],['org','Ordem e limpeza','circulação livre, entulho recolhido, material empilhado'],['maq','Máquinas e ferramentas','em bom estado e com proteções'],['ext','Extintor e primeiros socorros','acessíveis e dentro da validade']];
+const SEGST={ok:['OK','#1a7f37'],nok:['Não conforme','#b42318'],na:['NA','#6b7280']};
+function segHtml(sg,dis){const I=(sg&&sg.itens)||{};
+  return `<fieldset class="segf"><legend>🦺 Segurança do trabalho</legend><p class="meta" style="margin:0 0 6px">Marque como estava no dia. Item "Não conforme" pede observação e, de preferência, foto.</p>
+   ${SEG.map(([k,n,d])=>{const x=I[k]||{};return `<div class="segi" data-seg="${k}"><div class="segn"><b>${n}</b><small>${d}</small></div><div class="seg segb" role="group" aria-label="${n}">${Object.entries(SEGST).map(([v,[l]])=>`<button type="button" data-sv="${v}" ${x.st===v?`data-on="${v}"`:''} aria-pressed="${x.st===v}" ${dis}>${v==='nok'?'Não':l}</button>`).join('')}</div>
+     <div class="segx" ${x.st==='nok'?'':'hidden'}><input type="text" data-so placeholder="O que estava errado e o que foi feito" value="${esc(x.obs||'')}" ${dis}>${dis?'':`<button type="button" class="btn sm" data-sf>📷 ${x.foto?'Trocar foto':'Foto'}</button>`}${x.foto?`<img class="segph" src="${esc(photoUrl(x.foto))}" alt="" data-sp="${esc(x.foto)}">`:''}</div></div>`}).join('')}</fieldset>`}
+function segWire(){const box=$('dbox');box.querySelectorAll('.segi').forEach(r=>{
+  r.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const on=b.dataset.on;r.querySelectorAll('[data-sv]').forEach(x=>{x.removeAttribute('data-on');x.setAttribute('aria-pressed','false')});if(!on){b.dataset.on=b.dataset.sv;b.setAttribute('aria-pressed','true')}r.querySelector('.segx').hidden=r.querySelector('[data-sv][data-on="nok"]')==null});
+  const f=r.querySelector('[data-sf]');if(f)f.onclick=()=>pickImg(async blob=>{if(TREINO){toast('Modo treinamento: a foto não foi enviada.');return}const path=`${OID}/seg/${$('rdD').value||today()}-${r.dataset.seg}-${uuid().slice(0,8)}.jpg`;toast('Enviando a foto…');
+    const up=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});if(up.error){toast('Não foi possível enviar a foto: '+up.error.message);return}
+    let im=r.querySelector('.segph');if(!im){im=document.createElement('img');im.className='segph';r.querySelector('.segx').appendChild(im)}im.src=photoUrl(path);im.dataset.sp=path;f.textContent='📷 Trocar foto';toast('Foto anexada.')})})}
+function segData(){const o={};$('dbox').querySelectorAll('.segi').forEach(r=>{const b=r.querySelector('[data-sv][data-on]');if(!b)return;const x={st:b.dataset.sv};if(x.st==='nok'){x.obs=r.querySelector('[data-so]').value.trim();const im=r.querySelector('.segph');if(im&&im.dataset.sp)x.foto=im.dataset.sp}o[r.dataset.seg]=x});return Object.keys(o).length?{itens:o}:null}
+const segNok=r=>Object.entries((r&&r.seguranca&&r.seguranca.itens)||{}).filter(([k,x])=>x.st==='nok').map(([k,x])=>({k,n:(SEG.find(s=>s[0]===k)||[k,k])[1],...x}));
+function pickImg(cb,max){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bm=await new Promise((r,j)=>{const im=new Image();im.onload=()=>r(im);im.onerror=j;im.src=URL.createObjectURL(f)})}
+  const k=Math.min(1,(max||1600)/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);cb(await new Promise(r=>cv.toBlob(r,'image/jpeg',.84)))}catch(e){toast('Não foi possível ler a imagem.')}};i.click()}
+function rdoCache(r){if(TREINO)return;if(RDOS){const i=RDOS.findIndex(x=>x.id===r.id);if(i>=0)RDOS[i]=r;else RDOS.push(r)}if(renderFin.c&&renderFin.c.r){const i=renderFin.c.r.findIndex(x=>x.id===r.id);if(i>=0)renderFin.c.r[i]=r;else renderFin.c.r.push(r)}}
 const rdoOk=r=>!!(r&&(r.fiscal_nome||'').trim()&&r.fiscal_assinatura&&(r.emp_nome||'').trim()&&r.emp_assinatura);
 const rdoFalta=r=>[!(r.fiscal_nome||'').trim()&&'nome do fiscal',!r.fiscal_assinatura&&'assinatura do fiscal',!(r.emp_nome||'').trim()&&'nome da empreiteira',!r.emp_assinatura&&'assinatura da empreiteira'].filter(Boolean);
 async function openRdo(day){day=day||today();const list=await dbList('rdo','data');if(!list)return;
   const cur=list.find(r=>r.data===day)||null,ef=Object.fromEntries((cur?.efetivo||[]).map(e=>[e.f,e.n]));
-  const num=cur?.numero||(list.reduce((m,r)=>Math.max(m,r.numero||0),0)+1),dis=canWrite?'':'disabled';
+  const num=cur?.numero||(list.reduce((m,r)=>Math.max(m,r.numero||0),0)+1),dis=canWrite?'':'disabled',prevRdo=list.filter(r=>r.data<day).sort((a,b)=>b.data.localeCompare(a.data))[0]||null;
   const sel=(id,v)=>`<select id="${id}" ${dis}>${CLIMA.map(c=>`<option ${c===(v||'Bom')?'selected':''}>${c}</option>`).join('')}</select>`;
   openDlg(`Diário de obra — RDO nº ${String(num).padStart(3,'0')}`,`
    <div class="ad" style="margin:0"><label>Data<input type="date" id="rdD" value="${day}" max="${today()}"></label><label>Abrir RDO anterior<select id="rdL"><option value="">—</option>${list.slice().reverse().map(r=>`<option value="${r.data}" ${r.data===day?'selected':''}>Nº ${String(r.numero||0).padStart(3,'0')} · ${fmtD(r.data)}</option>`).join('')}</select></label></div>
    <div class="ad" style="margin:0"><label>Tempo pela manhã${sel('rdCm',cur?.clima_manha)}</label><label>Tempo pela tarde${sel('rdCt',cur?.clima_tarde)}</label></div>
+   ${canWrite&&!cur?`<div class="rdq"><span class="meta" id="rdWx">⏳ Buscando o tempo do dia…</span>${prevRdo?`<button class="btn sm" type="button" id="rdRep">↺ Repetir efetivo e equipamentos do RDO nº ${String(prevRdo.numero||0).padStart(3,'0')}</button>`:''}</div>`:''}
    <label class="ck"><input type="checkbox" id="rdP" ${cur&&cur.praticavel===false?'':'checked'} ${dis}> Dia praticável (houve trabalho)</label>
    <fieldset><legend>Efetivo no canteiro</legend><div class="efg">${FUNCOES.map(f=>`<label>${f}<input type="number" min="0" inputmode="numeric" data-ef="${f}" value="${ef[f]??''}" ${dis}></label>`).join('')}</div><div class="meta" id="rdTot"></div></fieldset>
-   ${O.equipamentos?eqGrid(cur?.equipamentos||'',dis):`<label>Equipamentos<input type="text" id="rdEq" value="${esc(cur?.equipamentos||'')}" placeholder="Ex.: andaime, betoneira, plataforma" ${dis}></label>`}
+   <div id="rdEqW">${O.equipamentos?eqGrid(cur?.equipamentos||'',dis):`<label>Equipamentos<input type="text" id="rdEq" value="${esc(cur?.equipamentos||'')}" placeholder="Ex.: andaime, betoneira, plataforma" ${dis}></label>`}</div>
    <label>Atividades executadas <button class="lnk" id="rdAuto" type="button" ${dis}>preencher com o mapa</button><span class="dw"><textarea id="rdA" rows="6" ${dis}>${esc(cur?cur.atividades:rdoAuto(day))}</textarea>${canWrite?mic():''}</span></label>
    <label>Ocorrências<span class="dw"><textarea id="rdO" rows="3" placeholder="Paralisações, acidentes, falta de material, interferências…" ${dis}>${esc(cur?.ocorrencias||'')}</textarea>${canWrite?mic():''}</span></label>
+   ${segHtml(cur?.seguranca,dis)}
    <label>Visitas e comunicações<span class="dw"><input type="text" id="rdV" value="${esc(cur?.visitas||'')}" ${dis}>${canWrite?mic():''}</span></label>
    ${canWrite?`<fieldset><legend>Fiscal</legend><label>Nome<input type="text" id="rdFn" value="${esc(cur?.fiscal_nome||ME)}"></label>${cur?.fiscal_assinatura?`<img class="sigimg" src="${cur.fiscal_assinatura}" alt="Assinatura salva"><div class="meta">Assinatura salva. Assine de novo abaixo para trocar.</div>`:''}<canvas class="sig" id="rdFs"></canvas><button class="lnk" id="rdFc" type="button">limpar</button></fieldset>
    <fieldset><legend>Responsável da empreiteira</legend><label>Nome<input type="text" id="rdEn" value="${esc(cur?.emp_nome||'')}"></label>${cur?.emp_assinatura?`<img class="sigimg" src="${cur.emp_assinatura}" alt="Assinatura salva">`:''}<canvas class="sig" id="rdEs"></canvas><button class="lnk" id="rdEc" type="button">limpar</button></fieldset>`:''}`,
@@ -1168,23 +1192,31 @@ async function openRdo(day){day=day||today();const list=await dbList('rdo','data
   $('rdC').onclick=closeDlg;$('rdD').onchange=e=>openRdo(e.target.value||today());$('rdL').onchange=e=>{if(e.target.value)openRdo(e.target.value)};
   if($('rdAuto'))$('rdAuto').onclick=()=>{$('rdA').value=rdoAuto($('rdD').value||day)};
   if($('rdPr'))$('rdPr').onclick=()=>{closeDlg();repRdo(cur)};
-  if(!canWrite)return;const pf=signRow('rdFs','rdFc'),pe=signRow('rdEs','rdEc');
+  if(!canWrite)return;const pf=signRow('rdFs','rdFc'),pe=signRow('rdEs','rdEc');segWire();
+  if(!cur){rdoClima(day).then(c=>{if(!$('rdWx'))return;if(!c){$('rdWx').textContent='Tempo do dia indisponível (sem internet): preencha manualmente.';return}
+      if(!$('rdCm').dataset.mexeu)$('rdCm').value=c.m;if(!$('rdCt').dataset.mexeu)$('rdCt').value=c.t;$('rdWx').innerHTML=`🌤 Tempo preenchido pela previsão: manhã <b>${c.m}</b>${c.mm.m?` (${c.mm.m} mm)`:''}, tarde <b>${c.t}</b>${c.mm.t?` (${c.mm.t} mm)`:''}. Confira e ajuste se o que vocês viram for diferente.`});
+    ['rdCm','rdCt'].forEach(id=>$(id).addEventListener('change',()=>$(id).dataset.mexeu=1));
+    if($('rdRep'))$('rdRep').onclick=()=>{const ef=Object.fromEntries((prevRdo.efetivo||[]).map(e=>[e.f,e.n]));$('dbox').querySelectorAll('[data-ef]').forEach(i=>i.value=ef[i.dataset.ef]??'');tot();
+      if(prevRdo.equipamentos!=null){if(O.equipamentos)$('rdEqW').innerHTML=eqGrid(prevRdo.equipamentos||'','');else if($('rdEq'))$('rdEq').value=prevRdo.equipamentos||''}toast('Efetivo e equipamentos copiados do RDO anterior. Ajuste o que mudou.')}}
   const build=()=>{const d=$('rdD').value||day;
     return {id:cur?.id||uuid(),numero:num,data:d,clima_manha:$('rdCm').value,clima_tarde:$('rdCt').value,praticavel:$('rdP').checked,
       efetivo:[...$('dbox').querySelectorAll('[data-ef]')].filter(i=>+i.value>0).map(i=>({f:i.dataset.ef,n:+i.value})),equipamentos:O.equipamentos?eqText():$('rdEq').value.trim(),
-      atividades:$('rdA').value.trim(),ocorrencias:$('rdO').value.trim(),visitas:$('rdV').value.trim(),fiscal_nome:$('rdFn').value.trim(),
+      atividades:$('rdA').value.trim(),ocorrencias:$('rdO').value.trim(),visitas:$('rdV').value.trim(),seguranca:segData(),fiscal_nome:$('rdFn').value.trim(),
       fiscal_assinatura:pf.data()||cur?.fiscal_assinatura||null,emp_nome:$('rdEn').value.trim(),emp_assinatura:pe.data()||cur?.emp_assinatura||null,por:ME,em:Date.now()}};
-  $('rdR').onclick=()=>{const r=build();send({t:'upsert',tb:'rdo',rows:[r]});closeDlg();banner(`RDO nº ${String(num).padStart(3,'0')} salvo como rascunho. Falta: ${rdoFalta(r).join(', ')||'nada'}.`)};
+  $('rdR').onclick=()=>{const r=build();send({t:'upsert',tb:'rdo',rows:[r]});rdoCache(r);closeDlg();banner(`RDO nº ${String(num).padStart(3,'0')} salvo como rascunho. Falta: ${rdoFalta(r).join(', ')||'nada'}.`)};
   $('rdS').onclick=()=>{const r=build(),f=rdoFalta(r);
     if(f.length){$('rdM').innerHTML=`<b style="color:var(--bad,#b42318)">Para gerar o RDO falta: ${f.join(', ')}.</b> Use "Salvar rascunho" para guardar sem gerar.`;return}
-    send({t:'upsert',tb:'rdo',rows:[r]});closeDlg();repRdo(r)}}
+    send({t:'upsert',tb:'rdo',rows:[r]});rdoCache(r);closeDlg();repRdo(r)}}
+function segRep(r){const I=(r.seguranca&&r.seguranca.itens)||{};if(!Object.keys(I).length)return '';const nk=segNok(r);
+  return `<div class="rsec">Segurança do trabalho${nk.length?` — <span style="color:#b42318">${nk.length} item(ns) não conforme(s)</span>`:''}</div><table class="rt"><tbody>${SEG.map(([k,n])=>{const x=I[k];if(!x)return '';const [l,c]=SEGST[x.st]||['—','#555'];return `<tr><td style="width:34%"><b>${n}</b></td><td style="width:14%;color:${c};font-weight:700">${l}</td><td>${esc(x.obs||'')}</td></tr>`}).join('')}</tbody></table>
+   ${nk.some(x=>x.foto)?`<div class="rg g3">${nk.filter(x=>x.foto).map(x=>`<figure><div class="ri"><img src="${esc(photoUrl(x.foto))}" alt=""></div><figcaption><b>${esc(x.n)}</b><div>${esc(x.obs||'')}</div></figcaption></figure>`).join('')}</div>`:''}`}
 function repRdo(r){const d0=new Date(r.data+'T00:00').getTime(),ph=CMS.filter(c=>c.f&&photoUrl(c.f)&&c.at>=d0&&c.at<d0+864e5&&byId[c.s]).sort((a,b)=>a.at-b.at).slice(0,9);
   const tot=(r.efetivo||[]).reduce((a,e)=>a+e.n,0),no='RDO-'+String(r.numero||0).padStart(3,'0');
   const blk=(t,x)=>`<div class="rsec">${t}</div><div class="rtxt">${x?esc(x).replace(/\n/g,'<br>'):'<span class="rw">Nada registrado.</span>'}</div>`;
   showRep('Diário de obra '+no,`<div class="paper p">${repHead('Relatório diário de obra (RDO)',`${no} · ${fmtD(r.data)} · ${new Date(r.data+'T12:00').toLocaleDateString('pt-BR',{weekday:'long'})}`,no,
      [['Data',fmtD(r.data)],['Tempo — manhã',esc(r.clima_manha||'—')],['Tempo — tarde',esc(r.clima_tarde||'—')],['Condição',r.praticavel===false?'Impraticável':'Praticável'],['Orçamento / contrato',esc(ORC?.fonte||'—'),1],['Efetivo total',tot+' pessoa'+(tot===1?'':'s')]])}
    <div class="rsec">Efetivo</div><table class="rt"><thead><tr>${(r.efetivo||[]).map(e=>`<th>${esc(e.f)}</th>`).join('')||'<th>—</th>'}<th>Total</th></tr></thead><tbody><tr>${(r.efetivo||[]).map(e=>`<td style="text-align:center">${e.n}</td>`).join('')||'<td>Sem efetivo informado</td>'}<td style="text-align:center"><b>${tot}</b></td></tr></tbody></table>
-   ${r.equipamentos?blk('Equipamentos',r.equipamentos):''}${blk('Atividades executadas',r.atividades)}${blk('Ocorrências',r.ocorrencias)}${r.visitas?blk('Visitas e comunicações',r.visitas):''}
+   ${r.equipamentos?blk('Equipamentos',r.equipamentos):''}${blk('Atividades executadas',r.atividades)}${blk('Ocorrências',r.ocorrencias)}${segRep(r)}${r.visitas?blk('Visitas e comunicações',r.visitas):''}
    ${ph.length?`<div class="rsec">Fotos do dia (${ph.length})</div><div class="rg g3">${ph.map(c=>`<figure><div class="ri"><img src="${esc(photoUrl(c.f))}" alt=""></div><figcaption><b>${esc(byId[c.s].n)}</b><div>${esc(label(c.v,c.i))}</div><div class="rw">${fmt(c.at)} · ${esc(c.by||'')}</div>${gpsTxt(c)}</figcaption></figure>`).join('')}</div>`:''}
    <div class="rsigs">${sigBox(r.fiscal_assinatura,'Fiscal',r.fiscal_nome,fmtD(r.data))}${sigBox(r.emp_assinatura,'Responsável da empreiteira',r.emp_nome,fmtD(r.data))}</div></div>`,'portrait')}
 
@@ -1263,12 +1295,15 @@ function adtResumo(list){const T0=LICIT.total;let acr=0,sup=0,dias=0;
   const lim=+(CFG.limite_acrescimo||25);return{T0,acr:r2(acr),sup:r2(sup),dias,lim,TA:r2(T0+acr-sup),pa:acr/T0,ps:sup/T0}}
 // ---------- valor retido por NC ----------
 const VLOC2=VLOC;
-function ncValor(n){if(!window.LICIT)return null;const s=byId[n.setor],v=svcById[n.servico];if(!s||!v)return null;const loc=VLOC2[s.v];
+// uma retenção por ambiente e serviço: o valor fica na NC aberta mais antiga daquele serviço no ambiente
+function ncRetPrim(n){const L=ncList().filter(x=>ncIsOpen(x)&&x.setor===n.setor&&x.servico===n.servico).sort((a,b)=>a.aberta_em-b.aberta_em||String(a.id).localeCompare(String(b.id)));return L[0]||n}
+function ncValor(n){if(ncIsOpen(n)){const p=ncRetPrim(n);if(p!==n)return 0}return ncValorBase(n)}
+function ncValorBase(n){if(!window.LICIT)return null;const s=byId[n.setor],v=svcById[n.servico];if(!s||!v)return null;const loc=VLOC2[s.v];
   const its=itensAtuais().filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));if(!its.length)return 0;
   const vs=its.some(x=>x[8]==='geral')?null:LV[loc],secs=SECTORS.filter(x=>(!vs||vs.includes(x.v))&&svcsOf(x).includes(v));
   const wa=secs.filter(x=>x.a>0),mean=wa.length?wa.reduce((t,x)=>t+x.a,0)/wa.length:1,w=x=>x.a>0?x.a:mean,W=secs.reduce((t,x)=>t+w(x),0)||1;
   return r2(its.reduce((t,x)=>t+x[7],0)*w(s)/W)}
-const retTxt=n=>{const v=ncValor(n);return v?`<span class="ret" title="Valor do serviço neste ambiente, retido até a correção">💰 ${brl(v)} retidos</span>`:''};
+const retTxt=n=>{const v=ncValor(n);if(v)return `<span class="ret" title="Valor do serviço neste ambiente, retido até a correção de todas as NCs dele">💰 ${brl(v)} retidos</span>`;const p=ncIsOpen(n)&&window.LICIT?ncRetPrim(n):n;return p!==n?`<span class="ret ret0" title="O valor deste serviço no ambiente já está retido na outra NC">💰 já retido na ${ncNum(p)}</span>`:''};
 function retTotal(L){let t=0;(L||ncList().filter(ncIsOpen)).forEach(n=>t+=ncValor(n)||0);return r2(t)}
 // ---------- curva ABC ----------
 function abc(){const L=itensAtuais().filter(x=>x[7]>0).slice().sort((a,b)=>b[7]-a[7]),T=L.reduce((t,x)=>t+x[7],0)||1;let ac=0;const cls={};
@@ -1699,13 +1734,14 @@ window.__exportFVS=exportFVS;
 //  Painel com menu lateral: Início, Mapa, Qualidade, Financeiro, Projetos,
 //  Diário, Prazos e alertas, Ensaios e laudos, Comunicações, Documentos, Equipe
 // =====================================================================
-const IC={sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5v2m0 16v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M2 12h2m16 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',chart:'M4 20V11m6 9V5m6 15v-7m5 7H3',cap:'M2 9l10-5 10 5-10 5-10-5Zm4 2v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
+const IC={layers:'M12 3 2 8l10 5 10-5-10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5',sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5v2m0 16v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M2 12h2m16 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',chart:'M4 20V11m6 9V5m6 15v-7m5 7H3',cap:'M2 9l10-5 10 5-10 5-10-5Zm4 2v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',down:'M12 3v12m0 0-5-5m5 5 5-5M5 21h14',scale:'M12 3v18M8 21h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z',home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14',check:'M9 12l2 2 4-4M5 3h14v18H5z',money:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01',
  doc:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8',book:'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z',
  flask:'M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3M7 15h10',mail:'M3 5h18v14H3zM3 6l9 7 9-7',folder:'M3 6h6l2 2h10v11H3z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',people:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 20a5 5 0 0 0-4-5'};
 const SECS=[
  {id:'inicio',n:'Início',ic:'home',g:'Visão geral'},
  {id:'mapa',n:'Mapa',ic:'map',g:'Visão geral'},
  {id:'resumo',n:'Resumo para a chefia',ic:'chart',g:'Visão geral',m:1},
+ {id:'compar',n:'Comparativo de obras',ic:'layers',g:'Visão geral',m:1},
  {id:'qualidade',n:'Qualidade e NCs',ic:'check',g:'Acompanhamento'},
  {id:'diario',n:'Diário de obra',ic:'book',g:'Acompanhamento',m:1},
  {id:'financeiro',n:'Financeiro',ic:'money',g:'Contrato',m:1},
@@ -1742,7 +1778,7 @@ const shead=(t,d,act)=>`<div class="shead"><div><h2>${t}</h2>${d?`<p class="meta
 // ---------- menu lateral ----------
 // ---------- sino de avisos ----------
 function goTo(go){const[k,v]=String(go).split(/:(.*)/);$('bellPop').hidden=true;
-  if(k==='sec'){APP?(PSEC=v,setAt('painel')):setTab(v)}else if(k==='nc'){const[a,b,c]=v.split('|');if(APP)setAt('mapa');else setTab('mapa');goItem(a,b,c)}else if(k==='prz'){editPrazo((PRZ||[]).find(x=>x.id===v))}else if(k==='adc'){editAdc((ADC||[]).find(x=>x.id===v))}}
+  if(k==='sec'){APP?(PSEC=v,setAt('painel')):setTab(v)}else if(k==='nc'){const[a,b,c]=v.split('|');if(APP)setAt('mapa');else setTab('mapa');goItem(a,b,c)}else if(k==='prz'){editPrazo((PRZ||[]).find(x=>x.id===v))}else if(k==='adc'){editAdc((ADC||[]).find(x=>x.id===v))}else if(k==='rm'){openMensal()}}
 function bellItems(){const L=[];if(!ROLE)return L;
   if(!isEmp())ncList().filter(n=>n.status==='Corrigida').forEach(n=>L.push({ic:'🔧',t:`${ncNum(n)} corrigida pela empreiteira — conferir no local`,s:byId[n.setor].n+' · '+label(n.servico,n.item),go:`nc:${n.setor}|${n.servico}|${n.item}`,o:-1}));
   if(isEmp())ncList().filter(n=>n.status==='Aberta').forEach(n=>L.push({ic:ncLate(n)?'⛔':'⚠️',t:`${ncNum(n)} — corrigir`,s:byId[n.setor].n+(n.prazo?' · prazo '+fmtD(n.prazo):''),go:`nc:${n.setor}|${n.servico}|${n.item}`,o:0,late:ncLate(n)}));
@@ -1777,7 +1813,7 @@ async function renderSection(){const box=$('pBody');if(!box)return;const t=APP?P
   const chips=APP?`<div class="secchips">${SECS.filter(x=>x.id!=='mapa'&&(x.id!=='cadastro'||isAdm())).map(x=>`<button data-sec="${x.id}" aria-pressed="${t===x.id}">${x.n}</button>`).join('')}</div>`:'';
   const S=SECS.find(x=>x.id===t)||SECS[0];
   if(S.m&&!ROLE){box.innerHTML=chips+needLogin();return}
-  const f={resumo:secResumo,inicio:secInicio,qualidade:secQual,financeiro:secFin,projetos:secPrj,aditivos:secAdt,diario:secDiario,prazos:secPrazos,ensaios:secEns,comunic:secCom,docs:secDocs,equipe:secEquipe,historico:secHist,cadastro:secCad}[S.id]||secInicio;
+  const f={compar:secCompar,resumo:secResumo,inicio:secInicio,qualidade:secQual,financeiro:secFin,projetos:secPrj,aditivos:secAdt,diario:secDiario,prazos:secPrazos,ensaios:secEns,comunic:secCom,docs:secDocs,equipe:secEquipe,historico:secHist,cadastro:secCad}[S.id]||secInicio;
   const seq=(renderSection.n=(renderSection.n||0)+1);
   if(ROLE&&!['qualidade','inicio'].includes(S.id)&&!SECLOAD){box.innerHTML=chips+'<div class="skel" aria-label="Carregando"><i></i><i></i><i></i></div>'}
   if(ROLE)await loadSec();if(seq!==renderSection.n)return;
@@ -1793,6 +1829,7 @@ function refreshSec(){SECLOAD=null;renderSection();renderNav()}
 // ---------- agenda (prazos e alertas) ----------
 function contractEnd(){const ini=CFG.inicio;if(!ini||!window.LICIT||!LICIT.cron)return null;const R=typeof adtResumo==='function'?adtResumo(ADT.filter(a=>a.status==='aprovado')):{dias:0};return addDays(ini,LICIT.cron.per.length*30+(R.dias||0))}
 function agenda(){const L=[];const add=(d,t,k,go,extra)=>{if(d)L.push({d:String(d).slice(0,10),t,k,go,...(extra||{})})};
+  {const n=new Date();if(ROLE&&!isEmp()&&n.getDate()<=7){const p=new Date(n.getFullYear(),n.getMonth()-1,1);add(addDays(today(),7-n.getDate()),`Gerar o relatório mensal de ${MESES[p.getMonth()]}`,'Relatório','rm:',{aviso:7})}}
   ncList().filter(n=>ncIsOpen(n)&&n.prazo).forEach(n=>add(n.prazo,`${ncNum(n)} — prazo de correção · ${byId[n.setor].n}`,'NC',`nc:${n.setor}|${n.servico}|${n.item}`));
   (COM||[]).filter(c=>c.status==='Aberta'&&c.prazo).forEach(c=>add(c.prazo,`${c.tipo} nº ${c.numero} — prazo de resposta · ${c.assunto}`,'Comunicação','sec:comunic'));
   (ENS||[]).filter(x=>x.validade).forEach(x=>add(x.validade,`Validade: ${x.tipo}${x.local?' · '+x.local:''}`,'Ensaio/laudo','sec:ensaios'));
@@ -1805,7 +1842,7 @@ function alertCount(){return agenda().filter(a=>{const d=dDays(a.d);return d<=(a
 function agRow(a){const d=dDays(a.d),cls=d<0?'late':d<=(a.aviso||7)?'soon':'';const w=d<0?`venceu há ${-d} dia${d===-1?'':'s'}`:d===0?'hoje':`em ${d} dia${d===1?'':'s'}`;
   return `<li class="ag ${cls}"><button data-go="${esc(a.go)}"><span class="agd"><b>${fmtD(a.d).slice(0,5)}</b><small>${w}</small></span><span class="agt"><span class="agk">${esc(a.k)}</span>${esc(a.t)}</span></button>${a.man&&canWrite?`<button class="btn sm" data-przok="${a.man.id}" title="Marcar como feito">✓ Feito</button>`:''}</li>`}
 $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');
-  if(g){const[k,v]=g.dataset.go.split(/:(.*)/);if(k==='sec'){APP?(PSEC=v,setAt('painel')):setTab(v)}else if(k==='nc'){const[a,b,c]=v.split('|');if(!APP)setTab('mapa');goItem(a,b,c)}else if(k==='prz'){editPrazo((PRZ||[]).find(x=>x.id===v))}else if(k==='view'){view=v;vb=null;APP?setAt('mapa'):setTab('mapa')}else if(k==='amb'&&byId[v]){if(!APP)setTab('mapa');select(v,false);if(APP)setAt('amb')}else if(k==='adc'){editAdc((ADC||[]).find(x=>x.id===v))}return}
+  if(g){const[k,v]=g.dataset.go.split(/:(.*)/);if(k==='sec'){APP?(PSEC=v,setAt('painel')):setTab(v)}else if(k==='nc'){const[a,b,c]=v.split('|');if(!APP)setTab('mapa');goItem(a,b,c)}else if(k==='prz'){editPrazo((PRZ||[]).find(x=>x.id===v))}else if(k==='view'){view=v;vb=null;APP?setAt('mapa'):setTab('mapa')}else if(k==='amb'&&byId[v]){if(!APP)setTab('mapa');select(v,false);if(APP)setAt('amb')}else if(k==='adc'){editAdc((ADC||[]).find(x=>x.id===v))}else if(k==='rm'){openMensal()}return}
   const ok=e.target.closest('[data-przok]');if(ok){const x=(PRZ||[]).find(r=>r.id===ok.dataset.przok);if(x&&await dbSave('prazos',{id:x.id,feito:true,por:ME,em:Date.now()}))refreshSec();return}
   const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act,id=a.dataset.id;
   if(k==='prjMig'){migPrj(a);return}
@@ -1813,7 +1850,7 @@ $('painel').addEventListener('click',async e=>{const g=e.target.closest('[data-g
   ({rel:()=>openRelDlg(),vis:()=>openVisDlg(),lote:()=>openLote(),res:()=>openResumo(),rdo:()=>openRdo(id||undefined),rdoP:()=>{const r=(RDOS||[]).find(x=>x.id===id);if(!r)return;if(rdoOk(r))repRdo(r);else{banner(`Este RDO ainda não pode ser gerado. Falta: ${rdoFalta(r).join(', ')}.`);openRdo(r.data)}},
     med:()=>openMed(),adt:()=>openAdt(),ter:()=>openTermo(),xls:()=>exportFVS(),prj:()=>editPrj(null),prjR:()=>editPrj((PRJ||[]).find(x=>x.id===id),true),prjE:()=>editPrj((PRJ||[]).find(x=>x.id===id)),
     ens:()=>editEns(null),ensE:()=>editEns((ENS||[]).find(x=>x.id===id)),com:()=>editCom(null),comE:()=>editCom((COM||[]).find(x=>x.id===id)),comR:()=>respCom((COM||[]).find(x=>x.id===id)),comP:()=>repCom((COM||[]).find(x=>x.id===id)),
-    prz:()=>editPrazo(null),obs:()=>{PRJOBS=!PRJOBS;renderSection()},lb:()=>{const L=galList();LB={list:L,i:Math.max(0,L.findIndex(c=>c.id===id))};showLB()},qv:()=>{QV=id;renderSection()},nct:()=>{QNC=id;renderSection()},ftab:()=>{FTAB=id;applyFt()},capa:()=>pickCapa(),desP:()=>repDesemp(),reaj:()=>editReaj(),reajP:()=>repReaj(),resP:()=>repResumo(),prjd:()=>{PRJD=id;renderSection()}}[k]||(()=>{}))()});
+    prz:()=>editPrazo(null),obs:()=>{PRJOBS=!PRJOBS;renderSection()},lb:()=>{const L=galList();LB={list:L,i:Math.max(0,L.findIndex(c=>c.id===id))};showLB()},qv:()=>{QV=id;renderSection()},nct:()=>{QNC=id;renderSection()},ftab:()=>{FTAB=id;applyFt()},rmen:()=>openMensal(),cmpR:()=>{CMP=null;renderSection()},capa:()=>pickCapa(),desP:()=>repDesemp(),reaj:()=>editReaj(),reajP:()=>repReaj(),resP:()=>repResumo(),prjd:()=>{PRJD=id;renderSection()}}[k]||(()=>{}))()});
 $('painel').addEventListener('change',e=>{if(e.target.id==='qvSel'){QV=e.target.value;renderSection()}if(e.target.id==='prjQ'){PRJQ=e.target.value;renderSection()}});
 
 // ---------- desempenho da empreiteira ----------
@@ -1890,8 +1927,71 @@ function secResumo(){const ab=ncList().filter(ncIsOpen),late=ab.filter(ncLate);l
     <div class="pcard"><h2>Próximos 15 dias</h2>${ag.length?`<ul class="att">${ag.map(a=>{const x=dDays(a.d);return `<li><b>${fmtD(a.d)}</b> ${esc(a.t)} <span class="meta">${x<0?`(vencido há ${-x} d)`:x===0?'(hoje)':`(em ${x} d)`}</span></li>`}).join('')}</ul>`:'<p class="meta">Nenhum prazo nos próximos 15 dias.</p>'}</div></div>
    <div class="pcard"><h2>Desempenho da empreiteira</h2>${desempHtml()}</div>`;
   secResumo.last=body;
-  return shead('Resumo para a chefia','Visão geral da obra em uma página: andamento, contrato, prazo, pontos de atenção e desempenho da empreiteira.',`<button class="btn pri" data-act="resP">Imprimir resumo</button>`)+(ROLE==='chefia'?'<div class="pcard chefnote"><b>Acesso de consulta.</b> Você vê tudo da obra, mas não altera nada.</div>':'')+body}
+  return shead('Resumo para a chefia','Visão geral da obra em uma página: andamento, contrato, prazo, pontos de atenção e desempenho da empreiteira.',`<button class="btn" data-act="rmen">📅 Relatório mensal</button><button class="btn pri" data-act="resP">Imprimir resumo</button>`)+(ROLE==='chefia'?'<div class="pcard chefnote"><b>Acesso de consulta.</b> Você vê tudo da obra, mas não altera nada.</div>':'')+body}
 function repResumo(){secResumo();showRep('Resumo da obra',`<div class="paper">${repHead('Resumo da obra',fmtD(today()),'RES-'+today().replace(/-/g,''),[['Data',fmtD(today())],['Ambientes',SECTORS.length],['NCs abertas',ncList().filter(ncIsOpen).length]])}${capaFig()}<div class="resp">${secResumo.last}</div></div>`,'landscape')}
+
+// ---------- relatório mensal ----------
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const ymNome=ym=>{const [y,m]=ym.split('-');return MESES[+m-1]+' de '+y};
+function medVal(m){return +m.valor||(m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0)}
+async function openMensal(){if(!ROLE){toast('Entre com sua conta para gerar o relatório mensal.');return}await loadSec();
+  const d=new Date(),prev=new Date(d.getFullYear(),d.getMonth()-1,1),def=d.getDate()<=10?`${prev.getFullYear()}-${pad(prev.getMonth()+1)}`:today().slice(0,7);
+  openDlg('Relatório mensal',`<p class="meta" style="margin:0">Junta o mês num documento só: avanço, NCs, medições, diários, segurança, aditivos, desempenho da empreiteira e fotos. No final, use <b>Imprimir / salvar PDF</b>.</p>
+   <label>Mês<input type="month" id="rmM" value="${def}" max="${today().slice(0,7)}"></label><label class="ck"><input type="checkbox" id="rmF" checked> Incluir fotos do mês (até 12)</label>`,
+   `<button class="btn" id="rmC">Cancelar</button><button class="btn pri" id="rmOk">Gerar</button>`);
+  $('rmC').onclick=closeDlg;$('rmOk').onclick=()=>{const ym=$('rmM').value;if(!ym){toast('Escolha o mês.');return}const f=$('rmF').checked;closeDlg();repMensal(ym,f)}}
+function repMensal(ym,fotos){const [y,m]=ym.split('-').map(Number),t0=new Date(y,m-1,1).getTime(),t1=new Date(y,m,1).getTime(),d0=`${ym}-01`,d1=`${m===12?y+1:y}-${pad(m===12?1:m+1)}-01`;
+  const inM=t=>t>=t0&&t<t1,inD=d=>d&&d>=d0&&d<d1;
+  let t=0,ok=0,lib=0,libM=0;SECTORS.forEach(s=>{const I=info(s);t+=I.t;ok+=I.c+I.na;if(I.sit==='lib'||I.sit==='rec')lib++});
+  Object.values(LIB).forEach(r=>{if((r.st==='C'||r.st==='NA')&&inM(r.at))libM++});
+  const all=ncList(),nAb=all.filter(n=>inM(n.aberta_em)),nRes=all.filter(n=>n.status==='Resolvida'&&inM(n.resolvida_em)),nOpen=all.filter(ncIsOpen),nLate=nOpen.filter(ncLate);
+  const meds=(MEDS||[]).filter(x=>inD(x.fim||x.data)),medM=meds.reduce((a,x)=>a+medVal(x),0),medAc=(MEDS||[]).filter(x=>(x.fim||x.data||'')<d1).reduce((a,x)=>a+medVal(x),0),R=window.LICIT?adtResumo():null;
+  const rd=(RDOS||[]).filter(r=>inD(r.data)).sort((a,b)=>a.data.localeCompare(b.data)),efe=r=>(r.efetivo||[]).reduce((a,e)=>a+(+e.n||0),0);
+  const imp=rd.filter(r=>r.praticavel===false).length,chuva=rd.filter(r=>/Chuv/.test(r.clima_manha||'')||/Chuv/.test(r.clima_tarde||'')).length,efM=rd.length?Math.round(rd.reduce((a,r)=>a+efe(r),0)/rd.length):0;
+  const segL=rd.flatMap(r=>segNok(r).map(x=>({...x,data:r.data}))),semAss=rd.filter(r=>!rdoOk(r)).length;
+  const adc=(ADC||[]).filter(x=>inD(x.data_solicitacao)||inD(x.data_aprovacao)||inD(x.data_envio)||adcAberto(x));
+  const ph=fotos?(()=>{const L=CMS.filter(c=>c.f&&photoUrl(c.f)&&inM(c.at)&&byId[c.s]);const a=L.filter(c=>c.fase),b=L.filter(c=>!c.fase);return [...a,...b].slice(0,12)})():[];
+  const k=(v,l,cl,sub)=>`<div class="dk ${cl||''}"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  const no='RM-'+ym.replace('-','');
+  const html=`<div class="paper p">${repHead('Relatório mensal da fiscalização',ymNome(ym),no,[['Período',`${fmtD(d0)} a ${fmtD(new Date(t1-864e5).toISOString().slice(0,10))}`],['Processo',esc(CFG.processo||'—')],[SECTORS.some(x=>x.m)?'Frentes':'Ambientes',SECTORS.length],['Emitido em',fmtD(today())]])}
+   ${capaFig()}
+   <div class="resp">
+   <div class="pcard"><h2>Resumo do mês</h2><div class="dks">${k((t?Math.round(ok/t*100):0)+'%','avanço acumulado (itens liberados)','',`${ok} de ${t} itens`)}${k(libM,'itens liberados no mês','zok')}${k(`${lib}/${SECTORS.length}`,SECTORS.some(x=>x.m)?'frentes liberadas':'ambientes liberados')}
+     ${k(nAb.length,'NCs abertas no mês',nAb.length?'zwarn':'',`${nRes.length} resolvida${nRes.length===1?'':'s'} no mês`)}${k(nOpen.length,'NCs abertas hoje',nLate.length?'zbad':'',nLate.length?`${nLate.length} vencida${nLate.length>1?'s':''}`:'')}
+     ${R?k(brl(medM),'medido no mês','',`acumulado ${brl(medAc)} (${R.TA?Math.round(medAc/R.TA*100):0}%)`):''}${k(rd.length,'diários (RDO) no mês','',`${imp} impraticável(is) · ${chuva} com chuva`)}${k(efM,'efetivo médio por dia')}${k(segL.length,'itens de segurança não conformes',segL.length?'zbad':'zok')}</div></div>
+   <div class="pgrid"><div class="pcard"><h2>Avanço por área</h2><table class="rt"><tbody>${VIEWS.map(v=>{const st=viewStat(v.id);return `<tr><td>${esc(v.n)}</td><td class="n" style="width:18%"><b>${st.pct}%</b></td><td class="n" style="width:18%">${st.nc?`<span style="color:#b42318">${st.nc} NC</span>`:'—'}</td></tr>`}).join('')}</tbody></table></div>
+    <div class="pcard"><h2>Medições do mês</h2>${meds.length?`<table class="rt"><tbody>${meds.map(x=>`<tr><td>Boletim nº ${x.numero??'—'}</td><td>${x.ini?fmtD(x.ini)+' a ':''}${fmtD(x.fim||x.data)}</td><td class="n"><b>${brl(medVal(x))}</b></td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhum boletim fechado no mês.</p>'}</div></div>
+   <div class="pcard"><h2>Não conformidades abertas no mês (${nAb.length})</h2>${nAb.length?`<table class="rt"><thead><tr><th>Nº</th><th>Ambiente</th><th>Item</th><th>Descrição</th><th>Prazo</th><th>Situação</th></tr></thead><tbody>${nAb.sort((a,b)=>a.aberta_em-b.aberta_em).map(n=>`<tr><td><b>${ncNum(n)}</b></td><td>${esc(byId[n.setor].n)}</td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao||'')}</td><td>${fmtD(n.prazo)||'—'}</td><td>${esc(n.status)}${n.status==='Resolvida'?' em '+fmtD(new Date(n.resolvida_em).toISOString().slice(0,10)):''}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Nenhuma NC aberta no mês.</p>'}</div>
+   <div class="pcard"><h2>Diários de obra (${rd.length})${semAss?` <small style="color:#b26a00;font-weight:600">· ${semAss} sem todas as assinaturas</small>`:''}</h2>${rd.length?`<table class="rt"><thead><tr><th>Nº</th><th>Data</th><th>Tempo</th><th>Efetivo</th><th>Segurança</th><th>Ocorrências</th></tr></thead><tbody>${rd.map(r=>{const nk=segNok(r).length;return `<tr><td>${String(r.numero||0).padStart(3,'0')}</td><td>${fmtD(r.data)}</td><td>${esc(r.clima_manha||'—')} / ${esc(r.clima_tarde||'—')}${r.praticavel===false?' · <b>impraticável</b>':''}</td><td class="n">${efe(r)}</td><td>${r.seguranca?(nk?`<span style="color:#b42318;font-weight:700">${nk} não conforme(s)</span>`:'<span style="color:#1a7f37">OK</span>'):'—'}</td><td>${esc((r.ocorrencias||'').slice(0,140))}${(r.ocorrencias||'').length>140?'…':''}</td></tr>`}).join('')}</tbody></table>`:'<p class="meta">Nenhum RDO registrado no mês.</p>'}</div>
+   ${segL.length?`<div class="pcard"><h2>Segurança do trabalho — itens não conformes</h2><table class="rt"><thead><tr><th>Data</th><th>Item</th><th>Observação</th></tr></thead><tbody>${segL.map(x=>`<tr><td>${fmtD(x.data)}</td><td><b>${esc(x.n)}</b></td><td>${esc(x.obs||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
+   ${adc.length?`<div class="pcard"><h2>Aditivos</h2><table class="rt"><thead><tr><th>Aditivo</th><th>Objeto</th><th>Solicitado</th><th>Aprovado</th><th>Status</th></tr></thead><tbody>${adc.map(x=>`<tr><td>${esc(adcNome(x))}</td><td>${esc(x.objeto||'')}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados??'—')+' dias'}</td><td>${x.tipo==='custo'?brl(x.valor_aprovado):(x.dias_aprovados??'—')+' dias'}</td><td>${esc(x.status)}</td></tr>`).join('')}</tbody></table></div>`:''}
+   <div class="pcard"><h2>Desempenho da empreiteira (acumulado)</h2>${desempHtml(true)}</div>
+   ${ph.length?`<div class="pcard"><h2>Fotos do mês (${ph.length})</h2><div class="rg g3">${ph.map(c=>`<figure><div class="ri"><img src="${esc(photoUrl(c.f))}" alt=""></div><figcaption><b>${esc(byId[c.s].n)}</b>${c.fase?` <span class="rchip ${c.fase==='antes'?'rNC':'rC'}">${c.fase==='antes'?'NC':'Correção'}</span>`:''}<div>${esc(label(c.v,c.i))}</div><div class="rw">${fmt(c.at)}</div></figcaption></figure>`).join('')}</div></div>`:''}
+   </div>
+   <div class="rsigs">${sigBox(null,'Fiscal do contrato',ME||'')}${sigBox(null,'Gestor / chefia','')}</div></div>`;
+  showRep('Relatório mensal — '+ymNome(ym),html,'portrait')}
+
+// ---------- comparativo entre obras ----------
+let CMP=null;
+async function loadCmp(){const out=[];for(const o of OBRAS){const r={o,res:obRes(o.id),err:false};
+  try{const [nc,me,rd,ad,cf]=await Promise.all([sb.from('ncs').select('status,prazo,aberta_em').eq('obra',o.id),sb.from('medicoes').select('valor,linhas,fim,data').eq('obra',o.id),sb.from('rdo').select('data,efetivo,seguranca').eq('obra',o.id).order('data',{ascending:false}).limit(1),sb.from('aditivos_ctrl').select('status,tipo').eq('obra',o.id),sb.from('config').select('k,v').eq('obra',o.id)]);
+    if(nc.error)throw nc.error;const N=nc.data||[],open=N.filter(n=>n.status!=='Resolvida');r.nc=open.length;r.late=open.filter(n=>n.status==='Aberta'&&n.prazo&&n.prazo<today()).length;
+    r.med=(me.data||[]).reduce((a,m)=>a+medVal(m),0);r.rdo=(rd.data||[])[0]||null;r.adc=(ad.data||[]).filter(x=>!['Aprovado','Indeferido','Cancelado','Arquivado'].includes(x.status)).length;
+    const C=Object.fromEntries((cf.data||[]).map(x=>[x.k,x.v]));r.inicio=C.inicio||null}catch(e){r.err=true}out.push(r)}
+  CMP=out;if((APP?PSEC:tab)==='compar')renderSection()}
+function secCompar(){if(!CMP){loadCmp();return shead('Comparativo de obras')+'<div class="skel"><i></i><i></i></div>'}
+  const k=(v,l,cl)=>`<div class="cmk ${cl||''}"><b>${v}</b><span>${l}</span></div>`;
+  const cards=CMP.map(r=>{const s=r.res,pct=s?s.pct:null,fim=s&&s.fim,dF=fim?dDays(fim):null,cur=r.o.id===OID;
+    return `<div class="cmc${cur?' cur':''}"><div class="cmh">${ring(pct||0,70)}<div><b>${esc(r.o.n)}</b><small>${esc(r.o.d||'')}</small>${cur?'<em>obra aberta agora</em>':''}</div></div>
+     ${r.err?'<p class="meta">Sem acesso aos dados desta obra.</p>':`<div class="cmks">${k(s?`${s.lib}/${s.n}`:'—','liberados')}${k(r.nc,'NCs abertas',r.late?'zbad':r.nc?'zwarn':'zok')}${k(r.late,'NCs vencidas',r.late?'zbad':'')}
+       ${k(s&&s.tot?Math.round(r.med/s.tot*100)+'%':brl(r.med).replace(/,\d\d$/,''),s&&s.tot?'medido':'medido (R$)')}${k(dF==null?'—':dF<0?`${-dF} d`:`${dF} d`,dF!=null&&dF<0?'de atraso':'até o término',dF==null?'':dF<0?'zbad':dF<=30?'zwarn':'')}${k(r.adc,'aditivos em andamento',r.adc?'zwarn':'')}</div>
+       <div class="cmf"><span class="meta">Último RDO: ${r.rdo?fmtD(r.rdo.data)+` · efetivo ${(r.rdo.efetivo||[]).reduce((a,e)=>a+(+e.n||0),0)}`:'nenhum'}</span>${cur?'':`<a class="btn sm" href="?obra=${encodeURIComponent(r.o.id)}">Abrir obra ›</a>`}</div>
+       <p class="meta cmn">${s?`Avanço e prazo atualizados ao abrir a obra neste aparelho em ${fmt(s.at)}.`:'Abra esta obra uma vez neste aparelho para mostrar o avanço e o prazo.'}</p>`}</div>`}).join('');
+  const rows=CMP.filter(r=>!r.err);
+  return shead('Comparativo de obras','As obras lado a lado: avanço, NCs, medição, prazo e aditivos.',`<button class="btn" data-act="cmpR">Atualizar</button>`)+
+   `<div class="cmg">${cards}</div>
+   ${rows.length>1?`<div class="pcard"><h2>Tabela comparativa</h2><div class="tw"><table class="dt"><thead><tr><th>Indicador</th>${rows.map(r=>`<th>${esc(r.o.n)}</th>`).join('')}</tr></thead><tbody>
+    ${[['Avanço (itens liberados)',r=>r.res?r.res.pct+'%':'—'],['Ambientes / frentes liberados',r=>r.res?`${r.res.lib} de ${r.res.n}`:'—'],['NCs abertas',r=>r.nc],['NCs vencidas',r=>r.late?`<b style="color:#b42318">${r.late}</b>`:'0'],['Valor do contrato',r=>r.res&&r.res.tot?brl(r.res.tot):'—'],['Medido',r=>brl(r.med)+(r.res&&r.res.tot?` (${Math.round(r.med/r.res.tot*100)}%)`:'')],['Término previsto',r=>r.res&&r.res.fim?fmtD(r.res.fim):'—'],['Início',r=>r.inicio?fmtD(r.inicio):'—'],['Aditivos em andamento',r=>r.adc],['Último RDO',r=>r.rdo?fmtD(r.rdo.data):'—']].map(([n,f])=>`<tr><td><b>${n}</b></td>${rows.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`:''}`}
 
 // ---------- Início ----------
 const obRes=id=>{try{return JSON.parse(localStorage.getItem('res_'+id)||'null')}catch(e){return null}};
@@ -1994,7 +2094,7 @@ function metros(){const L=SECTORS.filter(x=>x.m>0);if(!L.length)return'';
 function secInicio(){const ab=ncList().filter(ncIsOpen);let lib=0;SECTORS.forEach(s=>{const i=info(s);if(i.sit==='lib'||i.sit==='rec')lib++});
   let t=0,ok=0;SECTORS.forEach(s=>{const I=info(s);t+=I.t;ok+=I.c+I.na});const pct=t?Math.round(ok/t*100):0,fim=contractEnd();
   const med=(MEDS||[]).reduce((a,m)=>a+(+m.valor||(m.linhas||[]).reduce((x,l)=>x+(+l.med||0)*(+l.pu||0),0)),0);
-  try{localStorage.setItem('res_'+OID,JSON.stringify({pct,lib,n:SECTORS.length,nc:ab.length,fim:fim||null,at:Date.now()}))}catch(e){}
+  try{localStorage.setItem('res_'+OID,JSON.stringify({pct,lib,n:SECTORS.length,nc:ab.length,fim:fim||null,tot:window.LICIT?adtResumo().TA:null,at:Date.now()}))}catch(e){}
   setTimeout(ncOutras,0);
   const dF=fim?dDays(fim):null,late=ab.filter(ncLate).length;
   const stat=(ic,v,l,sub,cl)=>`<div class="hst ${cl||''}"><span class="hsi">${ic}</span><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
@@ -2020,7 +2120,7 @@ function secQual(){QV=QV||view;const all=ncList(),L={ab:all.filter(ncIsOpen),cor
    `<div class="pcard"><h2>Liberação por serviço (obra toda)</h2><table class="svt"><tbody>${sv.map(x=>{const p=Math.round((x.c+x.na)/x.t*100),w=n=>(n/x.t*100).toFixed(1)+'%';return `<tr><td>${ixOf(x.v)}. ${esc(x.v.n)}</td><td class="svb"><div class="mini"><span style="width:${w(x.c)};background:var(--c)"></span><span style="width:${w(x.na)};background:var(--na)"></span><span style="width:${w(x.nc)};background:var(--nc)"></span></div></td><td class="num">${p}%</td><td class="num">${x.nc?`<b style="color:var(--nc)">${x.nc} NC</b>`:''}</td></tr>`}).join('')}</tbody></table></div>
    <div class="pcard"><h2>Desempenho da empreiteira <button class="btn sm" data-act="desP" style="float:right">Imprimir</button></h2>${desempHtml()}</div>
    <div class="pcard"><h2>Não conformidades</h2><div class="ncf">${[['ab','Abertas'],['cor','Corrigidas · conferir'],['late','Vencidas'],['res','Resolvidas']].map(([k,n])=>`<button data-act="nct" data-id="${k}" aria-pressed="${QNC===k}">${n} (${L[k].length})</button>`).join('')}</div>
-    ${L[QNC].length?`<div class="tw"><table class="dt ncq"><thead><tr><th>Nº</th><th>Ambiente</th><th>Item</th><th>Descrição</th><th>Responsável</th><th>Prazo</th><th>Retido</th><th>Status</th></tr></thead><tbody>${L[QNC].map(n=>`<tr data-go="nc:${esc(n.setor)}|${esc(n.servico)}|${esc(n.item)}" class="rowlink"><td><b>${ncNum(n)}</b></td><td>${esc(byId[n.setor].n)}<div class="meta">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao||'')}</td><td>${esc(n.responsavel||'—')}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td class="num">${window.LICIT&&ncIsOpen(n)?brl(ncValor(n)):'—'}</td><td>${esc(n.status)}</td></tr>`).join('')}</tbody></table></div>`:emp('✅','Nenhuma NC nesta lista','')}</div>
+    ${L[QNC].length?`<div class="tw"><table class="dt ncq"><thead><tr><th>Nº</th><th>Ambiente</th><th>Item</th><th>Descrição</th><th>Responsável</th><th>Prazo</th><th>Retido</th><th>Status</th></tr></thead><tbody>${L[QNC].map(n=>`<tr data-go="nc:${esc(n.setor)}|${esc(n.servico)}|${esc(n.item)}" class="rowlink"><td><b>${ncNum(n)}</b></td><td>${esc(byId[n.setor].n)}<div class="meta">${esc(viewName(byId[n.setor].v))}</div></td><td>${esc(label(n.servico,n.item))}</td><td>${esc(n.descricao||'')}</td><td>${esc(n.responsavel||'—')}</td><td class="${ncLate(n)?'late':''}">${fmtD(n.prazo)||'—'}</td><td class="num">${window.LICIT&&ncIsOpen(n)?(ncValor(n)?brl(ncValor(n)):`<span class="meta">já retido na ${ncNum(ncRetPrim(n))}</span>`):'—'}</td><td>${esc(n.status)}</td></tr>`).join('')}</tbody></table></div>`:emp('✅','Nenhuma NC nesta lista','')}</div>
    <div class="pcard"><h2>Serviço × Ambiente <select id="qvSel" class="insel">${VIEWS.map(v=>`<option value="${v.id}" ${v.id===QV?'selected':''}>${esc(v.n)}</option>`).join('')}</select></h2><p class="meta">Toque numa célula para abrir o ambiente no serviço. "—" = serviço não existe no ambiente.</p>${svcMatrix(QV)}</div>
    <div class="pcard"><h2>Recebimentos (${recs.length})</h2>${recs.length?`<table class="dt"><thead><tr><th>Ambiente</th><th>Data</th><th>Fiscal</th><th>Empreiteira</th></tr></thead><tbody>${recs.map(r=>`<tr><td>${esc(byId[r.setor].n)}</td><td>${fmtD(r.data)}</td><td>${esc(r.fiscal_nome||'')}</td><td>${esc(r.emp_nome||'')}</td></tr>`).join('')}</tbody></table>`:emp('🏁','Nenhum ambiente recebido ainda','O recebimento é feito na ficha do ambiente, depois de todos os serviços liberados.')}</div>`}
 
