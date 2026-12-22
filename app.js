@@ -1858,7 +1858,7 @@ const IC={layers:'M12 3 2 8l10 5 10-5-10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5',sun:
 const SECS=[
  {id:'inicio',n:'Início',ic:'home',g:'Visão geral'},
  {id:'mapa',n:'Mapa',ic:'map',g:'Visão geral'},
- {id:'resumo',n:'Resumo para a chefia',ic:'chart',g:'Visão geral',m:1},
+ {id:'resumo',n:'Resumo da obra',ic:'chart',g:'Visão geral',m:1},
  {id:'compar',n:'Comparativo de obras',ic:'layers',g:'Visão geral',m:1},
  {id:'qualidade',n:'Qualidade e NCs',ic:'check',g:'Acompanhamento'},
  {id:'diario',n:'Diário de obra',ic:'book',g:'Acompanhamento',m:1},
@@ -2053,7 +2053,7 @@ function secResumo(){const ab=ncList().filter(ncIsOpen),late=ab.filter(ncLate);l
     <div class="pcard"><h2>Próximos 15 dias</h2>${ag.length?`<ul class="att">${ag.map(a=>{const x=dDays(a.d);return `<li><b>${fmtD(a.d)}</b> ${esc(a.t)} <span class="meta">${x<0?`(vencido há ${-x} d)`:x===0?'(hoje)':`(em ${x} d)`}</span></li>`}).join('')}</ul>`:'<p class="meta">Nenhum prazo nos próximos 15 dias.</p>'}</div></div>
    <div class="pcard"><h2>Desempenho da empreiteira</h2>${desempHtml()}</div>`;
   secResumo.last=body;
-  return shead('Resumo para a chefia','Visão geral da obra em uma página: andamento, contrato, prazo, pontos de atenção e desempenho da empreiteira.',`<button class="btn" data-act="rmen">📅 Relatório mensal</button><button class="btn pri" data-act="resP">Imprimir resumo</button>`)+(ROLE==='chefia'?'<div class="pcard chefnote"><b>Acesso de consulta.</b> Você vê tudo da obra, mas não altera nada.</div>':'')+body}
+  return shead('Resumo da obra','Visão geral da obra em uma página: andamento, contrato, prazo, pontos de atenção e desempenho da empreiteira.',`<button class="btn" data-act="rmen">📅 Relatório mensal</button><button class="btn pri" data-act="resP">Imprimir resumo</button>`)+(ROLE==='chefia'?'<div class="pcard chefnote"><b>Acesso de consulta.</b> Você vê tudo da obra, mas não altera nada.</div>':'')+body}
 function repResumo(){secResumo();showRep('Resumo da obra',`<div class="paper">${repHead('Resumo da obra',fmtD(today()),'RES-'+today().replace(/-/g,''),[['Data',fmtD(today())],['Ambientes',SECTORS.length],['NCs abertas',ncList().filter(ncIsOpen).length]])}${capaFig()}<div class="resp">${secResumo.last}</div></div>`,'landscape')}
 
 // ---------- relatório mensal ----------
