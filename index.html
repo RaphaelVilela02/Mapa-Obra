@@ -17,7 +17,7 @@
    PICTURE: planta real ao centro, ambientes coloridos por situação
    COLOUR and TYPE: superfície neutra, tinta escura, azul FVS só em ação; verde C, vermelho NC, cinza NA, âmbar pendente; Archivo
    LAYOUT: NCs e setores à esquerda, mapa ao centro, ficha do ambiente à direita; no celular: mapa, ficha, NCs */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0f1113);--panel:light-dark(#fff,#181b1f);--ink:light-dark(#151a21,#e8ebf0);--mute:light-dark(#5d6674,#97a0ad);--line:light-dark(#dfe3e8,#2a2f36);--soft:light-dark(#f6f7f9,#1e2227);
+:root{color-scheme:light;--bg:light-dark(#eef0f3,#0f1113);--panel:light-dark(#fff,#181b1f);--ink:light-dark(#151a21,#e8ebf0);--mute:light-dark(#5d6674,#97a0ad);--line:light-dark(#dfe3e8,#2a2f36);--soft:light-dark(#f6f7f9,#1e2227);
 --acc:light-dark(#1F3864,#9db8ea);--accb:light-dark(#1F3864,#2f5597);--c:#2e7d32;--nc:#c62828;--na:#8d939b;--pend:#d99a00;--ini:#a3b1c2}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;padding-bottom:80px;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -839,175 +839,6 @@ body.app .fchips,body:not([data-sec=mapa]) .fchips{display:none}body:not(.app) #
 .rcv-idx{border-top:2px solid #1F3864;padding-top:8px}.rcv-idx b{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#1F3864}.rcv-idx ol{margin:6px 0 0;padding-left:18px;font-size:11px;line-height:1.6;columns:2;column-gap:24px}.rcv-idx small{color:#5b6a82}
 .rcv-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:9px;color:#5b6a82;border-top:1px solid #d5dbe5;padding-top:6px}
 
-/* ===== modo escuro automático (gerado) ===== */
-@media (prefers-color-scheme:dark){
-body:not(.sol) :is(.chip){background:color-mix(in srgb,#eef3fb 16%,#181b1f)!important}
-body:not(.sol) :is(.kpi){background:var(--panel)!important}
-body:not(.sol) :is(.banner){background:color-mix(in srgb,#fff3cd 16%,#181b1f)!important}
-body:not(.sol) :is(.mapwrap){background:var(--panel)!important}
-body:not(.sol) :is(.tog){background:var(--panel)!important}
-body:not(.sol) :is(.seg2 button){background:var(--panel)!important}
-body:not(.sol) :is(.morepop){background:var(--panel)!important}
-body:not(.sol) :is(.morepop .btn:hover){background:color-mix(in srgb,#eef2f8 16%,#181b1f)!important}
-body:not(.sol) :is(.obx){background:color-mix(in srgb,#fff3cd 16%,#181b1f)!important}
-body:not(.sol) :is(.ncf button){background:var(--panel)!important}
-body:not(.sol) :is(.tagw){background:color-mix(in srgb,#fff3cd 16%,#181b1f)!important}
-body:not(.sol) :is(.ncbox){background:color-mix(in srgb,#fdf3f3 16%,#181b1f)!important}
-body:not(.sol) :is(.warn){background:color-mix(in srgb,#fff3cd 16%,#181b1f)!important}
-body:not(.sol) :is(.recb){background:color-mix(in srgb,#eef3fb 16%,#181b1f)!important}
-body:not(.sol) :is(.pcard){background:var(--panel)!important}
-body:not(.sol) :is(.mx th){background:var(--panel)!important}
-body:not(.sol) :is(.mx td:first-child,.mx th:first-child){background:var(--panel)!important}
-body:not(.sol) :is(.cell.e){background:color-mix(in srgb,#eef0f3 16%,#181b1f)!important}
-body:not(.sol) :is(.dbox){background:var(--panel)!important}
-body:not(.sol) :is(.dbox header){background:var(--panel)!important}
-body:not(.sol) :is(.dfoot){background:var(--panel)!important}
-body:not(.sol) :is(.doccard){background:var(--panel)!important}
-body:not(.sol) :is(.doccard:hover){background:color-mix(in srgb,#f6f8fc 16%,#181b1f)!important}
-body:not(.sol) :is(.medt tr.sv td){background:color-mix(in srgb,#e8eef8 16%,#181b1f)!important}
-body:not(.sol) :is(.ncfix){background:color-mix(in srgb,#fff6e0 16%,#181b1f)!important}
-body:not(.sol) :is(.tagf){background:color-mix(in srgb,#ffe3a3 16%,#181b1f)!important}
-body:not(.sol) :is(.tlf){background:var(--panel)!important}
-body:not(.sol) :is(.tlp){background:color-mix(in srgb,#eef0f3 16%,#181b1f)!important}
-body:not(.sol) :is(.cmpl){background:var(--panel)!important}
-body:not(.sol) :is(.mtot div){background:color-mix(in srgb,#fafbfc 16%,#181b1f)!important}
-body:not(.sol) :is(.mtot .b){background:color-mix(in srgb,#eaf3ea 16%,#181b1f)!important}
-body:not(.sol) :is(.medt tr.sg td){background:color-mix(in srgb,#f3f5f9 16%,#181b1f)!important}
-body:not(.sol) :is(.licit){background:color-mix(in srgb,#f7f9fc 16%,#181b1f)!important}
-body:not(.sol) :is(.licit table){background:var(--panel)!important}
-body:not(.sol) :is(.ret){background:color-mix(in srgb,#fde8e8 16%,#181b1f)!important}
-body:not(.sol) :is(.gbar){background:color-mix(in srgb,#eef0f3 16%,#181b1f)!important}
-body:not(.sol) :is(.eri:hover){background:color-mix(in srgb,#f3f6fb 16%,#181b1f)!important}
-body:not(.sol) :is(.arpop){background:var(--panel)!important}
-body:not(.sol) :is(.ari2){background:color-mix(in srgb,#f6f8fb 16%,#181b1f)!important}
-body:not(.sol) :is(.ari2:hover){background:color-mix(in srgb,#eef3fa 16%,#181b1f)!important}
-body:not(.sol) :is(.arbar){background:color-mix(in srgb,#dde3ec 16%,#181b1f)!important}
-body:not(.sol) :is(.stL){background:color-mix(in srgb,#c6efce 16%,#181b1f)!important}
-body:not(.sol) :is(.rC){background:color-mix(in srgb,#c6efce 16%,#181b1f)!important}
-body:not(.sol) :is(.vprog){background:color-mix(in srgb,#d6dbe3 16%,#181b1f)!important}
-body:not(.sol) :is(.vok){background:color-mix(in srgb,#e6f4e7 16%,#181b1f)!important}
-body:not(.sol) :is(.vqa .btn.arm){background:color-mix(in srgb,#fff2cc 16%,#181b1f)!important}
-body:not(.sol) :is(.obrasw){background:var(--panel)!important}
-body:not(.sol) :is(.obi.cur){background:color-mix(in srgb,#eef3fb 16%,#181b1f)!important}
-body:not(.sol) :is(.r3d button){background:color-mix(in srgb,#ddd 16%,#181b1f)!important}
-body:not(.sol) :is(.dk){background:var(--panel)!important}
-body:not(.sol) :is(.chefnote){background:color-mix(in srgb,#eef4ff 16%,#181b1f)!important}
-body:not(.sol) :is(.pickbar .btn){background:var(--panel)!important}
-body:not(.sol) :is(.sbox){background:var(--panel)!important}
-body:not(.sol) :is(body.app #appnav){background:var(--panel)!important}
-body:not(.sol) :is(body.app #peek:not([hidden])){background:var(--panel)!important}
-body:not(.sol) :is(body.app .abk){background:var(--panel)!important}
-body:not(.sol) :is(.mcard){background:var(--panel)!important}
-body:not(.sol) :is(.sni[aria-current=true]){background:var(--panel)!important}
-body:not(.sol) :is(.pcard.warn){background:color-mix(in srgb,#fff8e1 16%,#181b1f)!important}
-body:not(.sol) :is(.gsrch input){background:var(--panel)!important}
-body:not(.sol) :is(#gqr){background:var(--panel)!important}
-body:not(.sol) :is(#gqr button:hover,#gqr button.on){background:color-mix(in srgb,#eef3fb 16%,#181b1f)!important}
-body:not(.sol) :is(#gqr .gt){background:color-mix(in srgb,#e8eefb 16%,#181b1f)!important}
-body:not(.sol) :is(.adal){background:color-mix(in srgb,#fff4e0 16%,#181b1f)!important}
-body:not(.sol) :is(.adk.custo){background:color-mix(in srgb,#e7f0ff 16%,#181b1f)!important}
-body:not(.sol) :is(.adk.prazo){background:color-mix(in srgb,#f0e9ff 16%,#181b1f)!important}
-body:not(.sol) :is(.ads){background:color-mix(in srgb,#eef1f6 16%,#181b1f)!important}
-body:not(.sol) :is(.ads.aprovado){background:color-mix(in srgb,#e3f4e8 16%,#181b1f)!important}
-body:not(.sol) :is(.ads.indeferido){background:color-mix(in srgb,#fde8e8 16%,#181b1f)!important}
-body:not(.sol) :is(.ads.solicitado){background:color-mix(in srgb,#fff4e0 16%,#181b1f)!important}
-body:not(.sol) :is(.pvl li button:hover){background:color-mix(in srgb,#f4f7fc 16%,#181b1f)!important}
-body:not(.sol) :is(.dt tr.rowlink:hover td){background:color-mix(in srgb,#f4f7fc 16%,#181b1f)!important}
-body:not(.sol) :is(.tag.tok){background:color-mix(in srgb,#e6f4ea 16%,#181b1f)!important}
-body:not(.sol) :is(.tag.tbad){background:color-mix(in srgb,#fdecea 16%,#181b1f)!important}
-body:not(.sol) :is(.tag.tg){background:color-mix(in srgb,#eef0f3 16%,#181b1f)!important}
-body:not(.sol) :is(.ag.late>button:first-child){background:color-mix(in srgb,#fff5f4 16%,#181b1f)!important}
-body:not(.sol) :is(.ag.soon>button:first-child){background:color-mix(in srgb,#fffaf0 16%,#181b1f)!important}
-body:not(.sol) :is(.agk){background:color-mix(in srgb,#e8eef8 16%,#181b1f)!important}
-body:not(.sol) :is(.obc){background:var(--panel)!important}
-body:not(.sol) :is(.pbar){background:color-mix(in srgb,#e3e8ef 16%,#181b1f)!important}
-body:not(.sol) :is(.arl button:hover){background:color-mix(in srgb,#f4f7fc 16%,#181b1f)!important}
-body:not(.sol) :is(.pgal .th){background:color-mix(in srgb,#ddd 16%,#181b1f)!important}
-body:not(.sol) :is(.secchips button){background:var(--panel)!important}
-body:not(.sol) :is(.tdots i){background:color-mix(in srgb,#cdd7e6 16%,#181b1f)!important}
-body:not(.sol) :is(.htile){background:var(--panel)!important}
-body:not(.sol) :is(.htile.bad .hti){background:color-mix(in srgb,#fdecec 16%,#181b1f)!important}
-body:not(.sol) :is(.htile.warn .hti){background:color-mix(in srgb,#fff1e0 16%,#181b1f)!important}
-body:not(.sol) :is(.hbb){background:color-mix(in srgb,#e6ecf4 16%,#181b1f)!important}
-body:not(.sol) :is(.hob){background:var(--panel)!important}
-body:not(.sol) :is(.howbtn){background:color-mix(in srgb,#f3f8ff 16%,#181b1f)!important}
-body:not(.sol) :is(.howbtn:hover){background:color-mix(in srgb,#e8f1ff 16%,#181b1f)!important}
-body:not(.sol) :is(.refg .rc){background:color-mix(in srgb,#f2fbf3 16%,#181b1f)!important}
-body:not(.sol) :is(.refg .re){background:color-mix(in srgb,#fdf2f2 16%,#181b1f)!important}
-body:not(.sol) :is(.tool){background:color-mix(in srgb,#eef3fa 16%,#181b1f)!important}
-body:not(.sol) :is(.bellpop li button.late){background:color-mix(in srgb,#fff4f3 16%,#181b1f)!important}
-body:not(.sol) :is(.fh-next){background:color-mix(in srgb,#eef4ff 16%,#181b1f)!important}
-body:not(.sol) :is(.fh-next.done){background:color-mix(in srgb,#ecf8ef 16%,#181b1f)!important}
-body:not(.sol) :is(#side .et span){background:color-mix(in srgb,#e8eef8 16%,#181b1f)!important}
-body:not(.sol) :is(#side .et.et-exe span){background:color-mix(in srgb,#fff3e0 16%,#181b1f)!important}
-body:not(.sol) :is(#side .et.et-ent span){background:color-mix(in srgb,#e6f4ea 16%,#181b1f)!important}
-body:not(.sol) :is(.eqal){background:color-mix(in srgb,#fff4f3 16%,#181b1f)!important}
-body:not(.sol) :is(.eqb.ok){background:color-mix(in srgb,#e6f4ea 16%,#181b1f)!important}
-body:not(.sol) :is(.eqb.bad){background:color-mix(in srgb,#fde8e6 16%,#181b1f)!important}
-body:not(.sol) :is(.rdq){background:color-mix(in srgb,#eef4ff 16%,#181b1f)!important}
-body:not(.sol) :is(.ret0){background:color-mix(in srgb,#eef1f5 16%,#181b1f)!important}
-body:not(.sol) :is(.cmh em){background:color-mix(in srgb,#eef4ff 16%,#181b1f)!important}
-body:not(.sol) :is(.p7t em){background:color-mix(in srgb,#eef4ff 16%,#181b1f)!important}
-body:not(.sol) :is(.p7 .late button){background:color-mix(in srgb,#fff7f6 16%,#181b1f)!important}
-body:not(.sol) :is(header h1){color:#c9d6ee!important}
-body:not(.sol) :is(.chip){color:#c9d6ee!important}
-body:not(.sol) :is(.tog){color:#c9d6ee!important}
-body:not(.sol) :is(.recb b){color:#c9d6ee!important}
-body:not(.sol) :is(.dbox header h2){color:#c9d6ee!important}
-body:not(.sol) :is(.doccard b){color:#c9d6ee!important}
-body:not(.sol) :is(.medt tr.sv td){color:#c9d6ee!important}
-body:not(.sol) :is(.tl header b){color:#c9d6ee!important}
-body:not(.sol) :is(.mtot b){color:#c9d6ee!important}
-body:not(.sol) :is(.licit summary){color:#c9d6ee!important}
-body:not(.sol) :is(.argh){color:#c9d6ee!important}
-body:not(.sol) :is(.rk b){color:#c9d6ee!important}
-body:not(.sol) :is(.rf){color:#c9d6ee!important}
-body:not(.sol) :is(.mic){color:#c9d6ee!important}
-body:not(.sol) :is(.obrasw){color:#c9d6ee!important}
-body:not(.sol) :is(.obi b){color:#c9d6ee!important}
-body:not(.sol) :is(.obi em){color:#c9d6ee!important}
-body:not(.sol) :is(.dk b){color:#c9d6ee!important}
-body:not(.sol) :is(#pl option){color:#c9d6ee!important}
-body:not(.sol) :is(#appnav button[aria-current=true]){color:#c9d6ee!important}
-body:not(.sol) :is(body.app .lgb){color:#c9d6ee!important}
-body:not(.sol) :is(.abk button){color:#c9d6ee!important}
-body:not(.sol) :is(.sni[aria-current=true]){color:#c9d6ee!important}
-body:not(.sol) :is(.shead h2){color:#c9d6ee!important}
-body:not(.sol) :is(#gqr .gt){color:#c9d6ee!important}
-body:not(.sol) :is(.adk.custo){color:#c9d6ee!important}
-body:not(.sol) :is(.dh){color:#c9d6ee!important}
-body:not(.sol) :is(.agk){color:#c9d6ee!important}
-body:not(.sol) :is(.obk b){color:#c9d6ee!important}
-body:not(.sol) :is(.arp){color:#c9d6ee!important}
-body:not(.sol) :is(#side .et span){color:#c9d6ee!important}
-body:not(.sol) :is(#side .et.et-exe span){color:#c9d6ee!important}
-body:not(.sol) :is(#side .et.et-ent span){color:#c9d6ee!important}
-body:not(.sol) :is(.eqal){color:#c9d6ee!important}
-body:not(.sol) :is(.rdq .meta){color:#c9d6ee!important}
-body:not(.sol) :is(.vprog span){color:#c9d6ee!important}
-}
-@media (prefers-color-scheme:dark){
-body:not(.sol) header{background:linear-gradient(90deg,#1F3864 0 78%,#2f5597 78% 92%,#c8102e 92%) top/100% 5px no-repeat,var(--panel)!important}
-body:not(.sol) :is(header h1,header h2,header b,.pcard h2,.shead h2,.htile b,.how h3,h3.fsec,#side .head h2,.dk b,.fs b,.cmh b,.p7d b,.ddh b,.fh-nt b,.vamb h2,.empty2 b,.bph b,.bt b,#authtxt,.dbox header h2,.mcard h2,.hbn,.hbv b,.hob b,.arn,.tline button.cur span){color:#e3e9f4!important}
-body:not(.sol) :is(.banner,.warn,.adal,.tagw,.obx,.pcard.warn){color:#f2d38a!important}
-body:not(.sol) :is(.eqal,.p7 .late button,.bellpop li button.late){color:#f5b3ab}
-body:not(.sol) .ring text,body:not(.sol) .hob .ring text{fill:#e3e9f4}
-body:not(.sol) .ring .rt,body:not(.sol) .hob .ring .rt{stroke:#2a3442}
-body:not(.sol) :is(input,select,textarea){background:#12151a;color:var(--ink);border-color:#3a414b}
-body:not(.sol) .btn{background:#1f242b;color:var(--ink);border-color:#3a414b}body:not(.sol) .btn.pri{background:#2f6fd0;border-color:#2f6fd0;color:#fff}body:not(.sol) .btn.del{color:#ff8a80}
-body:not(.sol) .dbox{background:var(--panel)!important;color:var(--ink)}
-body:not(.sol) .seg button{background:#1f242b;color:#9aa4b2}
-body:not(.sol) #snav .sni[aria-current=true]{background:#1f2a3a!important;color:#fff!important}
-body:not(.sol) .gsrch input{background:#12151a!important}
-body:not(.sol) .mapwrap{background:#e9edf3!important}
-body:not(.sol) :is(.meta,small){color:var(--mute)}
-body:not(.sol) .fh-next{color:var(--ink)}body:not(.sol) .fh-ni{background:#2f6fd0}
-body:not(.sol) :is(.dt th,.cront th){color:#9fb3d1}
-body:not(.sol) .fchip{background:#1f242b;color:var(--ink);border-color:#3a414b}body:not(.sol) .fchip.on{background:#2f6fd0;border-color:#2f6fd0;color:#fff}
-body:not(.sol) .ftabs{background:#12151a}body:not(.sol) .ftabs button[aria-selected=true]{background:#1f2a3a;color:#cfe0ff}
-body:not(.sol) .toast{background:#24303f}
-body:not(.sol) :is(.ret){color:#ffb4ab!important}body:not(.sol) :is(.tool,.agk,.p7t em,.cmh em,.rdq .meta,#side .et span){color:#cfe0ff!important}body:not(.sol) .vprog span{color:#fff;text-shadow:none}
-}
 </style>
 </head>
 <body>
@@ -1078,11 +909,11 @@ body:not(.sol) :is(.ret){color:#ffb4ab!important}body:not(.sol) :is(.tool,.agk,.
 <button class="instfab" id="inst" aria-label="Instalar o app no celular ou computador"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Instalar app</button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<script src="config.js?v=202612221347"></script>
+<script src="config.js?v=202612221352"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="obras.js?v=202612221347"></script>
-<script src="didatica.js?v=202612221347"></script>
-<script src="app.js?v=202612221347"></script>
+<script src="obras.js?v=202612221352"></script>
+<script src="didatica.js?v=202612221352"></script>
+<script src="app.js?v=202612221352"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </body>
 </html>
