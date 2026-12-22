@@ -1137,8 +1137,14 @@ function rdoAuto(day){const d0=new Date(day+'T00:00').getTime(),d1=d0+864e5,inD=
   if(cf.length)L.push(`• ${cf.length} NC informada${cf.length>1?'s':''} como corrigida${cf.length>1?'s':''} pela empreiteira.`);
   if(rs.length)L.push(`• ${rs.length} NC resolvida${rs.length>1?'s':''} após reverificação.`);
   const rc=Object.values(REC).filter(r=>r.data===day&&byId[r.setor]);if(rc.length)L.push(`• Recebido${rc.length>1?'s':''}: ${rc.map(r=>byId[r.setor].n).join(', ')}.`);
-  const ft=CMS.filter(c=>c.f&&inD(c.at)).length;if(ft)L.push(`• ${ft} foto${ft>1?'s':''} registrada${ft>1?'s':''} no mapa.`);
-  return L.join('\n')||'Nenhuma liberação registrada no mapa neste dia.'}
+  // fotos e anotações do dia, por serviço e ambiente
+  const fd=CMS.filter(c=>(c.f||c.k==='nota')&&inD(c.at)&&byId[c.s]),fb={};fd.forEach(c=>{const k=c.v?svcName(c.v):'Vistoria geral';(fb[k]=fb[k]||{f:0,n:0,a:new Set()});c.f?fb[k].f++:fb[k].n++;fb[k].a.add(byId[c.s].n)});
+  Object.entries(fb).forEach(([k,x])=>L.push(`• ${k}: ${[x.f?`${x.f} foto${x.f>1?'s':''}`:'',x.n?`${x.n} anotaç${x.n>1?'ões':'ão'}`:''].filter(Boolean).join(' e ')} em ${[...x.a].slice(0,6).join(', ')}${x.a.size>6?` e mais ${x.a.size-6}`:''}.`));
+  if(L.length)return 'Registrado no mapa neste dia:\n'+L.join('\n');
+  // nada registrado no dia: sugere as frentes em andamento (serviço da vez em cada área) para o fiscal completar
+  const fr={};SECTORS.forEach(s=>{const I=info(s);if(!I.et||I.sit==='lib'||I.sit==='rec')return;const k=I.et.n,a=viewName(s.v);(fr[k]=fr[k]||new Set()).add(a)});
+  const F=Object.entries(fr).slice(0,8);
+  return F.length?`Nenhuma verificação registrada no mapa neste dia. Frentes que estão na vez pelo mapa (confira e ajuste ao que foi executado):\n${F.map(([k,a])=>`• ${k} — ${[...a].join(', ')}`).join('\n')}`:'Nenhuma verificação registrada no mapa neste dia.'}
 // equipamentos do diário (obras de infraestrutura): quantidade e horas por máquina, gravados no texto do RDO
 function eqParse(t){const m={};let resto=[];(t||'').split(/;\s*/).forEach(x=>{const r=x.match(/^(.+?):\s*(\d+)\s*un(?:\s*·\s*([\d,.]+)\s*h)?$/);if(r)m[r[1].trim()]={n:+r[2],h:r[3]?r[3].replace(',','.'):''};else if(x.trim())resto.push(x.trim())});return{m,resto:resto.join('; ')}}
 function eqGrid(t,dis){const {m,resto}=eqParse(t);const ls=[...O.equipamentos,...Object.keys(m).filter(k=>!O.equipamentos.includes(k))];
@@ -1180,7 +1186,7 @@ async function openRdo(day){day=day||today();const list=await dbList('rdo','data
    <label class="ck"><input type="checkbox" id="rdP" ${cur&&cur.praticavel===false?'':'checked'} ${dis}> Dia praticável (houve trabalho)</label>
    <fieldset><legend>Efetivo no canteiro</legend><div class="efg">${FUNCOES.map(f=>`<label>${f}<input type="number" min="0" inputmode="numeric" data-ef="${f}" value="${ef[f]??''}" ${dis}></label>`).join('')}</div><div class="meta" id="rdTot"></div></fieldset>
    <div id="rdEqW">${O.equipamentos?eqGrid(cur?.equipamentos||'',dis):`<label>Equipamentos<input type="text" id="rdEq" value="${esc(cur?.equipamentos||'')}" placeholder="Ex.: andaime, betoneira, plataforma" ${dis}></label>`}</div>
-   <label>Atividades executadas <button class="lnk" id="rdAuto" type="button" ${dis}>preencher com o mapa</button><span class="dw"><textarea id="rdA" rows="6" ${dis}>${esc(cur?cur.atividades:rdoAuto(day))}</textarea>${canWrite?mic():''}</span></label>
+   <label>Atividades executadas <button class="lnk" id="rdAuto" type="button" ${dis}>preencher com o mapa</button><span class="dw"><textarea id="rdA" rows="6" placeholder="O que foi executado hoje. Use “preencher com o mapa” para puxar as verificações, fotos e NCs do dia." ${dis}>${esc(cur?cur.atividades:(x=>/^Registrado/.test(x)?x:'')(rdoAuto(day)))}</textarea>${canWrite?mic():''}</span></label>
    <label>Ocorrências<span class="dw"><textarea id="rdO" rows="3" placeholder="Paralisações, acidentes, falta de material, interferências…" ${dis}>${esc(cur?.ocorrencias||'')}</textarea>${canWrite?mic():''}</span></label>
    ${segHtml(cur?.seguranca,dis)}
    <label>Visitas e comunicações<span class="dw"><input type="text" id="rdV" value="${esc(cur?.visitas||'')}" ${dis}>${canWrite?mic():''}</span></label>
@@ -1190,7 +1196,7 @@ async function openRdo(day){day=day||today();const list=await dbList('rdo','data
   if(cur&&!rdoOk(cur))$('rdM').textContent='Rascunho: o RDO só é gerado com os dois nomes e as duas assinaturas.';
   const tot=()=>{let n=0;$('dbox').querySelectorAll('[data-ef]').forEach(i=>n+=+i.value||0);$('rdTot').textContent=`Total: ${n} pessoa${n===1?'':'s'}`};tot();$('dbox').addEventListener('input',e=>{if(e.target.dataset.ef!=null)tot()});
   $('rdC').onclick=closeDlg;$('rdD').onchange=e=>openRdo(e.target.value||today());$('rdL').onchange=e=>{if(e.target.value)openRdo(e.target.value)};
-  if($('rdAuto'))$('rdAuto').onclick=()=>{$('rdA').value=rdoAuto($('rdD').value||day)};
+  if($('rdAuto'))$('rdAuto').onclick=()=>{const t=rdoAuto($('rdD').value||day),cur0=$('rdA').value.trim();$('rdA').value=cur0&&!cur0.startsWith('Registrado no mapa')&&!cur0.startsWith('Nenhuma')?cur0+'\n\n'+t:t;toast(/^Registrado/.test(t)?'Atividades do mapa colocadas no texto. Complete com o que mais foi feito.':'Não há verificações no mapa neste dia: coloquei as frentes da vez para você ajustar.')};
   if($('rdPr'))$('rdPr').onclick=()=>{closeDlg();repRdo(cur)};
   if(!canWrite)return;const pf=signRow('rdFs','rdFc'),pe=signRow('rdEs','rdEc');segWire();
   if(!cur){rdoClima(day).then(c=>{if(!$('rdWx'))return;if(!c){$('rdWx').textContent='Tempo do dia indisponível (sem internet): preencha manualmente.';return}
