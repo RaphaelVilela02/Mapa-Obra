@@ -856,15 +856,26 @@ function svcMatrix(vid){const rows=SECTORS.filter(s=>s.v===vid);
      return `<td><button class="cell${x.st===''?' e':''}" data-cell="${s.id}|${v.id}" style="${x.st?`background:${COL[x.st]}`:''}" title="${esc(v.n)}: ${STN[x.st]}">${x.nc?x.nc+' NC':x.pct+'%'}</button></td>`}).join('')}<td><b>${I.pct}%</b></td></tr>`}).join('')}
    </tbody></table></div>`}
 function drawEvo(){const box=$('evo');if(!box)return;const s=box.querySelector('svg');
-  const tot=SECTORS.reduce((a,x)=>a+info(x).t,0);const pts=Object.values(LIB).filter(r=>r.st==='C'||r.st==='NA').map(r=>r.at).sort((a,b)=>a-b);
-  const draw=()=>{if(!s||!s.isConnected)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=14,pt=12,pb=26;
+  const tot=SECTORS.reduce((a,x)=>a+info(x).t,0);const rows=Object.values(LIB).filter(r=>r.st==='C'||r.st==='NA').sort((a,b)=>a.at-b.at),pts=rows.map(r=>r.at);
+  const draw=()=>{if(!s||!s.isConnected)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=14,pt=22,pb=26;
     if(!pts.length){box.innerHTML='<div class="empty2"><span class="ei">📈</span><b>A curva começa no primeiro item liberado</b><span>Cada item marcado C ou NA no mapa faz o gráfico subir. Use o Modo vistoria para avançar mais rápido.</span></div>';return}
-    const t0=pts[0]-864e5,t1=Math.max(Date.now(),pts[pts.length-1]);const X=t=>pl+(t-t0)/(t1-t0)*(W-pl-pr),Y=v=>pt+(1-v)*(H-pt-pb);
-    let d=`M${X(t0)},${Y(0)}`;pts.forEach((t,i)=>{d+=` L${X(t)},${Y(i/tot)} L${X(t)},${Y((i+1)/tot)}`});d+=` L${X(t1)},${Y(pts.length/tot)}`;
+    const ini=CFG.inicio?new Date(CFG.inicio+'T00:00').getTime():null,day=864e5;
+    const t0=Math.min(ini||Infinity,pts[0]-day),t1=Math.max(Date.now(),pts[pts.length-1])+day*2;const X=t=>pl+(t-t0)/(t1-t0)*(W-pl-pr),Y=v=>pt+(1-v)*(H-pt-pb);
+    let d=`M${X(t0)},${Y(0)}`;pts.forEach((t,i)=>{d+=` L${X(t)},${Y(i/tot)} L${X(t)},${Y((i+1)/tot)}`});const tEnd=Math.max(Date.now(),pts[pts.length-1]);d+=` L${X(tEnd)},${Y(pts.length/tot)}`;
     const gy=[0,.25,.5,.75,1].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e6ea"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#5d6674">${v*100}%</text>`).join('');
-    const n=W<520?3:6,gx=[...Array(n+1)].map((_,i)=>{const t=t0+(t1-t0)*i/n,dd=new Date(t);return `<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5d6674">${pad(dd.getDate())}/${pad(dd.getMonth()+1)}</text>`}).join('');
-    s.innerHTML=gy+gx+`<path d="${d} L${X(t1)},${Y(0)} Z" fill="#1F386418"/><path d="${d}" fill="none" stroke="#1F3864" stroke-width="2"/><circle cx="${X(t1)}" cy="${Y(pts.length/tot)}" r="4" fill="#1F3864"/><text x="${Math.min(X(t1),W-pr-4)}" y="${Y(pts.length/tot)-8}" text-anchor="end" font-size="12" font-weight="700" fill="#1F3864">${(pts.length/tot*100).toFixed(1)}%</text>`};
-  draw();if(!drawEvo.ro){drawEvo.ro=new ResizeObserver(()=>{const b=$('evo');if(b)drawEvo()});}drawEvo.ro.disconnect();drawEvo.ro.observe(box)}
+    // eixo X: meses quando o período é longo, dias (sem repetir) quando é curto
+    const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],ticks=[];
+    if(t1-t0>75*day){const a=new Date(t0);let y=a.getFullYear(),m=a.getMonth()+1;for(;;){if(m>11){m=0;y++}const t=new Date(y,m,1).getTime();if(t>t1)break;ticks.push([t,M[m]+'/'+String(y).slice(2)]);m++}}
+    else{let last='';const n=W<520?3:6;for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n,dd=new Date(t),l=pad(dd.getDate())+'/'+pad(dd.getMonth()+1);if(l!==last)ticks.push([t,l]);last=l}}
+    const every=Math.max(1,Math.ceil(ticks.length/(W<520?4:9))),gx=ticks.filter((_,i)=>i%every===0).map(([t,l])=>`<line x1="${X(t)}" x2="${X(t)}" y1="${H-pb}" y2="${H-pb+4}" stroke="#c7ccd3"/><text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5d6674">${l}</text>`).join('');
+    // marca os saltos grandes (lançamentos em lote, ex.: pelo BM)
+    const grp={};rows.forEach((r,i)=>{const k=new Date(r.at).toDateString();(grp[k]=grp[k]||{t:r.at,n:0,i0:i,by:{}}).n++;grp[k].by[r.by||'']=(grp[k].by[r.by||'']||0)+1});
+    const jumps=Object.values(grp).filter(g=>g.n/tot>=.03).map(g=>{const who=Object.entries(g.by).sort((a,b)=>b[1]-a[1])[0][0],x=X(g.t),lab=/^BM/.test(who)?'pelo '+who:g.n+' itens';
+      return `<text x="${x-6}" y="${Y((g.i0+g.n/2)/tot)+4}" text-anchor="end" font-size="11" fill="#6b7686">${esc(lab)}</text>`}).join('');
+    const hoje=`<line x1="${X(Date.now())}" x2="${X(Date.now())}" y1="${pt}" y2="${H-pb}" stroke="#9aa3ad" stroke-dasharray="3 3"/><text x="${X(Date.now())-4}" y="${pt-8}" text-anchor="end" font-size="10.5" fill="#6b7686">hoje</text>`;
+    s.innerHTML=gy+gx+hoje+`<path d="${d} L${X(tEnd)},${Y(0)} Z" fill="#1F386418"/><path d="${d}" fill="none" stroke="#1F3864" stroke-width="2"/>${jumps}<circle cx="${X(tEnd)}" cy="${Y(pts.length/tot)}" r="4" fill="#1F3864"/><text x="${Math.min(X(tEnd),W-pr-4)}" y="${Y(pts.length/tot)-8}" text-anchor="end" font-size="12" font-weight="700" fill="#1F3864">${(pts.length/tot*100).toFixed(1).replace('.',',')}%</text>`};
+  draw();if(!drawEvo.ro){drawEvo.ro=new ResizeObserver(()=>{const b=$('evo');if(b)drawEvo()});}drawEvo.ro.disconnect();drawEvo.ro.observe(box);
+  const nt=$('evoNote');if(nt){const bm=rows.filter(r=>/^BM/.test(r.by||'')).length;nt.textContent=bm?`${bm} dos ${pts.length} itens liberados foram marcados com base no BM (medição), na data em que foram lançados no site, e não na data em que o serviço foi executado.`:''}}
 function setTab(t){if(t==='painel')t='inicio';if(!SECS.some(x=>x.id===t))t='inicio';tab=t;$('main').hidden=t!=='mapa';$('painel').hidden=t==='mapa';document.body.dataset.sec=t;
   try{localStorage.setItem('sec_'+OID,t)}catch(e){}renderNav();renderAll();if(t!=='mapa')window.scrollTo(0,0)}
 
@@ -2213,7 +2224,7 @@ function secInicio(){const ab=ncList().filter(ncIsOpen);let lib=0;SECTORS.forEac
   const outras=OBRAS.filter(o=>o.id!==OID);
   return sqlWarn()+hero+hTiles()+adcAlerta()+
    `<div class="pgrid"><div class="pcard"><h2>Por área</h2><ul class="hbars">${VIEWS.map(v=>{const st=viewStat(v.id);return `<li><button data-go="view:${v.id}"><span class="hbn">${esc(v.n)}${st.nc?` <em class="hnc">${st.nc} NC</em>`:''}</span><span class="hbv"><b>${st.pct}%</b></span><span class="hbb"><i style="width:${st.pct}%"></i></span></button></li>`}).join('')}</ul></div>
-    <div class="pcard"><h2>Evolução</h2><div class="fig" id="evo"><svg></svg></div></div></div>`+prox7()+metros()+
+    <div class="pcard"><h2>Evolução</h2><p class="meta" style="margin:-4px 0 6px">% dos itens do mapa liberados (C ou NA) ao longo da obra</p><div class="fig" id="evo"><svg></svg></div><p class="meta" id="evoNote" style="margin:6px 0 0"></p></div></div>`+prox7()+metros()+
    (outras.length||isAdm()?`<div class="pcard"><h2>Outras obras${isAdm()&&HASOBRA?' <button class="btn sm" data-act="obraN" style="float:right">+ Nova obra</button>':''}</h2><div class="hobras">${outras.map(o=>{const r=obRes(o.id);return `<a class="hob" href="?obra=${o.id}">${ring(r?r.pct:0,58)}<span><b>${esc(o.n)}</b><small>${r?`${r.lib}/${r.n} liberados · <span data-ncobra="${o.id}">${r.nc}</span> NC`:`<span data-ncobra="${o.id}">…</span> NC · abra para atualizar`}</small></span><i>›</i></a>`}).join('')}</div></div>`:'')}
 
 // ---------- Qualidade e NCs ----------
