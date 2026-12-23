@@ -1,6 +1,6 @@
 // Mapa da Obra — funciona sem internet (arquivos do site e fotos já vistas ficam guardados)
-const V='mo-202612221659';
-const SHELL=['./','index.html','app.js?v=202612221659','obras.js?v=202612221659','catalogo.js?v=202612221659','didatica.js?v=202612221659','config.js?v=202612221659','manifest.webmanifest','icone-192.png',
+const V='mo-202612231358';
+const SHELL=['./','index.html','app.js?v=202612231358','obras.js?v=202612231358','catalogo.js?v=202612231358','didatica.js?v=202612231358','config.js?v=202612231358','manifest.webmanifest','icone-192.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 // o resto (dados, plantas e planilha de cada obra) fica guardado quando é aberto pela primeira vez
 const FOTOS='mo-fotos-1';   // fotos e plantas: guardadas entre versões do site

@@ -283,15 +283,19 @@ function itemHtml(s,v,it,k){const r=rec(s.id,v.id,it.id),dis=canWrite?'':'disabl
 function pfMatch(c){if(!pf)return true;if(pf==='geral')return !c.v;if(pf==='nc')return !!c.fase;const[v,i]=pf.split('|');return c.v===v&&(!i||c.i===i)}
 // itens da planilha de licitação ligados ao serviço, no local (casa) do ambiente
 const VLOC=O.vloc||{casa01:'casa01',casa02t:'casa02',casa02p1:'casa02',casa03:'casa03',externa:'areaexterna'};
+// local da planilha para um serviço naquela planta: o da planta ou, se ele não tiver itens do serviço, outro local que inclua a planta (Itaquitinga: esgoto, elétrica e PITs)
+function locDe(s,vid){const b=VLOC[s.v];if(!window.LICIT)return b;const IT=itensAtuais(),tem=l=>IT.some(x=>x[9]===vid&&x[8]===l);
+  return tem(b)?b:(Object.keys(LV).find(l=>LV[l]&&LV[l].includes(s.v)&&tem(l))||b)}
+const locNome=l=>(O.locn||{casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa'})[l]||'';
 function licitHtml(s,v){if(!HASLIC)return '';if(!window.LICIT){if(!licitHtml.p)licitHtml.p=needLicit().then(ok=>{if(ok)renderSide()});return '<div class="licit meta">Carregando itens da planilha de licitação…</div>'}
-  const loc=VLOC[s.v],L=itensAtuais().filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));
-  const locN=(O.locn||{casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa'})[loc]||'';
+  const loc=locDe(s,v.id),L=itensAtuais().filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));
+  const locN=locNome(loc);
   if(!L.length)return `<div class="licit meta">Nenhum item da planilha de licitação ligado a ${esc(v.n)} na ${esc(locN)}.</div>`;
   const tot=L.reduce((a,x)=>a+x[7],0);
   return `<details class="licit"><summary>Itens da planilha de licitação — ${L.some(x=>x[8]==='geral')?'obra toda':esc(locN)} (${L.length} · ${brl(tot)})</summary>
    <div class="lw"><table><thead><tr><th>Item</th><th>Descrição</th><th>Un</th><th>Quant.</th><th>Preço c/ BDI</th><th>Total</th></tr></thead><tbody>
    ${L.map(([it,cod,b,d,u,q,pu,t])=>`<tr><td><b>${it}</b>${abcOf(it)?`<span class="abc ${abcOf(it)}" title="Curva ABC: classe ${abcOf(it)}">${abcOf(it)}</span>`:''}<small>${esc(b)} ${esc(cod)}</small></td><td>${esc(d)}</td><td>${esc(u)}</td><td class="n">${nfm(q)}</td><td class="n">${brl(pu)}</td><td class="n">${brl(t)}</td></tr>`).join('')}</tbody></table></div>
-   <p class="meta">Quantidades e valores ${x8(L)}, conforme a proposta nº 28 (Revisão Nunes 1) — não só deste ambiente.</p></details>`}
+   <p class="meta">Quantidades e valores ${x8(L)}, conforme a planilha da licitação (${esc(LICIT.fonte||'')}) — não só deste ambiente.</p></details>`}
 const x8=L=>L.some(x=>x[8]==='geral')?'da obra toda (limpeza é item único)':'do local inteiro';
 function renderSide(){return keepTyping(_renderSide)}
 function _renderSide(){
@@ -308,8 +312,8 @@ function _renderSide(){
    <div class="gal">${shown.slice(0,lim).map(c=>`<button class="th" data-lb="${esc(c.id)}" aria-label="Abrir foto: ${esc(label(c.v,c.i))}"><img src="${esc(photoUrl(c.f))}" alt="" loading="lazy">${c.v?`<span>${c.fase?(c.fase==='antes'?'NC · ':'Correção · '):''}${esc(code(c.v,c.i)+' '+(c.i&&itemOf(c.v,c.i)?itemOf(c.v,c.i).n:svcName(c.v)))}</span>`:''}</button>`).join('')}</div>
    ${shown.length>lim?`<button class="btn" id="pall">Ver todas (${shown.length})</button>`:''}`
    :`${emp('📷','Nenhuma foto ainda','Use o botão de câmera de cada item ou "Adicionar fotos" nos comentários.')}`;
-  const MBM=medBM(),bmC={},bmLoc=VLOC[s.v],bmLocN=(O.locn||{casa01:'Casa 01',casa02:'Casa 02',casa03:'Casa 03',areaexterna:'Área externa'})[bmLoc]||'';
-  const svcHtml=svcsOf(s).map(v=>{const x=svcStat(s,v),isO=open.has(v.id),bm=MBM&&MBM.loc[bmLoc+'|'+v.id],bmP=bm&&bm.c?bm.m/bm.c:null,bmL=bmP!=null?(pctOf(bmLoc,v.id,bmC)||0):null;let lastEt='',body='';
+  const MBM=medBM(),bmC={};
+  const svcHtml=svcsOf(s).map(v=>{const bmLoc=MBM?locDe(s,v.id):'',bmLocN=locNome(bmLoc),x=svcStat(s,v),isO=open.has(v.id),bm=MBM&&MBM.loc[bmLoc+'|'+v.id],bmP=bm&&bm.c?bm.m/bm.c:null,bmL=bmP!=null?(pctOf(bmLoc,v.id,bmC)||0):null;let lastEt='',body='';
     if(isO){const nref=CMS.filter(c=>c.v===v.id&&c.ref&&c.f).length;body=licitHtml(s,v)+`<div class="items"><button class="howbtn" data-how="${v.id}">📘 Como fazer e como deve ficar<small>${nref?nref+' foto'+(nref>1?'s':'')+' de referência':'passo a passo'}</small></button>${canWrite&&x.p?`<div class="svcact"><button class="lnk" data-allna="${v.id}">Não se aplica a este ambiente (marcar pendentes como NA)</button></div>`:''}`+
       v.itens.map((it,k)=>{const h=it.et!==lastEt?`<div class="et et-${it.et==='Pré-requisito'?'pre':it.et==='Execução'?'exe':'ent'}"><span>${esc(it.et)}</span></div>`:'';lastEt=it.et;return h+itemHtml(s,v,it,k)}).join('')+'</div>'}
     return `<div class="svc st-${x.st}${isO?' open':''}${I.et&&I.et.id===v.id?' cur':''}" style="--sc:${COL[x.st]}"><button class="sh" data-tog="${v.id}" aria-expanded="${isO}"><span class="ix">${ixOf(v)}</span>
@@ -379,15 +383,19 @@ const obAdd=op=>tx('outbox','readwrite',s=>s.add(op));
 const obDel=k=>tx('outbox','readwrite',s=>s.delete(k));
 const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
 const kvGet=k=>tx('kv','readonly',s=>s.get(k));
+// lê, altera e grava na mesma transação: duas gravações seguidas não apagam uma à outra
+async function kvUpd(k,fn){const d=await idb;if(!d)return null;return new Promise((res,rej)=>{let v;const t=d.transaction('kv','readwrite'),s=t.objectStore('kv'),g=s.get(k);g.onsuccess=()=>{v=fn(g.result);s.put(v,k)};t.oncomplete=()=>res(v);t.onerror=()=>rej(t.error)})}
 const isNet=e=>!navigator.onLine||!e||/fetch|network|load failed|timeout/i.test(e.message||String(e))||e.status===0;
 const OBT=new Set(['liberacoes','comentarios','ncs','recebimentos','rdo','medicoes','termos','aditivos','config','projetos','ensaios','comunicacoes','prazos','aditivos_ctrl']);let HASOBRA=false;
-const tagO=(tb,r)=>HASOBRA&&OBT.has(tb)&&r&&r.obra==null?{...r,obra:OID}:r;
+const tagO=(tb,r,ob)=>HASOBRA&&OBT.has(tb)&&r&&r.obra==null?{...r,obra:ob||OID}:r;
+// obra em que a alteração foi feita (a fila é uma só para todas as obras). Envios antigos, sem a obra guardada: descobre pelo código do ambiente
+const opObra=op=>{if(op.obra)return op.obra;const r=op.rows&&op.rows[0]||op.row||{},s=String(r.setor||(op.col==='setor'?op.id:'')||'');if(r.obra)return r.obra;const o=s&&OBRAS.find(o=>s.startsWith(o.pre));return o?o.id:OID};
 const qO=(q,tb)=>HASOBRA&&OBT.has(tb)?q.eq('obra',OID):q;
-async function exec(op){let r;
-  if(op.t==='upsert')r=await sb.from(op.tb).upsert(op.rows.map(x=>tagO(op.tb,x)),op.ign?{ignoreDuplicates:true}:{});
+async function exec(op){let r;const ob=opObra(op);
+  if(op.t==='upsert')r=await sb.from(op.tb).upsert(op.rows.map(x=>tagO(op.tb,x,ob)),op.ign?{ignoreDuplicates:true}:{});
   else if(op.t==='update')r=await sb.from(op.tb).update(op.patch).eq(op.col||'id',op.id);
   else if(op.t==='delete')r=await sb.from(op.tb).delete().eq(op.col||'id',op.id);
-  else if(op.t==='photo'){r=await sb.storage.from('fotos').upload(op.path,op.blob,{contentType:'image/jpeg',upsert:true});if(r.error&&!/exists/i.test(r.error.message))throw r.error;r=await sb.from('comentarios').upsert([tagO('comentarios',op.row)],{ignoreDuplicates:true})}
+  else if(op.t==='photo'){r=await sb.storage.from('fotos').upload(op.path,op.blob,{contentType:'image/jpeg',upsert:true});if(r.error&&!/exists/i.test(r.error.message))throw r.error;r=await sb.from('comentarios').upsert([tagO('comentarios',op.row,ob)],{ignoreDuplicates:true})}
   else if(op.t==='rmfile')r=await sb.storage.from('fotos').remove([op.path]);
   else if(op.t==='rpc')r=await sb.rpc(op.fn,op.args);
   if(r&&r.error)throw r.error}
@@ -397,12 +405,12 @@ async function obCount(){const a=await obAll();pendingN=a?a.length:0;const rj=(a
 let TREINO=false,TRCW=false;
 async function send(op){if(TREINO)return;
   if(!canWrite&&!(isEmp()&&op.emp)){banner('Somente leitura: entre com uma conta da equipe para alterar.');return}
-  op.qa=Date.now();op.by=ME;
+  op.qa=Date.now();op.by=ME;op.obra=OID;
   const q=await obAll();let exp=false;
-  if(!(q&&q.length)){try{await exec(op);return}catch(e){
-    if(isAuth(e)&&await reAuth()){try{await exec(op);return}catch(e2){e=e2}}
+  if(!(q&&q.length)){try{await exec(op);snapLater();return}catch(e){
+    if(isAuth(e)&&await reAuth()){try{await exec(op);snapLater();return}catch(e2){e=e2}}
     exp=isAuth(e);
-    if(!isNet(e)&&!isAuth(e)){if(isPerm(e)){fail(e);return}await rejAdd(op,e);return}}}
+    if(!isNet(e)&&!isAuth(e)){await rejAdd(op,e);if(isPerm(e))fail(e,true);return}}}
   await obAdd(op);await obCount();
   banner(exp?'Sua sessão expirou: a alteração ficou guardada neste aparelho. Entre de novo (botão Entrar) para enviá-la.':'Sem internet: as alterações ficam guardadas neste aparelho e serão enviadas automaticamente.')}
 // erros de login expirado e de permissão
@@ -411,11 +419,13 @@ const isPerm=e=>!!e&&(e.code==='42501'||/row-level security|permission denied/i.
 async function reAuth(){try{const r=await sb.auth.refreshSession();return !!(r&&r.data&&r.data.session)}catch(e){return false}}
 // envios recusados pelo banco: nunca são apagados sem o usuário ver
 const rejAll=async()=>(await kvGet('recusados-'+OID))||[];
-async function rejAdd(op,e){const a=await rejAll();a.push({...op,erro:(e&&(e.message||e.code))||'erro desconhecido',em:Date.now()});await kvSet('recusados-'+OID,a);await obCount();
+async function rejAdd(op,e){const ob=opObra(op),a=await kvUpd('recusados-'+ob,v=>[...(v||[]),{...op,obra:ob,rid:uuid(),erro:(e&&(e.message||e.code))||'erro desconhecido',em:Date.now()}])||[];await obCount();
+  if(ob!==OID){banner(`O banco recusou uma alteração da obra ${obraNome(ob)}. Nada foi perdido: abra essa obra e clique no aviso "recusadas" no topo.`);return}
   banner(`O banco recusou ${a.length===1?'1 alteração':a.length+' alterações'}. Nada foi perdido: clique no aviso "recusadas" no topo para ver e tentar de novo.`)}
-const OPN=op=>{const t=(typeof TBN!=='undefined'&&TBN[op.tb])||op.tb||'Foto',r=op.rows&&op.rows[0]||op.row||op.patch||{};const sv=r.setor&&byId[r.setor]?byId[r.setor].n:'';
-  return `${op.t==='delete'||op.t==='rmfile'?'Exclusão':op.t==='photo'?'Foto':'Alteração'} · ${op.t==='photo'?'Foto / comentário':t}${sv?' · '+sv:''}${r.item?' · item '+r.item:''}${r.st?' → '+r.st:''}`};
-async function openRej(){const a=await rejAll(),q=await obAll()||[];
+const obraNome=id=>{const o=OBRAS.find(o=>o.id===id);return o?o.n:id};
+const OPN=op=>{const ob=opObra(op),t=(typeof TBN!=='undefined'&&TBN[op.tb])||op.tb||'Foto',r=op.rows&&op.rows[0]||op.row||op.patch||{};const sv=r.setor&&byId[r.setor]?byId[r.setor].n:'';
+  return `${op.t==='delete'||op.t==='rmfile'?'Exclusão':op.t==='photo'?'Foto':'Alteração'} · ${op.t==='photo'?'Foto / comentário':t}${sv?' · '+sv:''}${r.item?' · item '+r.item:''}${r.st?' → '+r.st:''}${ob!==OID?' · obra '+obraNome(ob):''}`};
+async function openRej(){const RK='recusados-'+OID,a=await kvUpd(RK,v=>(v||[]).map(o=>o.rid?o:{...o,rid:uuid()}))||[],q=await obAll()||[];
   openDlg('Envios pendentes e recusados',`${q.length?`<h3>Aguardando envio (${q.length})</h3><p class="meta">Ficam guardados neste aparelho e são enviados sozinhos quando há internet e você está conectado.</p><ul class="rjl">${q.map(o=>`<li>${esc(OPN(o))}<small>${o.qa?fmt(o.qa):''}</small></li>`).join('')}</ul>`:''}
     ${a.length?`<h3>Recusados pelo banco (${a.length})</h3><p class="meta">O banco não aceitou estas alterações. Leia o motivo: se for permissão, peça acesso ao responsável. Você pode tentar de novo ou descartar.</p>
     <ul class="rjl">${a.map((o,i)=>`<li><label class="rjc"><input type="checkbox" data-rj="${i}" checked><span>${esc(OPN(o))}</span></label><small>${fmt(o.em)} · motivo: ${esc(o.erro)}</small></li>`).join('')}</ul>
@@ -423,9 +433,9 @@ async function openRej(){const a=await rejAll(),q=await obAll()||[];
     ${!q.length&&!a.length?'<p class="meta">Nada pendente. Tudo o que foi feito neste aparelho já está no banco.</p>':''}`,
     a.length?'<button class="btn danger" id="rjDel">Descartar os marcados</button><button class="btn pri" id="rjTry">Tentar de novo os marcados</button>':'<button class="btn" onclick="this.closest(\'#dlg\')&&document.getElementById(\'dx\').click()">Fechar</button>');
   const sel=()=>[...document.querySelectorAll('[data-rj]:checked')].map(x=>+x.dataset.rj);
-  const t=$('rjTry');if(t)t.onclick=async()=>{const ix=sel(),keep=[];let ok=0;for(let i=0;i<a.length;i++){if(!ix.includes(i)){keep.push(a[i]);continue}const {erro,em,...op}=a[i];try{await exec(op);ok++}catch(e){keep.push({...a[i],erro:(e&&e.message)||a[i].erro,em:Date.now()})}}
-    await kvSet('recusados-'+OID,keep);await obCount();closeDlg();toast(ok?`${ok} enviada${ok>1?'s':''} com sucesso.`:'O banco recusou de novo. Veja o motivo.');if(ok)load()};
-  const d=$('rjDel');if(d)d.onclick=async e=>{if(!confirmDel(e.currentTarget))return;const ix=sel();await kvSet('recusados-'+OID,a.filter((_,i)=>!ix.includes(i)));await obCount();closeDlg();toast('Descartado.')}}
+  const t=$('rjTry');if(t)t.onclick=async()=>{if(treinoNao())return;t.disabled=true;let ok=0;for(const i of sel()){const {erro,em,rid,...op}=a[i];try{await exec(op);ok++;await kvUpd(RK,v=>(v||[]).filter(o=>o.rid!==rid))}catch(e){await kvUpd(RK,v=>(v||[]).map(o=>o.rid===rid?{...o,erro:(e&&e.message)||erro,em:Date.now()}:o))}}
+    await obCount();closeDlg();toast(ok?`${ok} enviada${ok>1?'s':''} com sucesso.`:'O banco recusou de novo. Veja o motivo.');if(ok)load()};
+  const d=$('rjDel');if(d)d.onclick=async e=>{if(treinoNao())return;if(!confirmDel(e.currentTarget))return;const ids=new Set(sel().map(i=>a[i].rid));await kvUpd(RK,v=>(v||[]).filter(o=>!ids.has(o.rid)));await obCount();closeDlg();toast('Descartado.')}}
 async function flush(){if(flushing||!navigator.onLine)return 0;flushing=true;let sent=0,authStop=false;
   try{const q=await obAll()||[];if(q.length){const {data}=await sb.auth.getSession();if(!data.session)authStop=true}
     if(!authStop)for(const op of q){try{await exec(op);await obDel(op.k);sent++}
@@ -435,11 +445,13 @@ async function flush(){if(flushing||!navigator.onLine)return 0;flushing=true;let
   finally{flushing=false;await obCount();
     if(authStop&&pendingN)banner(`Sua sessão expirou: ${pendingN} ${pendingN>1?'alterações estão guardadas':'alteração está guardada'} neste aparelho. Entre de novo (botão Entrar) para enviar. Nada foi perdido.`);
     else if(!pendingN&&/Sem internet|sessão expirou/.test($('banner').textContent))banner('');
-    if(sent)toast(`${sent} alteração${sent>1?'ões':''} guardada${sent>1?'s':''} enviada${sent>1?'s':''}.`)}
+    if(sent)toast(`${sent} ${sent>1?'alterações':'alteração'} guardada${sent>1?'s':''} enviada${sent>1?'s':''}.`)}
   return sent}
-addEventListener('online',async()=>{await flush();load()});setInterval(flush,30000);
-function fail(e){console.error(e);
-  if(e&&(e.code==='42501'||/row-level security|permission/i.test(e.message||''))){canWrite=false;banner('Você não tem permissão para alterar este mapa. Peça acesso ao responsável.');renderAll();return}
+addEventListener('online',async()=>{await flush();load()});setInterval(async()=>{if(await flush()&&!TREINO)load()},30000);
+// modo treinamento: gravações que não passam pela fila (equipe, cadastro da obra) também são bloqueadas
+const treinoNao=()=>{if(TREINO)toast('Modo treinamento: nada foi salvo.');return TREINO};
+function fail(e,guardada){console.error(e);
+  if(e&&(e.code==='42501'||/row-level security|permission/i.test(e.message||''))){canWrite=false;banner('Você não tem permissão para alterar este mapa. Peça acesso ao responsável.'+(guardada?' A alteração ficou guardada no aviso "recusadas", no topo.':''));renderAll();return}
   banner('Não foi possível salvar: '+(e&&e.message||'erro desconhecido'))}
 // leitura
 const fromRow=r=>({s:r.setor,v:r.servico,i:r.item,st:r.st,obs:r.obs||'',by:r.por,at:+r.em});
@@ -447,17 +459,33 @@ const cRow=r=>({id:r.id,s:r.setor,v:r.servico,i:r.item,k:r.tipo,st:r.st,t:r.text
 const nRow=r=>({...r,aberta_em:+r.aberta_em,resolvida_em:r.resolvida_em?+r.resolvida_em:null,corrigida_em:r.corrigida_em?+r.corrigida_em:null,em:+r.em});
 // o banco devolve no máximo 1000 linhas por vez: busca em páginas até acabar
 async function allRows(mk,max=50000){const out=[];for(let i=0;i<max;i+=1000){const r=await mk().range(i,i+999);if(r.error)return r;out.push(...r.data);if(r.data.length<1000)break}return {data:out,error:null}}
+// põe na tela o que ainda está na fila deste aparelho (senão a marcação feita sem internet some ao recarregar)
+function applyQ(q){for(const op of q||[]){if(opObra(op)!==OID)continue;const rows=op.rows||[];
+  if(op.t==='upsert'){for(const r of rows){
+      if(op.tb==='liberacoes'){if(byId[r.setor])LIB[r.id]=fromRow(r)}
+      else if(op.tb==='comentarios'){if(!CMS.some(c=>c.id===r.id))CMS.push(cRow(r))}
+      else if(op.tb==='ncs')NCS[r.id]=nRow({...NCS[r.id],...r});
+      else if(op.tb==='recebimentos')REC[r.setor]=r}}
+  else if(op.t==='update'){if(op.tb==='ncs'&&NCS[op.id])NCS[op.id]=nRow({...NCS[op.id],...op.patch});
+    else if(op.tb==='comentarios'){const c=CMS.find(c=>c.id===op.id);if(c){if('foto' in op.patch)c.f=op.patch.foto;if('ref' in op.patch)c.ref=op.patch.ref}}}
+  else if(op.t==='delete'){if(op.tb==='ncs')delete NCS[op.id];else if(op.tb==='comentarios')CMS=CMS.filter(c=>c.id!==op.id);else if(op.tb==='recebimentos')delete REC[op.id]}
+  else if(op.t==='photo'){if(!localImg[op.path]&&op.blob)localImg[op.path]=URL.createObjectURL(op.blob);if(!CMS.some(c=>c.id===op.row.id))CMS.push(cRow(op.row))}
+  else if(op.t==='rpc'&&op.fn==='nc_corrigir'&&NCS[op.args.p_id])Object.assign(NCS[op.args.p_id],{status:'Corrigida',corrigida_em:op.qa,corrigida_por:op.by,correcao:op.args.p_texto})}}
+// cópia para abrir sem internet
+const saveSnap=()=>kvSet('snap-'+OID,{LIB,CMS:CMS.filter(x=>!localImg[x.f]),NCS,REC:Object.fromEntries(Object.entries(REC).map(([k,v])=>[k,{...v,fiscal_assinatura:null,emp_assinatura:null}])),at:Date.now()});
+let snapT=0;function snapLater(){clearTimeout(snapT);snapT=setTimeout(()=>{if(loaded&&!TREINO)saveSnap()},1500)}
 async function load(){
-  try{const recCols=canWrite?'*':'setor,fiscal_nome,emp_nome,data,obs,por,em';
+  try{const q0=await obAll()||[];const recCols=canWrite?'*':'setor,fiscal_nome,emp_nome,data,obs,por,em';
     const [a,b,c,d]=await Promise.all([allRows(()=>qO(sb.from('liberacoes').select('*').not('item','is',null),'liberacoes').order('id')),allRows(()=>qO(sb.from('comentarios').select('*'),'comentarios').order('em',{ascending:false}).order('id')),qO(sb.from('ncs').select('*'),'ncs'),qO(sb.from('recebimentos').select(recCols),'recebimentos')]);
     const er=a.error||b.error||c.error;if(er)throw er;if(d.error){console.warn('recebimentos:',d.error.message);d.data=[]}
     const o={};for(const r of a.data)if(byId[r.setor])o[r.id]=fromRow(r);LIB=o;
     const local=CMS.filter(x=>localImg[x.f]);CMS=b.data.map(cRow).concat(local.filter(x=>!b.data.some(r=>r.id===x.id)));
     NCS=Object.fromEntries(c.data.map(r=>[r.id,nRow(r)]));REC=Object.fromEntries(d.data.map(r=>[r.setor,r]));
-    loaded=true;renderAll();renderBell();kvSet('snap-'+OID,{LIB,CMS:CMS.filter(x=>!localImg[x.f]),NCS,REC:Object.fromEntries(Object.entries(REC).map(([k,v])=>[k,{...v,fiscal_assinatura:null,emp_assinatura:null}])),at:Date.now()});
+    const q1=await obAll()||[];applyQ([...q0,...q1.filter(x=>!q0.some(y=>y.k===x.k))]);
+    loaded=true;renderAll();renderBell();saveSnap();
     if(/Sem internet: mostrando/.test($('banner').textContent))banner('')}
   catch(e){console.error(e);const s=await kvGet('snap-'+OID);
-    if(s&&!Object.keys(LIB).length){LIB=s.LIB||{};CMS=s.CMS||[];NCS=s.NCS||{};REC=s.REC||{};renderAll()}
+    if(!Object.keys(LIB).length){if(s){LIB=s.LIB||{};CMS=s.CMS||[];NCS=s.NCS||{};REC=s.REC||{}}applyQ(await obAll());renderAll()}
     banner(s?`Sem internet: mostrando os dados salvos em ${fmt(s.at)}. O que você marcar será enviado quando a conexão voltar.`:'Não foi possível carregar os dados da obra.')}}
 function realtime(){
   sb.channel('obra').on('postgres_changes',{event:'*',schema:'public',table:'liberacoes'},p=>{
@@ -866,7 +894,9 @@ function repHead(title,sub,code,fields){
    <div class="rinfo"><div class="w2"><span>Obra</span>${esc(O.titulo)}</div>${fields.map(([k,v,w])=>`<div${w?' class="w2"':''}><span>${k}</span>${v}</div>`).join('')}</div>`}
 const kpis=L=>`<div class="rk">${L.map(([n,v,c])=>`<div class="${c||''}"><b>${v}</b>${n}</div>`).join('')}</div>`;
 const stack=x=>{const t=x.t||1,w=n=>(n/t*100).toFixed(2)+'%';return `<div class="rsb"><i class="c" style="width:${w(x.c)}"></i><i class="na" style="width:${w(x.na)}"></i><i class="nc" style="width:${w(x.nc)}"></i></div>`};
-const sigBox=(img,role,name,date)=>`<div class="rsig"><div class="im">${img?`<img src="${img}" alt="">`:''}</div><div class="ln"></div><b>${esc(name||'Nome:')}</b><span>${role}${date?' · '+date:''}</span></div>`;
+// assinatura só entra na página se for mesmo uma imagem gravada pelo app
+const sigSrc=i=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(i||'')?i:'';
+const sigBox=(img,role,name,date)=>`<div class="rsig"><div class="im">${sigSrc(img)?`<img src="${sigSrc(img)}" alt="">`:''}</div><div class="ln"></div><b>${esc(name||'Nome:')}</b><span>${esc(role)}${date?' · '+esc(date):''}</span></div>`;
 const fvsNo=s=>'FVS-'+String(SECTORS.indexOf(s)+1).padStart(2,'0');
 const lastAt=s=>Math.max(0,...Object.values(LIB).filter(r=>r.s===s.id&&r.st).map(r=>r.at));
 
@@ -1128,7 +1158,7 @@ async function setUser(session){
   $('login').hidden=!!email;$('logout').hidden=!email;$('defsenha').hidden=!email;$('loginbox').hidden=true;
   if(loaded&&was!==canWrite)load();if(loaded)loadAdt();renderAll();if(ROLE)setTimeout(()=>tour(false),900);if(ROLE&&!isEmp())loadSec().then(()=>{renderBell();if(sel&&(APP||tab==='mapa'))renderSide()});else renderBell()}
 (async()=>{
-  try{const r=await sb.from('obras').select('id').limit(1);HASOBRA=!r.error}catch(e){HASOBRA=false}
+  try{const r=await sb.from('obras').select('id').limit(1);HASOBRA=!r.error||isNet(r.error)}catch(e){HASOBRA=isNet(e)}
   const fromLink=/type=(magiclink|recovery|signup|invite)/.test(location.hash);$('auth').hidden=false;
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='PASSWORD_RECOVERY')setUser(s);if(ev==='PASSWORD_RECOVERY')$('senhabox').hidden=false});
   const {data:{session}}=await sb.auth.getSession();await setUser(session);
@@ -1319,8 +1349,8 @@ async function openRdo(day){day=day||today();const list=await dbList('rdo','data
    <label>Ocorrências<span class="dw"><textarea id="rdO" rows="3" placeholder="Paralisações, acidentes, falta de material, interferências…" ${dis}>${esc(cur?.ocorrencias||'')}</textarea>${canWrite?mic():''}</span></label>
    ${segHtml(cur?.seguranca,dis)}
    <label>Visitas e comunicações<span class="dw"><input type="text" id="rdV" value="${esc(cur?.visitas||'')}" ${dis}>${canWrite?mic():''}</span></label>
-   ${canWrite?`<fieldset><legend>Fiscal</legend><label>Nome<input type="text" id="rdFn" value="${esc(cur?.fiscal_nome||ME)}"></label>${cur?.fiscal_assinatura?`<img class="sigimg" src="${cur.fiscal_assinatura}" alt="Assinatura salva"><div class="meta">Assinatura salva. Assine de novo abaixo para trocar.</div>`:''}<canvas class="sig" id="rdFs"></canvas><button class="lnk" id="rdFc" type="button">limpar</button></fieldset>
-   <fieldset><legend>Responsável da empreiteira</legend><label>Nome<input type="text" id="rdEn" value="${esc(cur?.emp_nome||'')}"></label>${cur?.emp_assinatura?`<img class="sigimg" src="${cur.emp_assinatura}" alt="Assinatura salva">`:''}<canvas class="sig" id="rdEs"></canvas><button class="lnk" id="rdEc" type="button">limpar</button></fieldset>`:''}`,
+   ${canWrite?`<fieldset><legend>Fiscal</legend><label>Nome<input type="text" id="rdFn" value="${esc(cur?.fiscal_nome||ME)}"></label>${cur?.fiscal_assinatura?`<img class="sigimg" src="${sigSrc(cur.fiscal_assinatura)}" alt="Assinatura salva"><div class="meta">Assinatura salva. Assine de novo abaixo para trocar.</div>`:''}<canvas class="sig" id="rdFs"></canvas><button class="lnk" id="rdFc" type="button">limpar</button></fieldset>
+   <fieldset><legend>Responsável da empreiteira</legend><label>Nome<input type="text" id="rdEn" value="${esc(cur?.emp_nome||'')}"></label>${cur?.emp_assinatura?`<img class="sigimg" src="${sigSrc(cur.emp_assinatura)}" alt="Assinatura salva">`:''}<canvas class="sig" id="rdEs"></canvas><button class="lnk" id="rdEc" type="button">limpar</button></fieldset>`:''}`,
    `${canWrite&&cur?'<button class="btn del" id="rdX">Excluir</button>':''}<span class="meta" id="rdM" style="flex:1"></span><button class="btn" id="rdC">Fechar</button>${rdoOk(cur)?'<button class="btn" id="rdPr">Imprimir</button>':''}${canWrite?'<button class="btn" id="rdR">Salvar rascunho</button><button class="btn pri" id="rdS">Salvar e gerar</button>':''}`);
   if(cur&&!rdoOk(cur))$('rdM').textContent='Rascunho: o RDO só é gerado com os dois nomes e as duas assinaturas.';
   const tot=()=>{let n=0;$('dbox').querySelectorAll('[data-ef]').forEach(i=>n+=+i.value||0);$('rdTot').textContent=`Total: ${n} pessoa${n===1?'':'s'}`};tot();$('dbox').addEventListener('input',e=>{if(e.target.dataset.ef!=null)tot()});
@@ -1439,14 +1469,13 @@ function adtResumo(list){const T0=LICIT.total;let acr=0,sup=0,dias=0;
   dias=dsn+Object.values(dm).reduce((t,d)=>t+d,0);
   const lim=+(CFG.limite_acrescimo||25);return{T0,acr:r2(acr),sup:r2(sup),dias,lim,TA:r2(T0+acr-sup),pa:acr/T0,ps:sup/T0}}
 // ---------- valor retido por NC ----------
-const VLOC2=VLOC;
 // uma retenção por ambiente e serviço: o valor fica na NC aberta mais antiga daquele serviço no ambiente
 function ncRetPrim(n){const L=ncList().filter(x=>ncIsOpen(x)&&x.setor===n.setor&&x.servico===n.servico).sort((a,b)=>a.aberta_em-b.aberta_em||String(a.id).localeCompare(String(b.id)));return L[0]||n}
 function ncValor(n){if(ncIsOpen(n)){const p=ncRetPrim(n);if(p!==n)return 0}return ncValorBase(n)}
-function ncValorBase(n){if(!window.LICIT)return null;const s=byId[n.setor],v=svcById[n.servico];if(!s||!v)return null;const loc=VLOC2[s.v];
+function ncValorBase(n){if(!window.LICIT)return null;const s=byId[n.setor],v=svcById[n.servico];if(!s||!v)return null;const loc=locDe(s,v.id);
   const its=itensAtuais().filter(x=>x[9]===v.id&&(x[8]===loc||(x[8]==='geral'&&v.id==='limpeza')));if(!its.length)return 0;
   const vs=its.some(x=>x[8]==='geral')?null:LV[loc],secs=SECTORS.filter(x=>(!vs||vs.includes(x.v))&&svcsOf(x).includes(v));
-  const wa=secs.filter(x=>x.a>0),mean=wa.length?wa.reduce((t,x)=>t+x.a,0)/wa.length:1,w=x=>x.a>0?x.a:mean,W=secs.reduce((t,x)=>t+w(x),0)||1;
+  const sz=x=>x.m>0?x.m:x.a,wa=secs.filter(x=>sz(x)>0),mean=wa.length?wa.reduce((t,x)=>t+sz(x),0)/wa.length:1,w=x=>sz(x)>0?sz(x):mean,W=secs.reduce((t,x)=>t+w(x),0)||1;
   return r2(its.reduce((t,x)=>t+x[7],0)*w(s)/W)}
 const retTxt=n=>{const v=ncValor(n);if(v)return `<span class="ret" title="Valor do serviço neste ambiente, retido até a correção de todas as NCs dele">💰 ${brl(v)} retidos</span>`;const p=ncIsOpen(n)&&window.LICIT?ncRetPrim(n):n;return p!==n?`<span class="ret ret0" title="O valor deste serviço no ambiente já está retido na outra NC">💰 já retido na ${ncNum(p)}</span>`:''};
 function retTotal(L){let t=0;(L||ncList().filter(ncIsOpen)).forEach(n=>t+=ncValor(n)||0);return r2(t)}
@@ -2263,7 +2292,7 @@ function adcCard(){if(!ROLE)return'';const L=(ADC||[]).slice().sort((a,b)=>(adcA
   return `<div class="pcard adc"><div class="adh"><h2>Pedidos de aditivo</h2></div>
    ${perto.length?`<div class="adal">⚠ <b>${perto.length} aditivo${perto.length>1?'s':''}</b> perto do prazo limite para envio: ${perto.map(x=>`${esc(adcNome(x))} (${fmtD(x.prazo_envio)})`).join(', ')}.</div>`:''}
    <div class="mtot"><div><span>Em andamento</span><b>${ab.length}</b></div><div><span>Custo solicitado</span><b>${brl(vS)}</b></div><div><span>Custo aprovado</span><b>${brl(vA)}</b></div><div><span>Prazo aprovado</span><b>${dA} dias</b></div></div>
-   ${L.length?`<div class="tw"><table class="dt adt"><thead><tr><th>Aditivo</th><th>Tipo</th><th>Solicitação</th><th>Solicitado</th><th>Aprovação</th><th>Aprovado</th><th>Prazo p/ envio</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr class="rowlink ${adcAberto(x)?'':'obs'}" data-act="adcE" data-id="${x.id}"><td><b>${esc(x.numero?'Nº '+x.numero:'—')}</b>${x.objeto?`<div class="meta">${esc(x.objeto)}</div>`:''}</td><td><span class="adk ${x.tipo}">${x.tipo==='custo'?'Custo':'Prazo'}</span></td><td>${fmtD(x.data_solicitacao)||'—'}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados!=null?x.dias_solicitados+' dias':'—')}</td><td>${fmtD(x.data_aprovacao)||'—'}</td><td>${x.tipo==='custo'?(x.valor_aprovado!=null?brl(x.valor_aprovado):'—'):(x.dias_aprovados!=null?x.dias_aprovados+' dias':'—')+(x.novo_termino?`<div class="meta">término ${fmtD(x.novo_termino)}</div>`:'')}</td><td>${falta(x)}</td><td><span class="ads ${x.status.toLowerCase()}">${esc(x.status)}</span>${x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')&&canWrite&&HASLIC?`<div><button class="lnk" data-act="adcItens" data-id="${x.id}">lançar itens ›</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`
+   ${L.length?`<div class="tw"><table class="dt adt"><thead><tr><th>Aditivo</th><th>Tipo</th><th>Solicitação</th><th>Solicitado</th><th>Aprovação</th><th>Aprovado</th><th>Prazo p/ envio</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr class="rowlink ${adcAberto(x)?'':'obs'}" data-act="adcE" data-id="${x.id}"><td><b>${esc(x.numero?'Nº '+x.numero:'—')}</b>${x.objeto?`<div class="meta">${esc(x.objeto)}</div>`:''}</td><td><span class="adk ${esc(x.tipo)}">${x.tipo==='custo'?'Custo':'Prazo'}</span></td><td>${fmtD(x.data_solicitacao)||'—'}</td><td>${x.tipo==='custo'?brl(x.valor_solicitado):(x.dias_solicitados!=null?x.dias_solicitados+' dias':'—')}</td><td>${fmtD(x.data_aprovacao)||'—'}</td><td>${x.tipo==='custo'?(x.valor_aprovado!=null?brl(x.valor_aprovado):'—'):(x.dias_aprovados!=null?x.dias_aprovados+' dias':'—')+(x.novo_termino?`<div class="meta">término ${fmtD(x.novo_termino)}</div>`:'')}</td><td>${falta(x)}</td><td><span class="ads ${esc(String(x.status||'').toLowerCase())}">${esc(x.status)}</span>${x.tipo==='custo'&&(x.status==='Aprovado'||x.status==='Enviado')&&canWrite&&HASLIC?`<div><button class="lnk" data-act="adcItens" data-id="${x.id}">lançar itens ›</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`
      :`${emp('⚖️','Nenhum aditivo registrado','Acompanhe a solicitação, a aprovação e o prazo limite para envio de cada aditivo.',canWrite?'<button class="btn pri" data-act="adcN">+ Novo aditivo</button>':'')}`}
    <p class="meta">O aviso aparece aqui, no Início, em Prazos e alertas e no topo do painel alguns dias antes do prazo limite para envio (padrão: 7 dias; dá para mudar em cada aditivo). Os dias aprovados nos aditivos de prazo já entram no término do contrato.</p></div>`}
 function editAdc(x){if(!canWrite){return}const b=x||{tipo:'custo',status:'Solicitado',aviso_dias:7,numero:((ADC||[]).reduce((m,r)=>Math.max(m,r.numero||0),0)+1)};
@@ -2544,8 +2573,8 @@ function editMem(m){if(!isAdm())return;const b=m||{};
    <label class="w2">Empresa (para a empreiteira)<input type="text" id="mbF" value="${esc(b.empresa||'')}"></label></div>`,
    `${m&&m.email!==(sbEmail||'')?'<button class="btn del" id="mbDel">Excluir</button><span class="sp"></span>':''}<button class="btn" id="mbC">Cancelar</button><button class="btn pri" id="mbOk">Salvar</button>`);
   $('mbC').onclick=closeDlg;
-  if($('mbDel'))$('mbDel').onclick=async()=>{if(!confirmDel($('mbDel')))return;const r=await sb.from('obra_membros').delete().eq('obra',OID).eq('email',m.email);if(r.error){banner('Não foi possível excluir: '+r.error.message);return}closeDlg();MEMB=null;renderSection()};
-  $('mbOk').onclick=async()=>{const e=(m?m.email:$('mbE').value).trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){banner('E-mail inválido.');return}
+  if($('mbDel'))$('mbDel').onclick=async()=>{if(treinoNao())return;if(!confirmDel($('mbDel')))return;const r=await sb.from('obra_membros').delete().eq('obra',OID).eq('email',m.email);if(r.error){banner('Não foi possível excluir: '+r.error.message);return}closeDlg();MEMB=null;renderSection()};
+  $('mbOk').onclick=async()=>{if(treinoNao())return;const e=(m?m.email:$('mbE').value).trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){banner('E-mail inválido.');return}
     const r=await sb.from('obra_membros').upsert({obra:OID,email:e,nome:$('mbN').value.trim()||null,papel:$('mbP').value,empresa:$('mbF').value.trim()||null,em:Date.now()});
     if(r.error){banner('Não foi possível salvar: '+r.error.message);return}closeDlg();MEMB=null;renderSection();banner(`${e} ${m?'atualizado':'incluído na obra'}.`);setTimeout(()=>banner(''),3000)}}
 let sbEmail='';sb.auth.getSession().then(r=>{sbEmail=r.data.session?.user?.email?.toLowerCase()||''});
@@ -2557,9 +2586,9 @@ const TBN={liberacoes:'Liberação',comentarios:'Foto / comentário',ncs:'Não c
 const ACN={INSERT:'incluiu',UPDATE:'alterou',DELETE:'excluiu'};
 const SKIPK=new Set(['em','por','obra','id','dados']);
 const shortV=v=>v==null||v===''?'vazio':typeof v==='object'?'(dados)':String(v).length>60?String(v).slice(0,60)+'…':String(v);
-function audDesc(a){const r=a.depois||a.antes||{},sx=byId[r.setor],amb=sx?sx.n:(r.setor||'');
+function audDesc(a){const r=a.depois||a.antes||{},sx=byId[r.setor],amb=esc(sx?sx.n:(r.setor||''));
   let t='';
-  if(a.tabela==='liberacoes')t=`${amb} · ${label(r.servico,r.item)}`+(a.acao==='DELETE'?'':` → <b>${esc(STN[r.st||'']||r.st||'pendente')}</b>`)+(a.antes&&a.depois&&a.antes.st!==a.depois.st?` <span class="meta">(antes: ${esc(STN[a.antes.st||'']||'pendente')})</span>`:'')+(r.obs?` — “${esc(shortV(r.obs))}”`:'');
+  if(a.tabela==='liberacoes')t=`${amb} · ${esc(label(r.servico,r.item))}`+(a.acao==='DELETE'?'':` → <b>${esc(STN[r.st||'']||r.st||'pendente')}</b>`)+(a.antes&&a.depois&&a.antes.st!==a.depois.st?` <span class="meta">(antes: ${esc(STN[a.antes.st||'']||'pendente')})</span>`:'')+(r.obs?` — “${esc(shortV(r.obs))}”`:'');
   else if(a.tabela==='ncs')t=`${amb} · ${esc(r.descricao||'')} <span class="meta">(${esc(r.status||'')})</span>`;
   else if(a.tabela==='comentarios')t=`${amb}${r.servico?' · '+esc(label(r.servico,r.item)):''} · ${r.foto?'foto':'comentário'}${r.texto?`: “${esc(shortV(r.texto))}”`:''}`;
   else if(a.tabela==='config')t=`${esc(r.k)} = ${esc(shortV(r.v))}`;
@@ -2587,7 +2616,7 @@ const slugify=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace
 let CED=null;   // cópia de trabalho dos dados da obra
 const edInit=()=>{CED=JSON.parse(JSON.stringify({titulo:O.titulo,tituloCurto:O.tituloCurto,etiquetas:O.etiquetas||[],empreiteira:O.empreiteira||'',coords:O.coords||null,
   plantas:(O.plantas||[]).filter(p=>p.id!=='vazia'),setores:O.setores||[],servicosOff:O.servicosOff||[],areasMolhadas:O.areasMolhadas||''}));CED.publico=!!O.publico};
-async function edSave(msg){const r=await sb.from('obras').update({dados:{titulo:CED.titulo,tituloCurto:CED.tituloCurto,etiquetas:CED.etiquetas,empreiteira:CED.empreiteira,coords:CED.coords,plantas:CED.plantas,setores:CED.setores,servicosOff:CED.servicosOff,areasMolhadas:CED.areasMolhadas},
+async function edSave(msg){if(treinoNao()){edInit();renderSection();return false}const r=await sb.from('obras').update({dados:{titulo:CED.titulo,tituloCurto:CED.tituloCurto,etiquetas:CED.etiquetas,empreiteira:CED.empreiteira,coords:CED.coords,plantas:CED.plantas,setores:CED.setores,servicosOff:CED.servicosOff,areasMolhadas:CED.areasMolhadas},
   nome:CED.tituloCurto||CED.titulo,publico:CED.publico,em:Date.now()}).eq('id',OID);
   if(r.error){banner('Não foi possível salvar o cadastro: '+r.error.message);return false}
   try{localStorage.removeItem('obra_db_'+OID);localStorage.removeItem('obras_db');localStorage.setItem('sec_'+OID,'cadastro')}catch(e){}
@@ -2617,7 +2646,7 @@ async function newObra(){openDlg('Nova obra',`<div class="fgrid"><label class="w
    <label class="w2">Código (aparece no link)<input type="text" id="noI" placeholder="escola-x"></label><label class="w2">Descrição<input type="text" id="noD" placeholder="Endereço, contrato, objeto"></label></div>
    <p class="meta" style="margin:0">Você vira administrador da obra nova. Depois, envie as plantas e desenhe os ambientes no Cadastro da obra.</p>`,`<button class="btn" id="noC">Cancelar</button><button class="btn pri" id="noOk">Criar obra</button>`);
   $('noC').onclick=closeDlg;$('noN').oninput=()=>{if(!$('noI').dataset.ed)$('noI').value=slugify($('noN').value)};$('noI').oninput=()=>$('noI').dataset.ed=1;
-  $('noOk').onclick=async()=>{const n=$('noN').value.trim(),id=slugify($('noI').value);if(!n||id.length<2){banner('Preencha o nome e o código da obra.');return}
+  $('noOk').onclick=async()=>{if(treinoNao())return;const n=$('noN').value.trim(),id=slugify($('noI').value);if(!n||id.length<2){banner('Preencha o nome e o código da obra.');return}
     if(OBRAS.some(o=>o.id===id)){banner('Já existe uma obra com esse código.');return}
     $('noOk').disabled=true;const r=await sb.rpc('criar_obra',{p_id:id,p_nome:n,p_descricao:$('noD').value.trim()});
     if(r.error){$('noOk').disabled=false;banner('Não foi possível criar: '+r.error.message);return}
@@ -2651,7 +2680,7 @@ function addPlanta(){let F=null,CV=null,CR=null;
         const w=Math.abs(x-st[0]),h=Math.abs(y-st[1]);CR=w>20&&h>20?{x:Math.min(x,st[0])*k,y:Math.min(y,st[1])*k,w:w*k,h:h*k}:null;if(!CR)sel.hidden=true;st=null}}
     catch(e){console.error(e);$('plPrev').innerHTML='<span class="meta">Não foi possível ler o arquivo.</span>'}};
   $('plF').onchange=show;$('plPg').onchange=show;
-  $('plOk').onclick=async()=>{const n=$('plN').value.trim()||'Planta';$('plOk').disabled=true;$('plOk').textContent='Enviando…';
+  $('plOk').onclick=async()=>{if(treinoNao())return;const n=$('plN').value.trim()||'Planta';$('plOk').disabled=true;$('plOk').textContent='Enviando…';
     const c=toAlpha(crop(CV,CR)),blob=await new Promise(r=>c.toBlob(r,'image/webp',.85)),id='p'+uuid().slice(0,6),path=`${OID}/${id}-${uuid().slice(0,8)}.webp`;
     const up=await sb.storage.from('plantas').upload(path,blob,{contentType:'image/webp'});if(up.error){banner('Falha no envio: '+up.error.message);$('plOk').disabled=false;$('plOk').textContent='Salvar planta';return}
     const url=sb.storage.from('plantas').getPublicUrl(path).data.publicUrl,W=1200,H=Math.round(1200*c.height/c.width);
